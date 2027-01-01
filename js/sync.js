@@ -156,6 +156,17 @@ function mergeRecords(m, s, b, n, hasBase, dedupe) {
 }
 
 /**
+ * El nombre y los días por país que salen solos (autoName, autoDays) no son cambios de nadie: cada móvil los calcula con
+ * sus km reales. Fuera al comparar, para que no tapen los que el otro escribió; se rehacen al guardar.
+ */
+function dropAuto(x) {
+  for (const sc of Array.isArray(x?.scenarios) ? x.scenarios : []) {
+    if (sc?.autoName) sc.name = '';
+    if (sc?.autoDays) sc.days = {};
+  }
+}
+
+/**
  * Junta lo recibido con el estado de aquí. `sent` son los envíos guardados de este móvil, para la base.
  * Devuelve {state, n, first}: el estado nuevo (sin normalizar), la cuenta y si fue la primera vez con ese móvil.
  */
@@ -167,9 +178,13 @@ export function mergeSync(st, pkg, sent = {}) {
   if (isObj(theirs.settings)) for (const k of SKIP_SETTINGS) delete theirs.settings[k];
   // una grabación en marcha es del móvil que graba (aquí llega como pista terminada) y las fotos y voz, de cada móvil
   if (Array.isArray(theirs.layers)) theirs.layers = theirs.layers.map(travelLayer);
-  const mine = payload(st), merged = mergeObj(mine, theirs, base || {}, n, !!base);
+  const mine = payload(st);
+  const names = new Map([theirs, mine].flatMap(x => (Array.isArray(x.scenarios) ? x.scenarios : []).map(sc => [sc.id, sc.name])));
+  for (const x of [mine, theirs, base]) dropAuto(x);
+  const merged = mergeObj(mine, theirs, base || {}, n, !!base);
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
+  for (const sc of state.scenarios || []) if (sc.autoName && !sc.name) sc.name = names.get(sc.id) || ''; // el que se ve; cambia solo con las paradas
   // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil
   const id = x => n.ids[x] ?? x;
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);

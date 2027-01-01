@@ -2,8 +2,8 @@
 // por país que salen solos. Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh, els} from './helpers.mjs';
-import {S, DB, scn, place} from '../js/model.js';
+import {fresh} from './helpers.mjs';
+import {S, DB, scn, place, newScenario} from '../js/model.js';
 import {handler, commit} from '../js/events.js';
 import {stopsOf, clearHistory} from '../js/route.js';
 import {setProOn, LIMITS} from '../js/apoyo.js';
@@ -82,18 +82,28 @@ test('una copia conserva su nombre al cambiar paradas; deshacer pone el nombre q
 test('una ya hecha: pasa a la que sigue sin tocar o crea otra si la cambiaste', async () => {
   start();
   const r = DB.routes[1], same = S.scenarios.find(x => x.base === r.id), n = S.scenarios.length;
-  els.set('#newrBase', {value: r.id});
-  await click('newRouteBase');
+  const use = async () => { await click('newRoute'); await handler('change', 'newrBase')({value: r.id}); await click('newRouteBase'); };
+  await use();
   assert.equal(S.scenarios.length, same ? n : n + 1);
   const first = scn();
   assert.equal(first.base, r.id);
   await addToRoute(place('RAK'), 'end'); // ya es tuya
   const m = S.scenarios.length;
-  await click('newRouteBase');
+  await use();
   assert.equal(S.scenarios.length, m + 1);
   assert.notEqual(scn(), first);
   assert.equal(scn().name, r.name);
-  els.delete('#newrBase');
+  // con tu nombre, tus notas u otro motor también es tuya, aunque las paradas sigan igual
+  for (const change of [{name: 'Verano'}, {notes: 'Reserva'}, {avoid: 'peajes'}]) {
+    Object.assign(scn(), change);
+    const k = S.scenarios.length, mine = scn();
+    await use();
+    assert.equal(S.scenarios.length, k + 1, JSON.stringify(change));
+    assert.notEqual(scn(), mine);
+  }
+  // lo elegido sigue elegido si la pantalla se repinta
+  await click('newRoute'); await handler('change', 'newrBase')({value: r.id});
+  assert.match(String(newRouteCard()), new RegExp(`<option value="${r.id}" selected`));
 });
 
 test('la tarjeta: se abre con el botón, dice que la tuya no se toca y se cierra; Escenarios tiene el mismo botón', async () => {
@@ -117,18 +127,27 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
   setProOn(true);
   try {
     while (S.scenarios.length < LIMITS.escenarios) S.scenarios.push({...structuredClone(scn()), id: 'x' + S.scenarios.length});
-    const sc = scn(), n = S.scenarios.length, stops = stopsOf(sc);
+    const sc = scn(), n = S.scenarios.length;
+    Object.assign(sc, {notes: 'Reserva', avoid: 'peajes'}); sc.days.MA = 33; delete sc.fit; // días tuyos
+    const was = structuredClone(sc), stops = stopsOf(sc);
     await click('newRoute');
     assert.match(String(newRouteCard()), /sustituye a/);
-    let yes = false; globalThis.confirm = () => yes;
+    let yes = false, asked = 0; globalThis.confirm = () => { asked++; return yes; };
     await click('newRouteMine');
     assert.deepEqual(stopsOf(sc), stops, 'sin confirmar, sigue');
     yes = true;
     await click('newRouteMine');
     assert.equal(S.scenarios.length, n);
     assert.equal(scn(), sc);
-    assert.deepEqual([stopsOf(sc), sc.base], [[], undefined]);
-    await handler('click', 'routeUndo')();
-    assert.deepEqual(stopsOf(sc), stops, 'Deshacer devuelve las paradas');
+    assert.deepEqual([stopsOf(sc), sc.base, sc.notes, sc.avoid], [[], undefined, '', undefined], 'nada de la de antes');
+    await addToRoute(place('RAK'));
+    await handler('click', 'routeUndo')(); await handler('click', 'routeUndo')();
+    assert.deepEqual(scn(), was, 'Deshacer la devuelve entera');
+    await handler('click', 'routeRedo')();
+    assert.deepEqual([stopsOf(sc), sc.autoDays], [[], true]);
+    // pasar a una ruta ya hecha que sigue sin tocar no sustituye nada: no pregunta
+    S.scenarios.push(newScenario(DB.routes[2])); await commit(); asked = 0;
+    await handler('change', 'newrBase')({value: DB.routes[2].id}); await click('newRouteBase');
+    assert.deepEqual([asked, scn().base], [0, DB.routes[2].id]);
   } finally { setProOn(false); globalThis.confirm = real; closeNewRoute(); }
 });
