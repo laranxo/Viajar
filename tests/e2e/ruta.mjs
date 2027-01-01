@@ -27,6 +27,7 @@ export default async () => {
     assert.equal((await S()).base, 'R_TN');
     await page.evaluate(async id => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = id; await M.save(); }, was);
     await keepOpen(true);
+    await go('panel'); // la prueba siguiente cambia la ruta en memoria y va a Ruta: si ya estuviera abierta, WebKit recargaría y la perdería
     assert.deepEqual(errors, []);
   });
 
