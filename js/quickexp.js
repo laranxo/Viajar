@@ -47,7 +47,7 @@ const defText = (date, country, by) => [date ? t('hoy.def.date', {date: fdate(da
  */
 export function quickForm({J, date, country, cur, last = {}, odo = '', city = '', dated = false, corner = '', more, cats = true}) {
   const st = S.settings, people = peopleOf(J), cs = catsByUse(st);
-  return html`<form id="qf" class="card" data-sub="quick" data-date="${date}">${corner}<button hidden disabled aria-hidden="true"></button>
+  return html`<form id="qf" novalidate class="card" data-sub="quick" data-date="${date}">${corner}<button hidden disabled aria-hidden="true"></button>
     <div class="row qamt">
       <div><label for="q_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="q_amt" required data-in="conv" data-conv="amt"></div>
       <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
