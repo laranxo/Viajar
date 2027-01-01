@@ -4,7 +4,7 @@
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, DB, save} from '../model.js';
+import {S, startOf, scn, DB, save} from '../model.js';
 import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, sourcesTable, link} from '../components.js';
@@ -32,7 +32,7 @@ function vehicleLine(V) {
 
 /** Días del viaje, uno por línea: fecha, km y de dónde a dónde, con la luz del día y el clima normal de ese mes. */
 function stagesList(R) {
-  const km = stageKm(), stg = stages(R.legs, km, S.settings.start);
+  const km = stageKm(), stg = stages(R.legs, km, startOf());
   if (!stg.length) return html`<p class="muted">${t('ruta.stages.none')}</p>`;
   return html`<p class="small muted">${t('cdn.stages.note', {km: fmt(km)})}</p>
   <ol class="dense">${stg.map(s => html`<li>${stageLine(s)}</li>`)}</ol>`;

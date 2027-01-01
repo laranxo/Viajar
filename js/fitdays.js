@@ -2,7 +2,7 @@
 // por país a noches en las paradas, para que las etapas duren lo mismo que los días por país (sin el aviso de Ruta).
 // Se rehace solo si cambian los km de los tramos (km reales), tus km al día o el vehículo; deja de hacerse en cuanto
 // cambias tú paradas, noches o días (unfit). Sin DOM: se prueba con node --test.
-import {S, DB, scn, place, newScenario} from './model.js';
+import {S, startOf, DB, scn, place, newScenario} from './model.js';
 import {compute} from './calc.js';
 import {legKm, findFerry} from './geo.js';
 import {stages, stageDays, fitNights, DRIVE_H} from './stages.js';
@@ -31,7 +31,7 @@ const sig = (sc, r) => [stageKm(sc), S.settings.hyp?.pro?.km ?? 1, JSON.stringif
 
 /** Días por país de una ruta tuya en la que no los has escrito: los de sus etapas, con las noches que pongas en cada parada. */
 function ownDays(sc) {
-  const days = stageDays(stages(compute(sc).legs, stageKm(sc), S.settings.start));
+  const days = stageDays(stages(compute(sc).legs, stageKm(sc), startOf(sc)));
   if (JSON.stringify(days) === JSON.stringify(sc.days)) return false;
   sc.days = days;
   return true;
@@ -44,7 +44,7 @@ export function fitDays(sc) {
   if (!r) return false;
   const key = sig(sc, r);
   if (sc.fit === key) return false;
-  const R = compute(sc), {nights, days} = fitNights(R.legs, stageKm(sc), S.settings.start, r.days);
+  const R = compute(sc), {nights, days} = fitNights(R.legs, stageKm(sc), startOf(sc), r.days);
   sc.legs.forEach(l => { delete l.nights; });
   R.legs.forEach((x, k) => { if (nights[k]) sc.legs[x.i].nights = nights[k]; }); // compute se salta los tramos con un lugar que ya no existe
   Object.assign(sc, {days, fit: key});

@@ -31,6 +31,8 @@ const isRecords = a => Array.isArray(a) && a.length > 0 && a.every(x => isObj(x)
 const canon = x => JSON.stringify(x, (k, v) => isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a > b) - (a < b))) : v);
 const same = (a, b) => canon(a) === canon(b);
 const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
+/** La misma ruta de ejemplo de los dos móviles, aunque solo en uno le hayas puesto fecha de salida. */
+const twins = (a, b) => sameButId({...a, start: 0}, {...b, start: 0}) && (a.start == null || b.start == null || a.start === b.start);
 
 // Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos de papeles)
 const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files']]; // photoAt: dónde se hizo cada foto del día
@@ -148,8 +150,8 @@ function mergeRecords(m, s, b, n, hasBase, dedupe) {
     if (base) { if (!same(y, base)) { out.push(y); n.changed++; } continue; } // lo borré yo; si el otro lo cambió, vuelve
     // el escenario o vehículo de ejemplo que aquí está igual con otro id: se queda uno solo, con el id del otro,
     // para que los dos móviles lo tengan con el mismo id
-    const twin = dedupe ? out.findIndex(x => !Sx.has(x.id) && !B.has(x.id) && sameButId(x, y)) : -1;
-    if (twin >= 0) { n.ids[out[twin].id] = y.id; out[twin] = y; continue; }
+    const twin = dedupe ? out.findIndex(x => !Sx.has(x.id) && !B.has(x.id) && twins(x, y)) : -1;
+    if (twin >= 0) { const {id, start} = out[twin]; n.ids[id] = y.id; out[twin] = start != null ? {...y, start} : y; continue; }
     out.push(y); n.added++;
   }
   return out;
