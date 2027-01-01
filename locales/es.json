@@ -236,6 +236,42 @@
   "fold.close": "Plegar: {t}",
   "fold.all.open": "▾ Desplegar todo",
   "fold.all.close": "▸ Plegar todo",
+  "fold.a.range": "{from} a {to}",
+  "fold.a.none": "ninguna",
+  "fold.a.min": "mínimo {v}",
+  "fold.a.miss": {
+    "one": "falta {n}",
+    "other": "faltan {n}"
+  },
+  "fold.a.of": "{a} de {b}",
+  "fold.a.debts": {
+    "one": "{n} pago pendiente",
+    "other": "{n} pagos pendientes"
+  },
+  "fold.a.day": "{v} al día",
+  "fold.a.unchecked": "sin comprobar",
+  "fold.a.late": {
+    "one": "{n} vencida",
+    "other": "{n} vencidas"
+  },
+  "fold.a.empty": "sin rellenar",
+  "fold.a.countries": {
+    "one": "{n} país",
+    "other": "{n} países"
+  },
+  "fold.a.options": {
+    "one": "{n} opción",
+    "other": "{n} opciones"
+  },
+  "fold.a.vehicles": {
+    "one": "{n} vehículo",
+    "other": "{n} vehículos"
+  },
+  "fold.a.tasks": {
+    "one": "{n} tarea",
+    "other": "{n} tareas"
+  },
+  "fold.a.in": "en {km} km",
   "jump.up": "Subir arriba del todo",
   "jump.up.short": "Arriba del todo",
   "jump.down": "Bajar abajo del todo",
@@ -3033,7 +3069,7 @@
   "max.open": "Ampliar a pantalla completa",
   "max.close": "Volver (Esc)",
   "hq.app.hq.t": "Botones «?» de cada bloque",
-  "hq.app.hq.what": "Cada bloque de cada pantalla lleva su «?» con qué es y cómo se usa. Todos juntos forman esta Ayuda.",
+  "hq.app.hq.what": "Cada bloque de cada pantalla lleva su «?» con qué es y cómo se usa.\n- Todos juntos forman esta Ayuda.\n- Con el bloque plegado, a la derecha del título sale su dato principal (lo que cuesta, cuántos hay, si falta algo).",
   "hq.app.hq.use": "- Toca el «?» para leer la explicación; «Ver en la ayuda completa» te trae aquí, al mismo punto.\n- La ventana se cierra con la ✕ de arriba a la derecha (sigue a la vista aunque bajes), con «Cerrar» al final, tocando fuera o con Esc.\n- Los bloques de consulta (clima, gráficos, calculadora, talleres…) se ocultan solo desde Ajustes › Menú, sin borrar nada; al pie de la pantalla, «Mostrar todos» los devuelve.\n- Los avisos y los bloques donde se apuntan datos no se pueden ocultar.",
   "hq.app.aviso.t": "Aviso «Hay una versión nueva»",
   "hq.app.aviso.what": "La app no se actualiza sola: cuando descarga una versión nueva, pregunta.",

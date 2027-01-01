@@ -1,14 +1,14 @@
 // Vehículo: todos los datos editables y factores de consumo por terreno.
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
-import {missing, hq} from '../helpitems.js';
+import {missing, hq, ans} from '../helpitems.js';
 import {S} from '../model.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum, moreMenu, withMenu, dangerItem} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
-import {fmt, sum, uid, toast, toNum, inputNum, list} from '../util.js';
+import {fmt, fmtDec, sum, uid, toast, toNum, inputNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
@@ -44,9 +44,17 @@ function group([hid, fields], V, engine) {
   const extra = id === 'medidas' ? html`${V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${engine ? toll() : ''}`
     : id === 'consumo' && engine ? field('tanks', t('veh.f.tanks'), V.tanks.map(inputNum).join(' + '), 'text', [], 'data-ch="tanks"') : '';
   const note = id === 'medidas' ? t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label}) : id === 'consumo' && !engine ? t('veh.bike') : '';
-  return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}</h2>
+  return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}${ans(groupAns(id, V, engine))}</h2>
   <div class="card row">${fields.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${extra}</div>
   ${note ? html`<p class="small muted">${note}</p>` : ''}`;
+}
+
+/** Lo principal de cada bloque, para leerlo plegado: modelo, medidas, consumo y agua (lo que falte no sale). */
+function groupAns(id, V, engine) {
+  if (id === 'ident') return V.make;
+  if (id === 'medidas') return isFoot(V) || !(V.length && V.width && V.height) ? '' : `${[V.length, V.width, V.height].map(x => fmtDec(+x)).join(' × ')} m`;
+  if (id === 'consumo') return engine && V.cons ? `${fmt(V.cons, 1)} l/100` : '';
+  return V.water ? `${fmt(V.water)} l` : '';
 }
 
 /** Pinta Vehículo: vehículo activo, tipo, datos (en bloques), factores de consumo y convoy. */
@@ -137,7 +145,7 @@ on('click', 'vehDel', () => {
 /** Viaje en grupo: qué otros vehículos de la lista van con el activo (botones que se encienden). */
 function convoyBlock() {
   const others = S.vehicles.filter(v => v.id !== S.vehicleId), on = new Set(convoyOthers().map(v => v.id));
-  return html`<h2>${t('convoy.title')} ${hq('vehiculo.convoy')}</h2>
+  return html`<h2>${t('convoy.title')} ${hq('vehiculo.convoy')}${ans(on.size ? t('fold.a.vehicles', {n: on.size + 1}) : '')}</h2>
   ${others.length ? html`<div class="chips" role="group" aria-label="${t('convoy.title')}">${others.map(v => html`<button class="chip" data-act="convoyVeh" data-id="${v.id}" aria-pressed="${String(on.has(v.id))}">${vtype(v).icon} ${v.name || t('u.unnamed')}</button>`)}</div>
   <p class="small muted">${on.size ? t('convoy.on', {n: on.size + 1}) : t('convoy.pick')}</p>` : html`<p class="small muted">${t('convoy.none', {add: t('veh.add')})}</p>`}`;
 }

@@ -236,6 +236,42 @@
   "fold.close": "Collapse: {t}",
   "fold.all.open": "▾ Expand all",
   "fold.all.close": "▸ Collapse all",
+  "fold.a.range": "{from} to {to}",
+  "fold.a.none": "none",
+  "fold.a.min": "lowest {v}",
+  "fold.a.miss": {
+    "one": "{n} missing",
+    "other": "{n} missing"
+  },
+  "fold.a.of": "{a} of {b}",
+  "fold.a.debts": {
+    "one": "{n} payment due",
+    "other": "{n} payments due"
+  },
+  "fold.a.day": "{v} a day",
+  "fold.a.unchecked": "not checked",
+  "fold.a.late": {
+    "one": "{n} overdue",
+    "other": "{n} overdue"
+  },
+  "fold.a.empty": "not filled in",
+  "fold.a.countries": {
+    "one": "{n} country",
+    "other": "{n} countries"
+  },
+  "fold.a.options": {
+    "one": "{n} option",
+    "other": "{n} options"
+  },
+  "fold.a.vehicles": {
+    "one": "{n} vehicle",
+    "other": "{n} vehicles"
+  },
+  "fold.a.tasks": {
+    "one": "{n} task",
+    "other": "{n} tasks"
+  },
+  "fold.a.in": "in {km} km",
   "jump.up": "Go to the very top",
   "jump.up.short": "To the top",
   "jump.down": "Go to the very bottom",
@@ -3033,7 +3069,7 @@
   "max.open": "Expand to full screen",
   "max.close": "Back (Esc)",
   "hq.app.hq.t": "“?” buttons on each block",
-  "hq.app.hq.what": "Each block on each screen has its “?” with what it is and how to use it. All of them together make up this Help.",
+  "hq.app.hq.what": "Each block on each screen has its “?” with what it is and how to use it.\n- All of them together make up this Help.\n- While a block is folded, its main figure shows to the right of the title (what it costs, how many there are, whether something is missing).",
   "hq.app.hq.use": "- Tap the “?” to read the explanation; “See in the full help” brings you here, to the same point.\n- Close the window with the ✕ at the top right (it stays in view as you scroll), with “Close” at the end, by tapping outside or with Esc.\n- Reference blocks (weather, charts, calculator, workshops…) can only be hidden from Settings › Menu, without deleting anything; at the bottom of the screen, “Show all” brings them back.\n- Warnings and blocks where data is entered cannot be hidden.",
   "hq.app.aviso.t": "“A new version is available” notice",
   "hq.app.aviso.what": "The app doesn't update by itself: when it downloads a new version, it asks.",

@@ -1,7 +1,7 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {hq, ans, titled} from '../helpitems.js';
 import {S, DB, journal, jName, journalScn} from '../model.js';
 import {startCountry, cname, ccur} from '../countries.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, ownCsv} from '../importer.js';
@@ -39,7 +39,7 @@ export function view() {
   const ECATS = expenseCats(st);
   const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
   return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
-  ${titled('gastos.cifras')}
+  ${titled('gastos.cifras', eur(g.spent))}
   <div class="kpis">
     ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
     ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(g.ready ? eur(g.total) : '—', t('exp.k.forecast'))}
@@ -51,7 +51,7 @@ export function view() {
   ${quickForm({J, date: today(), country, cur: ccur(country), last: lastUsed(all, D), corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas', cats: false})}
   ${calcCard(country, 'gastos.calc')}
   <div class="btns">${catsLink()}${hq('gastos.partidas')}</div>
-  <h2>${t('exp.vs')} <span class="small muted">· ${shortName(sc.name)}</span> ${hq('gastos.real')}</h2>
+  <h2>${t('exp.vs')} <span class="small muted">· ${shortName(sc.name)}</span> ${hq('gastos.real')}${ans(t('fold.a.of', {a: eur(g.spent), b: eur(R.total)}))}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.th.cat')}</th><th class="n">${t('exp.th.real')}</th><th class="n">${t('exp.th.plan')}</th><th class="n">${t('exp.th.realDay')}</th><th class="n">${t('hoy.th.plan')}</th></tr></thead><tbody>
   ${Object.keys(ECATS).filter(k => byCat[k] || R.cost[k]).map(k => html`<tr><td>${ECATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k]) : '—'}</td>
     <td class="n">${g.days ? eur(g.cats[k] || 0, 2) : '—'}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k] / R.totalDays, 2) : '—'}</td></tr>`)}
@@ -108,7 +108,7 @@ const splitOf = (J, all) => balances(all, peopleOf(J), {weights: J.weights, sett
 /** Gastos repartidos: personas del diario y su peso, cuánto ha puesto cada una, cuánto le toca y quién paga a quién. */
 function splitCard(J, all) {
   const people = peopleOf(J), B = splitOf(J, all);
-  return html`<h2 id="repartir">${t('split.title')} ${hq('gastos.repartir')}</h2>
+  return html`<h2 id="repartir">${t('split.title')} ${hq('gastos.repartir')}${ans(people.length < 2 ? '' : B.transfers.length ? t('fold.a.debts', {n: B.transfers.length}) : '✅')}</h2>
   <div class="row"><div class="wide-field"><label for="splitPeople">${t('split.people')}</label><input id="splitPeople" data-ch="splitPeople" value="${people.join(', ')}" placeholder="${t('split.peoplePh')}"></div></div>
   ${people.length < 2 ? html`<p class="small muted">${t('split.need')}</p>` : html`
   <div class="scroll"><table class="stack"><thead><tr><th>${t('split.th.who')}</th><th class="n">${t('split.th.weight')}</th><th class="n">${t('split.th.paid')}</th><th class="n">${t('split.th.share')}</th><th class="n">${t('split.th.net')}</th></tr></thead><tbody>

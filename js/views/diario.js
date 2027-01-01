@@ -1,10 +1,10 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {missing, hq, titled} from '../helpitems.js';
+import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, jName, save} from '../model.js';
-import {cname} from '../countries.js';
+import {cname, countriesAns} from '../countries.js';
 import {kpi, options, chart, actionBar, paged, moreMenu, dangerItem} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
@@ -39,7 +39,7 @@ export function view() {
   </div>
   ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="${t('j.nameEg')}" required><button class="pri sm">${t('j.create')}</button></form>` : ''}
 
-  ${titled('diario.cifras')}
+  ${titled('diario.cifras', eur(M.spent))}
   <div class="kpis">
     ${kpi(eur(M.spent), t('j.k.spent', {n: M.days}))}${kpi(eur(M.perDay), t('hoy.avg.day'))}
     ${M.earned ? kpi(eur(M.earned), t('j.k.income')) : ''}${M.earned ? kpi(eur(M.balance), t('j.k.balance')) : ''}
@@ -53,7 +53,7 @@ export function view() {
   ${charts.map(c => chartCard(c, E, D))}
   <div class="btns"><button class="sm" data-act="chAdd">＋ ${t('j.chart')}</button></div>
 
-  ${M.byCountry.length ? html`<h2>${t('j.byCountry')} ${hq('diario.paises')}</h2>
+  ${M.byCountry.length ? html`<h2>${t('j.byCountry')} ${hq('diario.paises')}${ans(countriesAns(M.byCountry.map(x => x.c)))}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">${t('j.th.days')}</th><th class="n">${t('j.th.spent')}</th><th class="n">${t('j.th.perDay')}</th><th class="n">km</th><th class="n">${t('j.th.perKm')}</th><th class="n">${t('j.th.fuelKm')}</th><th class="n">l/100</th></tr></thead><tbody>
   ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent, 0, x.c)}</td><td class="n">${x.perDay != null ? eur(x.perDay, 0, x.c) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2, x.c) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3, x.c) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div>` : missing('diario.paises', t('need.log'))}
@@ -80,7 +80,7 @@ export function view() {
 /** Ruta realmente recorrida: une las ubicaciones guardadas (pernoctas y apuntes con 📍) y la traza por carretera. */
 function trackCard(E, D) {
   const pts = trackPoints(E, D), T = pts.length > 1 ? trackSummary(pts, E, D, S.live.track) : null, X = journal().trace;
-  return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2>
+  return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}${ans(T && `${fmt(T.km)} km`)}</h2>
   ${actionBar('', T || X ? html`<a class="btn pri" href="#mapa" data-act="jTrackMap">🗺️ ${t('j.track.map')}</a>
     ${moreMenu([T ? html`<button class="sm" data-act="jTrace">↻ ${t('j.track.trace')}</button>` : '', html`<label class="btn sm" for="jTraceIn">${t('j.gpxin.import')}</label>`])}`
     : html`<label class="btn" for="jTraceIn">${t('j.gpxin.import')}</label>`)}

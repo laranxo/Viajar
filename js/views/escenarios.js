@@ -27,7 +27,7 @@ export function view() {
   const base = list.find(x => x.s.id === S.active) || list[0];
   return html`<h1>${t('nav.tab.escenarios')}</h1>
   <div class="btns">${newRouteBtn()}<button data-act="scnDup">${t('scn.dup')}</button>${hq('escenarios.botones')}</div>
-  <div>${titled('escenarios.tabla')}
+  <div>${titled('escenarios.tabla', fmt(list.length))}
   <p class="small muted">${t('scn.legend')}</p>
   <div class="scroll"><table class="cmp"><thead><tr><th></th>${list.map(x => html`<th class="n" title="${x.s.name}">${shortName(x.s.name)}${x === base ? ' ★' : ''}
     ${moreMenu([x === base ? '' : html`<button class="sm" data-act="scnUse" data-id="${x.s.id}">★ ${t('scn.use')}</button>`,

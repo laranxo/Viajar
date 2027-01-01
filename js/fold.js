@@ -62,10 +62,10 @@ function show(b, open) {
   b.body.forEach(e => e.classList.toggle('fold-off', !open));
 }
 
-/** Título de un bloque tal como se lee, sin su ▸ ni su «?». */
+/** Título de un bloque tal como se lee, sin su ▸, su «?» ni su respuesta (ans, js/helpitems.js). */
 function headName(head) {
   const c = head.cloneNode(true);
-  c.querySelectorAll('.hq, .fold-b').forEach(x => x.remove()); // i18n: no (selector)
+  c.querySelectorAll('.hq, .fold-b, .fold-a').forEach(x => x.remove()); // i18n: no (selector)
   return c.textContent.replace(/\s+/g, ' ').trim();
 }
 

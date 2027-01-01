@@ -1,7 +1,7 @@
 // Ruta: paradas y tramos del escenario (js/stopsui.js), relieve, etapas por días y días por país.
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, ans} from '../helpitems.js';
 import {S, scn} from '../model.js';
 import {cname} from '../countries.js';
 import {compute} from '../calc.js';
@@ -49,7 +49,8 @@ const segVals = x => ({km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), 
 function reliefView(R) {
   const T = R.relief, V = S.vehicle;
   const failed = scn().legs.map(l => cachedRoute(l)?.relief).filter(x => x?.failed);
-  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}</h2>${failed.length ? html`<p class="small warn">${t('relief.failed', {n: failed.length, date: fdate(failed[0].failed), why: failed[0].why || '?'})}</p>` : ''}`;
+  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}${ans(T.n ? `↗ ${fmt(T.up)} m` : '')}</h2>
+  ${failed.length ? html`<p class="small warn">${t('relief.failed', {n: failed.length, date: fdate(failed[0].failed), why: failed[0].why || '?'})}</p>` : ''}`;
   if (!T.n) return html`${head}<p class="small muted">${t('relief.none')}</p>`;
   const M = vehicleMass(V), v6 = climbSpeed(V, .06), v10 = climbSpeed(V, .10);
   const legs = R.legs.filter(r => r.relief);
@@ -102,7 +103,7 @@ function stagesView(R) {
   const stg = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
   const day = d => fdate(d, 'weekday', 'UTC');
   const where = list(cats.map(c => SITE_CATS[c].label.toLowerCase()), 'disjunction');
-  return html`<h2>${t('ruta.stages')} ${hq('ruta.etapas')}</h2>
+  return html`<h2>${t('ruta.stages')} ${hq('ruta.etapas')}${ans(stg.length ? days(stg.length) : '')}</h2>
   <div class="row"><div><label for="stStart">${t('cal.start')}</label><input type="date" id="stStart" data-s="start" data-ch="setting" value="${S.settings.start}"></div>
     <div><label for="stk">${t('ruta.kmDay')}</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
   ${daysCheck(R, stg)}
@@ -126,7 +127,7 @@ export function view() {
     ${hq('ruta.nombre', true)}
   </div>
   ${routeSheet(sc, R, hq('ruta.ficha'))}
-  <h2>${t('stops.title')} ${hq('ruta.paradas')}</h2>
+  <h2>${t('stops.title')} ${hq('ruta.paradas')}${ans(R.legs.length ? `${fmt(R.kmTotal)} km` : '')}</h2>
   ${addStopForm(sc)}
   ${started || hadLegs(sc) ? routeBar(sc) : ''}
   ${stopsList(sc)}
@@ -138,7 +139,7 @@ export function view() {
 const routeDetail = (sc, R) => html`${reliefView(R)}
   ${limitsView(R)}
   ${stagesView(R)}
-  <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
+  <h2>${t('ruta.days')} ${hq('ruta.dias')}${ans(days(R.totalDays))}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
     <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
   ${sc.autoDays ? html`<p class="small muted">${t('ruta.days.auto')}</p>` : ''}`;

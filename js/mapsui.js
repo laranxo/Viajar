@@ -5,7 +5,7 @@ import {fitLine} from './fitui.js';
 import {packItems, packInput} from './trippackui.js';
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
-import {hq} from './helpitems.js';
+import {hq, ans} from './helpitems.js';
 import {S, scn} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
@@ -43,7 +43,7 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
     <div class="small muted note">${tmd('map.zones.osmand')}</div>
   </div>
   ${offSitesBlock()}
-  <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
+  <h2>${t('map.gpx')} ${hq('mapa.gpx')}${ans(S.layers.length || '')}</h2>
   <div class="card">
     <div class="row"><label class="btn" for="gpxIn">📂 ${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
       <button data-act="tripExport" data-k="gpx">💾 ${t('map.gpx.scenario')}</button>
