@@ -26,7 +26,9 @@ test('cada uso, dificultad y fuente de OpenSkiData pasa a lo de la app', () => {
   assert.deepEqual(['europe', 'japan', 'north_america'].map(z => ['easy', 'intermediate', 'advanced', 'freeride'].map(d => colorOf(z, d)).join('')), ['brko', 'grko', 'gbko']);
   assert.equal(colorOf('europe', null), '');
   assert.equal(stationId([{type: 'openstreetmap', id: 'relation/3445954'}]), 'r3445954');
-  assert.equal(stationId([{type: 'openstreetmap', id: 'way/5'}, {type: 'skimap.org', id: '991'}]), 's991');
+  assert.equal(stationId([{type: 'openstreetmap', id: 'way/5'}, {type: 'skimap.org', id: '991'}]), 'w5');
+  assert.equal(stationId([{type: 'openstreetmap', id: 'way/5'}, {type: 'skimap.org', id: '991'}], id => id === 'w5'), 's991', 'si otra ya lo usa');
+  assert.equal(stationId([{type: 'skimap.org', id: '991'}]), 's991');
   assert.equal(stationId([{type: 'openstreetmap', id: '../x'}]), null);
 });
 

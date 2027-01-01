@@ -19,11 +19,14 @@ const COLOR = {
   north_america: {novice: 'g', easy: 'g', intermediate: 'b', advanced: 'k', expert: 'k', freeride: 'o', extreme: 'o'}
 };
 export const colorOf = (convention, difficulty) => (COLOR[convention] || COLOR.europe)[difficulty] || '';
-/** Id que no cambia de un mes a otro: el de Skimap.org o el de OpenStreetMap (los de OpenSkiData son un resumen de su contenido). */
-export function stationId(sources) {
-  const of = type => (sources || []).filter(s => s.type === type).map(s => String(s.id)).sort()[0];
-  const sm = of('skimap.org'), osm = of('openstreetmap'), m = /^(node|way|relation)\/(\d+)$/.exec(osm || '');
-  return /^\d+$/.test(sm || '') ? 's' + sm : m ? m[1][0] + m[2] : null;
+/**
+ * Id que no cambia de un mes a otro (los de OpenSkiData son un resumen de su contenido): el de OpenStreetMap o, si no lo
+ * tiene, el de Skimap.org. Dos estaciones pueden compartir una fuente: la segunda lleva la siguiente suya sin usar (taken(id)).
+ */
+export function stationId(sources, taken = () => false) {
+  const of = type => (sources || []).filter(s => s.type === type).map(s => String(s.id)).sort();
+  const osm = of('openstreetmap').map(id => /^(node|way|relation)\/(\d+)$/.exec(id)).filter(Boolean).map(m => m[1][0] + m[2]);
+  return [...osm, ...of('skimap.org').filter(id => /^\d+$/.test(id)).map(id => 's' + id)].find(id => !taken(id)) || null;
 }
 /** Kilómetros alrededor de una estación en que cuentan como suyas las rutas de fondo, travesía y raquetas sin estación. */
 const NEAR_KM = 2;
@@ -73,9 +76,9 @@ export async function *features(file) {
 export async function build(areas, runs, lifts) {
   const by = new Map(), out = new Map(), loose = [];
   for await (const {properties: p} of areas) {
-    const id = stationId(p.sources);
+    const id = stationId(p.sources, x => out.has(x));
     if (!id || (p.status && p.status !== 'operating')) continue;
-    const s = out.get(id) || {id, name: p.name || '', c: (p.places || []).map(x => x.iso3166_1Alpha2).find(Boolean) || '', items: [], box: [180, 90, -180, -90]};
+    const s = {id, name: p.name || '', c: (p.places || []).map(x => x.iso3166_1Alpha2).find(Boolean) || '', items: [], box: [180, 90, -180, -90]};
     out.set(id, s); by.set(p.id, s);
   }
   const add = (s, items, grow) => { for (const it of items) { s.items.push(it.item); if (grow) for (const [x, y] of it.pts) s.box = [Math.min(s.box[0], x), Math.min(s.box[1], y), Math.max(s.box[2], x), Math.max(s.box[3], y)]; } };
