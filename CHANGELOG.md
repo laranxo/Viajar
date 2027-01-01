@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.365.0 · 2027-01-01
 - La ruta de esquí en Andorra es ahora para coche normal: cinco días, uno para ir y otro para volver, con parada en Pina de Ebro, y cuatro noches de hotel o apartamento en El Tarter. Si pones tu máximo de km al día, manda el tuyo. (PR 302)
 
+## 2.366.0 · 2027-01-01
+- «＋ Nueva ruta» tiene tres botones, cada uno con una línea que lo explica: «Ruta vacía», «Copiar la actual» y «Una ya hecha». (PR 302)
+
 ## 2.364.0 · 2027-01-01
 - Ruta nueva en «＋ Nueva ruta» › «Usar esta ruta»: esquí en Andorra, de Madrid a El Tarter y vuelta, con parada en el área de servicio de Pina de Ebro. Su ficha dice dónde se puede dormir y qué equipo de invierno piden. (PR 301)
 - En una ruta de esquí, la ficha y Calendario recomiendan los meses de la temporada, no los de mejor tiempo. (PR 301)

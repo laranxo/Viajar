@@ -10,7 +10,7 @@ export const FERRY_NIGHT_H = 8;
 /** Horas al volante de un día de serie (tus km al día, si no los cambias, son estas horas a la velocidad del vehículo). */
 export const DRIVE_H = 5;
 /** Una hora de visita no quita más km que una hora de carretera a esta velocidad, aunque el día sea de muchos km. */
-const VISIT_KMH = 90;
+const VISIT_KMH = 100;
 /** Horas de visita que se pueden apuntar en una parada (más es quedarse: noches). */
 export const VISIT_MAX = 12;
 /** Pernoctas que se buscan alrededor del final de etapa: hasta BACK km antes y AHEAD km después. */
