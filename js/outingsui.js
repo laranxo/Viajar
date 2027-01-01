@@ -7,7 +7,7 @@ import {S, journal} from './model.js';
 import {on, commit} from './events.js';
 import {fmt, fdate, hm, today, toast, uid} from './util.js';
 import {options} from './components.js';
-import {daysOf, entriesOf, lastUsed} from './journal.js';
+import {daysOf, entriesOf, suggested, tripMark} from './journal.js';
 import {MODES, outingsOf, outingDay, setOuting, outingStats, guessMode} from './outings.js';
 
 /** Medio con su icono, en tu idioma. */
@@ -45,7 +45,7 @@ on('click', 'outingSet', el => {
   const ly = asked(); if (!ly) return;
   const J = journal(), date = outingStats(ly).date || today();
   let d = S.days.find(x => x.journal === J.id && x.date === date);
-  if (!d) S.days.push(d = {id: uid(), journal: J.id, date, odo: null, country: lastUsed(entriesOf(J.id), daysOf(J.id)).country, place: {name: '', kind: ''}, notes: ''});
+  if (!d) S.days.push(d = {id: uid(), journal: J.id, date, odo: null, country: suggested(entriesOf(J.id), daysOf(J.id), undefined, date).country, scenario: tripMark(date), place: {name: '', kind: ''}, notes: ''});
   setOuting(ly, d.id, el.dataset.mode);
   delete S.live.askOuting;
   toast(t('out.saved', {mode: modeName(ly.mode), date: fdate(date)}));

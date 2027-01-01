@@ -13,7 +13,7 @@ import {catsLink} from './catsui.js';
 import {addExpense} from './expenses.js';
 import {peopleOf, lastPayer} from './split.js';
 import {compress} from './photos.js';
-import {options, countryOptions, fullOptions, NUM_INPUT} from './components.js';
+import {options, routeCountryOptions, fullOptions, NUM_INPUT} from './components.js';
 import {on, commit} from './events.js';
 import {$, fmt, today, toast, here, toNum} from './util.js';
 
@@ -65,7 +65,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
       : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}</div>
     ${cats ? html`<div class="row tight">${catsLink()}</div>` : ''}
     <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary><div class="row">
-      <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
+      <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${routeCountryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
       <div><label for="q_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
