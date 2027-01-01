@@ -129,8 +129,8 @@ test('apagar la casilla a mitad de envío para las acciones que faltan', async (
 test('las acciones se apuntan donde toca: copia y viaje nuevo (GPX, grabar y Pro, en la prueba e2e)', async () => {
   reset();
   await S.sendStats(); sent.length = 0;
-  const {markBackup} = await import('../js/backup.js'); await import('../js/views/escenarios.js');
-  await markBackup(); await handler('click', 'scnNew')({dataset: {}});
+  const {markBackup} = await import('../js/backup.js'); await import('../js/newrouteui.js');
+  await markBackup(); await handler('click', 'newRouteMine')({dataset: {}});
   await S.sendStats(); // si dos salen a la vez, la segunda espera a la siguiente vuelta
   assert.deepEqual(events().sort(), ['accion-copia', 'accion-escenario-nuevo']);
 });

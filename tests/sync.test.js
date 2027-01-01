@@ -228,3 +228,18 @@ test('«comprobada por mí» de la pista y de sus viñetas no viaja al compañer
   assert.equal(A.st.layers[0].checked, '2026-12-21');
   assert.deepEqual([A.st.layers[0].rb.rows[0].ok, A.st.layers[0].rb.rows[0].note], ['2026-12-21', 'barro']);
 });
+
+test('el nombre y los días que salen solos no tapan los que escribió el otro', () => {
+  const a = phone('A'), b = phone('B');
+  const own = {id: 'own', name: 'Irún → Fez', notes: '', legs: [{a: 'ALG', b: 'TNM'}], days: {ES: 3, MA: 2}, autoName: true, autoDays: true};
+  a.st.scenarios.push(own);
+  send(a, b); send(b, a); send(a, b);
+  const at = p => p.st.scenarios.find(x => x.id === 'own');
+  assert.deepEqual([at(b).name, at(b).autoDays], ['Irún → Fez', true]);
+  at(b).days = {ES: 5, MA: 5}; // sus km reales
+  const mine = at(a); mine.days = {ES: 3, MA: 9}; mine.name = 'Mi viaje'; delete mine.autoDays; delete mine.autoName;
+  send(a, b);
+  assert.deepEqual([at(b).days, at(b).name, at(b).autoDays], [{ES: 3, MA: 9}, 'Mi viaje', undefined]);
+  send(b, a);
+  assert.deepEqual([at(a).days, at(a).name], [{ES: 3, MA: 9}, 'Mi viaje']);
+});

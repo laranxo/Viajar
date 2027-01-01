@@ -2,18 +2,19 @@
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, scn} from '../model.js';
+import {S, scn} from '../model.js';
 import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
-import {options, kpi, link, passTag} from '../components.js';
+import {kpi, link, passTag} from '../components.js';
 import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
 import {fmt, fmtDec, fdate, list, days} from '../util.js';
 import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfoui.js';
-import {applyRoute} from '../route.js';
+import {hadLegs} from '../route.js';
+import {newRouteBtn, newRouteCard, closeNewRoute} from '../newrouteui.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
 import {limitsView} from '../limitsui.js';
@@ -115,35 +116,37 @@ function stagesView(R) {
 /** Pinta Ruta: nombre del escenario, paradas y tramos, relieve, etapas por días y días por país. */
 // arriba, a la vista sin desplegar nada, también el Cuaderno de ruta (no solo en el Panel; Manu 2026-12-22)
 export function view() {
-  const sc = scn(), R = compute(sc);
+  const sc = scn(), R = compute(sc), started = sc.legs.length > 0; // con salida y llegada ya hay ruta que calcular
   return html`<h1>${t('nav.tab.ruta')}</h1>
+  ${newRouteCard()}
   <div class="card row">
     <div class="wide-field"><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}"></div>
-    <div><label for="preset">${t('ruta.preset')}</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
+    ${newRouteBtn()}
     <a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a>
     ${hq('ruta.nombre', true)}
   </div>
   ${routeSheet(sc, R, hq('ruta.ficha'))}
   <h2>${t('stops.title')} ${hq('ruta.paradas')}</h2>
   ${addStopForm(sc)}
-  ${routeBar(sc)}
+  ${started || hadLegs(sc) ? routeBar(sc) : ''}
   ${stopsList(sc)}
-  ${reliefView(R)}
+  ${started ? routeDetail(sc, R) : html`<p class="small muted">${t('ruta.more')}</p>`}
+  ${askForum('planificar', t('ruta.ask'))}`;
+}
+
+/** Lo que se calcula con la ruta hecha: relieve, restricciones, etapas y días por país. */
+const routeDetail = (sc, R) => html`${reliefView(R)}
   ${limitsView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
     <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
-  ${askForum('planificar', t('ruta.ask'))}`;
-}
+  ${sc.autoDays ? html`<p class="small muted">${t('ruta.days.auto')}</p>` : ''}`;
+/** Al salir de Ruta: «Nueva ruta» a medias se cierra. */
+export function leave() { closeNewRoute(); }
 
 on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return commit(); });
-on('change', 'scnName', el => { scn().name = el.value; return commit(); });
-on('change', 'preset', el => {
-  const r = DB.routes.find(x => x.id === el.value); if (!r) return;
-  applyRoute(scn(), r);
-  return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
-});
+on('change', 'scnName', el => { const sc = scn(); sc.name = el.value; delete sc.autoName; return commit(); });
 on('click', 'daysFromStages', () => {
   const R = compute(scn()), stg = stages(R.legs, stageKm(), S.settings.start), D = stageDays(stg);
   scn().days = Object.fromEntries([...new Set([...Object.keys(scn().days), ...Object.keys(D)])].map(c => [c, D[c] || 0]));

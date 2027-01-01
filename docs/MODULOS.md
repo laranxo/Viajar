@@ -107,7 +107,7 @@ aquí** en su grupo.
 | `js/stages.js` | Etapas por días con dónde dormir y sol; noches por parada que cuadran con los días por país; zona horaria de un punto (`tzAt()`) y su diferencia con UTC (`tzOffset()`). |
 | `js/curves.js` | Curvas de una carretera (método de Adam Franco) para elegir la ruta más revirada en moto. Sin DOM. |
 | `js/paths.js` | Firme de una vía de OSM (asfalto, tierra, sendero), escala SAC y tiempo a pie (regla de Naismith). Sin DOM. |
-| `js/fitdays.js` | Rutas base sin tocar: reparte sus días por país en noches por parada para que cuadren con las etapas. |
+| `js/fitdays.js` | Rutas base sin tocar: reparte sus días por país en noches por parada para que cuadren con las etapas. Rutas tuyas sin días escritos: los saca de las etapas. |
 | `js/supplies.js` | Agua y víveres para el tramo más largo sin reponer. |
 | `js/convoy.js` | Viaje en grupo: avisos con el vehículo más limitante. |
 | `js/maint.js` | Mantenimiento por km: plan del fabricante y qué toca durante el viaje. |
@@ -171,6 +171,7 @@ aquí** en su grupo.
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
 | `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
+| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): con tus paradas o desde una ruta ya hecha; la usa también el primer uso. |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15) y evita que Leaflet repinte un mapa ya quitado. |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |

@@ -5,6 +5,7 @@ import * as store from './store.js';
 import {S, useState} from './model.js';
 import {keepDevice, PREV} from './profiles.js';
 import {pack, mergeSync, SENT} from './sync.js';
+import {nameRoute} from './route.js';
 import {putPhoto} from './photos.js';
 import {today} from './util.js';
 import {t} from './i18n.js';
@@ -50,6 +51,7 @@ export async function syncIn(o) {
   const {state, n, first} = mergeSync(S, o, await store.get(SENT) || {});
   await keepPrev(); // «Deshacer» lo deja como estaba
   useState(state);
+  S.scenarios.forEach(nameRoute); // los nombres que salen solos, con las paradas ya juntadas
   S.live.restoredAt = today();
   return {n, first};
 }

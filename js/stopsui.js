@@ -28,18 +28,21 @@ import {goLink} from './goalui.js';
 
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
 let where = 'best', found = [];
+/** Dónde va la próxima parada en esta ruta: con menos de dos no se pregunta (primero la salida y luego la llegada). */
+const spot = (sc = scn()) => stopsOf(sc).length < 2 ? 'end' : where;
 
 /* ---------- Vistas ---------- */
 
 /** «Añadir parada»: un campo para todo, 📍 tu ubicación y dónde va. */
 export function addStopForm(sc = scn()) {
-  const ids = stopsOf(sc), sel = ids.length < 2 && !['start', 'end'].includes(where) ? 'end' : where;
+  const ids = stopsOf(sc), first = ids.length < 2; // empezando: primero de dónde sales y luego a dónde vas
   const spots = [['best', t('stops.where.best')], ['start', t('stops.where.start')], ['end', t('stops.where.end')],
     ...ids.slice(1).map((id, i) => [String(i + 1), t('stops.where.before', {n: i + 2, name: place(id)?.name || id})])];
   return html`<div class="card addstop">
-    <form class="srch" data-sub="stopSearch"><input id="sq" placeholder="${t('stops.ph')}" aria-label="${t('stops.add')}" autocomplete="off">
+    ${first ? html`<label class="ask" for="sq">${ids.length ? t('stops.askTo') : t('stops.askFrom')}</label>` : ''}
+    <form class="srch" data-sub="stopSearch"><input id="sq" placeholder="${t('stops.ph')}" ${first ? '' : html`aria-label="${t('stops.add')}"`} autocomplete="off">
       <button class="pri">${t('stops.add')}</button><button type="button" data-act="stopHere" aria-label="${t('stops.here')}">📍 ${t('stops.hereBtn')}</button></form>
-    ${ids.length ? html`<div class="row small"><label for="swhere">${t('stops.where')}</label><select id="swhere" data-ch="stopWhere">${options(ids.length < 2 ? spots.slice(1, 3) : spots, sel)}</select></div>` : ''}
+    ${first ? '' : html`<div class="row small"><label for="swhere">${t('stops.where')}</label><select id="swhere" data-ch="stopWhere">${options(spots, where)}</select></div>`}
     <ul class="res" id="sres"></ul>
   </div>`;
 }
@@ -141,11 +144,11 @@ export const addButton = (p, w = '', label = t('map.addStop')) => `<button class
 export const addButtons = p => [['start', t('stops.from')], ['best', t('stops.via')], ['end', t('stops.to')]].map(([w, l]) => addButton(p, w, l)).join(' ');
 
 /** Mete un lugar en la ruta del escenario activo donde toque y lo dice. */
-export function addToRoute(p, at = where) {
-  const sc = scn();
+export function addToRoute(p, at = spot()) {
+  const sc = scn(), first = stopsOf(sc).length < 2;
   editStops(sc, (ids, legs) => insertStop(ids, p.id, ids.length < 2 && !['start', 'end'].includes(at) ? 'end' : at, legs));
-  if (!['best', 'start', 'end'].includes(where)) where = 'best';
-  if (!isEurope(p.country)) sc.days[p.country] ??= 7; // como las rutas de ejemplo: una semana por país fuera de Europa, para empezar // «antes de la parada n» vale para una vez: las paradas se han movido
+  if (first || !['best', 'start', 'end'].includes(where)) where = 'best'; // «antes de la parada n» vale para una vez: las paradas se han movido
+  if (!sc.autoDays && !isEurope(p.country)) sc.days[p.country] ??= 7; // como las rutas de ejemplo: una semana por país fuera de Europa, para empezar
   toast(t('stops.added', {name: p.name, n: stopsOf(sc).indexOf(p.id) + 1}));
   return commit();
 }
@@ -169,7 +172,7 @@ export async function pointPlace(lat, lon, name = '', cc = '', tol = 0.01) {
   return ensurePlace({name, country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}, tol);
 }
 /** Un punto a la ruta, donde toque. */
-export async function addPoint(lat, lon, name = '', cc = '', at = where) {
+export async function addPoint(lat, lon, name = '', cc = '', at = spot()) {
   const p = await pointPlace(lat, lon, name, cc);
   return p && addToRoute(p, at);
 }
@@ -238,7 +241,7 @@ on('click', 'stopHere', () => {
   navigator.geolocation.getCurrentPosition(p => addPoint(p.coords.latitude, p.coords.longitude), () => toast(t('stops.noGps')), {enableHighAccuracy: true, timeout: 20000});
 });
 // toca un punto del mapa, un lugar, un sitio útil o un punto importado: «Añadir a la ruta»
-on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c, el.dataset.w || where));
+on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c, el.dataset.w || spot()));
 
 /* ---------- Cambiar ---------- */
 
