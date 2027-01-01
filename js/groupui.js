@@ -196,5 +196,11 @@ on('click', 'gaAt', (el, e) => { e?.preventDefault(); openAlertForm({lat: +el.da
 on('click', 'gaSend', () => send(liveAlerts(all())));
 on('click', 'gaSendOne', (el, e) => { e?.preventDefault(); const a = all().find(x => x.id === el.dataset.id); if (a) return send([a]); });
 on('click', 'gaPaste', openPaste);
-on('click', 'gaDel', (el, e) => { e?.preventDefault(); const a = all().find(x => x.id === el.dataset.id); if (!a || !sure([kindName(a.kind), a.note].filter(Boolean).join(' · '))) return; S.groupAlerts = all().filter(a => a.id !== el.dataset.id); return commit(); });
+on('click', 'gaDel', (el, e) => {
+  e?.preventDefault();
+  const a = all().find(x => x.id === el.dataset.id);
+  if (!a || !sure([kindName(a.kind), a.note].filter(Boolean).join(' · '))) return;
+  S.groupAlerts = all().filter(x => x !== a);
+  return commit();
+});
 on('click', 'gaClean', () => { if (!confirm(t('ga.cleanAsk'))) return; S.groupAlerts = liveAlerts(all()); return commit(); });

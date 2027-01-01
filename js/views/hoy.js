@@ -42,7 +42,8 @@ export function view() {
   // el cuentakilómetros puesto en Mantenimiento cuenta igual que el de un día (odoDays)
   const K = daysWithKm(odoDays(J)), kday = K.find(d => d.date === d0), kprev = K.filter(d => d.date < d0 && d.odo).at(-1);
   // los km del día, desde el último día apuntado: los mismos que dará Diario
-  const logged = D.filter(d => d.date < d0 && d.odo).sort((a, b) => a.date.localeCompare(b.date)).at(-1), km = logged && kday?.odo > logged.odo ? kday.odo - logged.odo : null;
+  const logged = D.filter(d => d.date < d0 && d.odo).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const km = logged && kday?.odo > logged.odo ? kday.odo - logged.odo : null;
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
   ${outingAsk()}
@@ -59,7 +60,8 @@ export function view() {
 
   <h2>${t('hoy.theDay')} ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
-    <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${kday?.odo || ''}" placeholder="${kprev?.odo ? t('hoy.odoPrev', {n: kprev.odo}) : ''}"></div>
+    <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo"
+      value="${kday?.odo || ''}" placeholder="${kprev?.odo ? t('hoy.odoPrev', {n: kprev.odo}) : ''}"></div>
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
     <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
     <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, day?.country || country)}</summary><div class="row">

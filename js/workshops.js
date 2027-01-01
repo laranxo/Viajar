@@ -93,7 +93,8 @@ export function workshopsView() {
     ${list.map(w => html`<tr><td data-l="${L.name}">${w.name}</td><td data-l="${L.kind}">${KINDS[w.kind] || w.kind}</td><td data-l="${L.city}">${w.city}</td><td data-l="${L.phone}">${tel(w.phone)}</td>
       <td data-l="${L.address}" class="wide">${w.address}</td><td data-l="${L.notes}" class="wide small">${w.notes}${doubtNote(w)}</td>
       <td data-l="${L.src}" class="wide small muted">${badge(w.status)} ${src(w)}</td>
-      <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('ws.fix')}</button>`}${w.source === 'usuario' ? dangerItem('wsDel', t('u.delete'), `data-id="${esc(w.id)}"`) : ''}</div></td></tr>
+      <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('ws.fix')}</button>`}${
+        w.source === 'usuario' ? dangerItem('wsDel', t('u.delete'), `data-id="${esc(w.id)}"`) : ''}</div></td></tr>
       ${editing === w.id ? html`<tr><td class="wide" colspan="8">${form(w)}</td></tr>` : ''}`)}
   </tbody></table></div>` : html`<p class="muted">${t('ws.none', {c: cname(c)})}</p>`}
   ${adding ? form() : ''}
