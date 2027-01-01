@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Consumo, Diario, Hoy, Países, GPX y KML, clima, recordatorios, Papeles y Panel.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {copyRoute, assert, go, ok, page, readFile, pick, until} from './comun.mjs';
+import {copyRoute, assert, go, ok, page, readFile, pick, until, W, saveWin} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -73,19 +73,17 @@ export default async () => {
   await ok('añadir un país desde Países', async () => {
     await go('paises');
     await page.click('[data-act=cAddOpen]');
-    await page.fill('#ca_code', 'sn'); await page.fill('#ca_name', 'Senegal'); await page.fill('#ca_cur', 'xof');
-    await page.fill('[data-f="XX.combustible.gasoleo"]', '755');
-    await page.click('#cadd button.pri'); await page.waitForTimeout(400);
+    await page.fill(W('code'), 'sn'); await page.fill(W('name'), 'Senegal'); await page.fill(W('cur'), 'xof');
+    await page.fill(W('XX.combustible.gasoleo'), '755'); await saveWin();
     assert.match(await page.textContent('main'), /755 XOF/);
   });
 
   await ok('corregir un dato en Países: se usa el tuyo, queda en el histórico y «Volver al de la base» lo quita (5.11)', async () => {
     await go('paises');
-    const r = page.locator('main [data-act=ovSave]').first().locator('xpath=..');
+    const r = page.locator('main [data-act=ovEdit]').first();
     const id = await r.getAttribute('data-id');
     await r.evaluate(el => { el.closest('details').open = true; });
-    await r.locator('[data-k=value]').fill('123'); await r.locator('[data-k=note]').fill('lo pagué yo');
-    await r.locator('[data-act=ovSave]').click(); await page.waitForTimeout(300);
+    await r.click(); await page.fill(W('value'), '123'); await page.fill(W('note'), 'lo pagué yo'); await saveWin();
     const st = await page.evaluate(async id => { const {S} = await import('./js/model.js'); return {ov: S.overrides[id], h: S.dbHistory.at(-1)}; }, id);
     assert.equal(st.ov.value, 123); assert.equal(st.ov.note, 'lo pagué yo');
     assert.equal(st.h.id, id, 'queda en el histórico de cambios');
@@ -94,7 +92,8 @@ export default async () => {
     assert.match(await page.textContent('#helpPanel'), new RegExp(id.replace(/\./g, '\\.') + '.*123 \\(lo pagué yo\\)'));
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     page.once('dialog', d => d.accept());
-    await page.locator(`main [data-id="${id}"] [data-act=ovReset]`).evaluate(b => b.click()); await page.waitForTimeout(300);
+    await page.locator(`main [data-act=ovEdit][data-id="${id}"]`).evaluate(b => b.click()); await page.click('#formWin [data-act=winReset]');
+    await page.waitForSelector('#formWin[hidden]', {state: 'attached'});
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.overrides[id], id), undefined);
   });
 
@@ -117,7 +116,7 @@ export default async () => {
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.scenarios.some(s => s.id === id), dup.id), false);
     // diario: uno nuevo con un día, se borra con sus días y vuelve al primero
     await go('diario');
-    await page.click('[data-act=jNew]'); await page.fill('#j_name', 'Diario E2E'); await page.click('[data-sub=jAdd] button.pri'); await page.waitForTimeout(300);
+    await page.click('[data-act=jNew]'); await page.fill(W('name'), 'Diario E2E'); await saveWin();
     const jid = await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.days.push({id: 'jdE2E', journal: S.journalId, date: '2031-05-01', country: 'ES'}); return S.journalId; });
     page.once('dialog', d => d.accept());
     await page.click('[data-act=jDel]'); await page.waitForTimeout(300);

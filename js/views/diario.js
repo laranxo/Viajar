@@ -3,11 +3,12 @@ import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, journal, jName, save, useJournal, assignJournal, ensureJournal, scn, routeOf, tripKey} from '../model.js';
+import {S, journal, jName, save, useJournal, assignJournal, ensureJournal, scn, tripKey} from '../model.js';
 import {cname, countriesAns} from '../countries.js';
-import {kpi, options, chart, actionBar, paged, moreMenu, dangerItem} from '../components.js';
+import {field, kpi, options, chart, actionBar, paged, moreMenu, dangerItem} from '../components.js';
 import {openDay} from './hoy.js';
-import {on, commit, render} from '../events.js';
+import {openForm} from '../formui.js';
+import {on, commit} from '../events.js';
 import {allowPro} from '../apoyoui.js';
 import {dayPhotoIds} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -27,7 +28,6 @@ import {traceTrack} from '../online.js';
 import {tripAsk, routeOptions} from '../tripui.js';
 
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
-let newName = false;
 
 /** Pinta Diario: diario activo, cifras, gráficos, países, días, ruta recorrida, exportar y compartir. */
 export function view() {
@@ -40,7 +40,6 @@ export function view() {
     <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${routeOptions(J)}</select></div>
     <div class="btns"><button class="sm" data-act="jNew">＋ ${t('j.journal')}</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="${t('j.del')}">✕</button>` : ''}${hq('diario.diario')}</div>
   </div>
-  ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="${t('j.nameEg')}" required><button class="pri sm">${t('j.create')}</button></form>` : ''}
 
   ${titled('diario.cifras', eur(M.spent))}
   <div class="kpis">
@@ -150,12 +149,11 @@ on('change', 'jScn', el => { // otra ruta: se pasa a ella
   useJournal(J.id);
   return commit();
 });
-on('click', 'jNew', () => { newName = !newName; render(); });
-on('submit', 'jAdd', () => {
-  const j = newJournal($('#j_name').value.trim() || t('j.defaultName'), tripKey());
-  S.journals.push(j); S.journalId = j.id; newName = false;
-  return commit();
-});
+on('click', 'jNew', () => openForm({title: t('j.new'), help: 'diario.diario', body: html`
+  <div class="row">${field('name', t('u.name'), '', 'long', [], `placeholder="${esc(t('j.nameEg'))}"`)}</div>`, save: f => {
+  const j = newJournal(f.name.trim() || t('j.defaultName'), tripKey());
+  S.journals.push(j); S.journalId = j.id;
+}}));
 on('click', 'jDel', () => {
   const J = journal(), n = entriesOf(J.id).length + daysOf(J.id).length;
   if (!confirm(t('j.confirmDel', {name: jName(J), n}))) return;

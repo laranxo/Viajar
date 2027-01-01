@@ -1,4 +1,6 @@
 // Cada ruta, un viaje: diario, gastos, presupuesto, noches y vehículo propios (js/model.js, js/tripui.js). Ejecutar: npm test
+import {formOpen} from '../js/formui.js';
+import {fields, open, save} from './ventana.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
@@ -109,9 +111,9 @@ test('pasar un apunte a otra ruta: cambia de diario con su día y el de antes se
   const {ma, ski} = two(true); assignJournal(journal(), ma.id);
   const from = S.journalId, e = S.expenses.find(x => x.id === 's1');
   els.set('#x', {});
-  handler('click', 'expEdit')({dataset: {id: 's1'}});
-  assert.match(String(gastos()), /id="e_r"/);
-  handler('click', 'expEditNo')();
+  open('expEdit', {id: 's1'});
+  assert.ok(fields().some(f => f.dataset.k === 'route'));
+  handler('click', 'winCancel')();
   useRoute(ski.id);
   const to = S.journalId;
   await editExpense(e, {...e, journal: to});
@@ -202,10 +204,9 @@ test('con dos diarios en una ruta se vuelve al que usabas; con uno suelto, elegi
 test('un gasto del diario de una ruta borrada se pasa a la ruta en uso', async () => {
   const {ma, ski} = two(); settleTrip(); S.expenses.push(entry({id: 'm1'})); const J = S.journalId;
   dropRoute(ma.id); useJournal(J);
-  await handler('click', 'expEdit')({dataset: {id: 'm1'}});
-  assert.match(String(gastos()), /id="e_r"><option value=""[^>]*>—/);
-  els.set('#e_amt', input('10')); els.set('#e_r', input(ski.id)); els.set('#e_cur', input('EUR')); els.set('#e_c', input('ES')); els.set('#e_cat', input('vida')); els.set('#e_date', input('2026-12-20')); els.set('#e_pay', input('')); els.set('#e_n', input(''));
-  await handler('submit', 'expSave')({dataset: {id: 'm1'}, querySelectorAll: () => []});
+  open('expEdit', {id: 'm1'});
+  assert.match(String(formOpen().body), /data-k="route"[^>]*><option value=""[^>]*>—/);
+  await save({route: ski.id});
   assert.equal(S.expenses[0].journal, routeJournal(ski).id);
 });
 

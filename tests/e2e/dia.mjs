@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {baseRoute, assert, errors, go, keepOpen, ok, until, page, pick} from './comun.mjs';
+import {baseRoute, assert, errors, go, keepOpen, ok, until, page, pick, W, saveWin} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -87,11 +87,11 @@ export default async () => {
       assert.deepEqual(await seen(), {hoy: ['EUR', 'ES', 'EUR'], gastos: ['EUR', 'ES', 'EUR']});
       // el gasto ya guardado conserva lo suyo; «Editar» está a la vista y, al cambiar el país, propone su moneda
       await page.click('.exp[data-id=tMAD] summary'); await page.click('[data-act=expEdit][data-id=tMAD]');
-      assert.deepEqual([await page.inputValue('#e_amt'), await page.inputValue('#e_cur'), await page.inputValue('#e_c')], ['50', 'MAD', 'MA']);
-      await page.selectOption('#e_c', 'AD'); assert.equal(await page.inputValue('#e_cur'), 'EUR');
-      await page.fill('#e_amt', '12,5'); await page.fill('#e_n', 'Forfait');
-      if (process.env.SHOT) { await page.locator('#ef').scrollIntoViewIfNeeded(); await page.screenshot({path: process.env.SHOT}); }
-      await page.click('#ef button.pri'); await until(() => !document.querySelector('#ef'));
+      assert.deepEqual([await page.inputValue(W('amount')), await page.inputValue(W('cur')), await page.inputValue(W('country'))], ['50', 'MAD', 'MA']);
+      await page.selectOption(W('country'), 'AD'); assert.equal(await page.inputValue(W('cur')), 'EUR');
+      await page.fill(W('amount'), '12,5'); await page.fill(W('notes'), 'Forfait');
+      if (process.env.SHOT) { await page.screenshot({path: process.env.SHOT}); }
+      await saveWin();
       assert.match(await page.textContent('.exp[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
     } finally {
       await page.evaluate(async was => { const {S, save} = await import('./js/model.js'); const J = S.journals.find(j => j.name === 'Moneda');
@@ -126,8 +126,8 @@ export default async () => {
       assert.deepEqual(await state(), ['tMA', 'tMA', was.vehicleId, 4000]);
       await go('gastos'); assert.equal(await page.locator('.exp').count(), 1);
       // pasar el gasto a la otra ruta
-      await page.click('.exp[data-id=tM] summary'); await page.click('[data-act=expEdit][data-id=tM]'); await page.selectOption('#e_r', 'tSKI');
-      await page.click('#ef button.pri'); await until(() => !document.querySelector('.exp'));
+      await page.click('.exp[data-id=tM] summary'); await page.click('[data-act=expEdit][data-id=tM]'); await page.selectOption(W('route'), 'tSKI');
+      await saveWin(); await until(() => !document.querySelector('.exp'));
       await page.reload(); await page.waitForFunction(() => window.xoStarted);
       await page.selectOption('#scnSel', 'tSKI'); await go('gastos');
       assert.equal(await page.locator('.exp[data-id=tM]').count(), 1);
@@ -304,11 +304,9 @@ export default async () => {
     assert.match(await page.textContent('main'), /Tu marca: Iveco[^]*00800 48326 000/, 'el Xeito es Iveco: su asistencia 24 h');
     assert.ok(await page.locator('#talleres ~ .card a[href="https://dealerlocator.iveco.com"]').count() > 0);
     assert.ok(await page.locator('#talleres ~ .scroll a[href^="https://"]').count() > 0);
-    await page.click('[data-act=wsNew]'); await page.fill('#wsf [data-k=name]', 'Taller Mohamed'); await page.fill('#wsf [data-k=phone]', '+216 1');
-    await page.click('[data-act=wsAdd]'); await page.waitForTimeout(300);
+    await page.click('[data-act=wsNew]'); await page.fill(W('name'), 'Taller Mohamed'); await page.fill(W('phone'), '+216 1'); await saveWin();
     assert.match(await page.textContent('main'), /Taller Mohamed/);
-    await page.click('[data-act=wsEdit][data-id=W_TN_SFX]'); await page.fill('#wsf [data-k=phone]', '+216 74 000 000');
-    await page.click('[data-act=wsSave]'); await page.waitForTimeout(300);
+    await page.click('[data-act=wsEdit][data-id=W_TN_SFX]'); await page.fill(W('phone'), '+216 74 000 000'); await saveWin();
     assert.match(await page.textContent('main'), /\+216 74 000 000/);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     assert.ok(wide, 'la tabla no se sale a lo ancho');

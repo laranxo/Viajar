@@ -1,4 +1,6 @@
 // Tipos de vehículo (js/vehicles.js) y su efecto en el cálculo. Ejecutar: npm test
+import {formOpen} from '../js/formui.js';
+import {open, save} from './ventana.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -158,16 +160,18 @@ test('vehículo de ejemplo: avisa la primera vez y deja de avisar al añadir el 
   assert.equal(M.S.vehicle.example, true, 'primera vez: el Xeito es de ejemplo');
   assert.match(String(V.view()), /vehículo de ejemplo/);
   assert.match(String(P.view()), /vehículo de ejemplo/);
-  assert.doesNotMatch(String(V.view()), /data-act="vehNew"/, 'los tipos salen al pulsar «Añadir»');
-  await handler('click', 'vehAdd')();
-  const h = String(V.view());
-  for (const k of Object.keys(VTYPES)) assert.match(h, new RegExp(`data-act="vehNew" data-k="${k}"`));
-  await handler('click', 'vehNew')(ev('furgoneta'));
+  open('vehAdd');
+  const h = String(formOpen().body);
+  for (const k of Object.keys(VTYPES)) assert.match(h, new RegExp(`<option value="${k}"`));
+  assert.equal(M.S.vehicles.length, 1, 'hasta «Guardar» no se crea nada');
+  await save({type: 'furgoneta', name: 'La Furgo'});
+  assert.equal(M.S.vehicle.name, 'La Furgo');
   assert.equal(M.S.vehicles.length, 2);
   assert.equal(M.S.vehicle.type, 'furgoneta');
   assert.ok(!('example' in M.S.vehicle), 'el nuevo es del usuario');
-  assert.doesNotMatch(String(V.view()), /vehículo de ejemplo|data-act="vehNew"/, 'sin aviso y selector cerrado');
-  await handler('click', 'vehDup')();
+  assert.doesNotMatch(String(V.view()), /vehículo de ejemplo/, 'sin aviso');
+  open('vehDup'); await save();
+  assert.deepEqual([M.S.vehicles.length, M.S.vehicle.name], [3, 'La Furgo (copia)']);
   assert.ok(!('example' in M.S.vehicle));
   M.S.vehicleId = M.S.vehicles[0].id; // volver al Xeito: cambiar su nombre lo hace propio
   await handler('change', 'vehicle')({...ev('name'), value: 'Mi bus'});

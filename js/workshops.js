@@ -5,9 +5,10 @@ import {html} from './html.js';
 import {t, labels} from './i18n.js';
 import {S, DB, datum, scn, place} from './model.js';
 import {cname} from './countries.js';
-import {badge, link, field, readFields, doubtNote, rel, dangerItem} from './components.js';
+import {badge, link, field, doubtNote, rel, dangerItem} from './components.js';
+import {openForm} from './formui.js';
 import {on, commit, commitData, render} from './events.js';
-import {uid, today, toast, fdate, telOf, fmt, esc, sureReset} from './util.js';
+import {uid, today, toast, fdate, telOf, fmt, esc} from './util.js';
 import {updateOsmShops} from './osmnet.js';
 import {okBig} from './metered.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
@@ -15,7 +16,7 @@ import {brandOf, webSearchUrl} from './brands.js';
 
 export const KINDS = labels('ws.kind', ['oficial', 'recambios', 'taller', 'asistencia']); // i18n: claves ws.kind.*
 const ORDER = {oficial: 0, taller: 1, recambios: 2, asistencia: 3};
-let sel = null, editing = null, adding = false, busy = false;
+let sel = null, busy = false;
 
 /** Marca del vehículo activo ({id, name, info} de brands.brandOf) o null si no tiene «Marca y modelo». */
 export const myBrand = () => brandOf(S.vehicle, DB.brands);
@@ -61,16 +62,6 @@ function brandCard(b, c) {
 const tel = p => { const n = telOf((p || '').split('/')[0]); return n ? html`<a href="tel:${n}">${p}</a>` : p || '—'; };
 const src = w => w.source === 'usuario' ? t('ws.mine') : html`${link(w.url, w.source_name)} · ${fdate(w.consulted)} · ${t('u.reliability', {r: rel(w.reliability)})}`;
 
-function form(w = {}) {
-  return html`<div class="card row" id="wsf">
-    ${field('name', t('u.name'), w.name, 'text')}${field('city', t('j.x.city'), w.city, 'text')}
-    ${field('kind', t('veh.type'), w.kind || 'taller', 'select', Object.entries(KINDS))}${field('phone', t('ws.phone'), w.phone, 'text')}
-    <div class="wide-field">${field('address', t('ws.address'), w.address, 'text')}</div>
-    <div class="wide-field">${field('notes', t('ws.notesHint'), w.notes, 'text')}</div>
-    <div class="btns"><button class="sm pri" data-act="${w.id ? 'wsSave' : 'wsAdd'}" data-id="${w.id || ''}">${t('ws.save')}</button><button class="sm" data-act="wsCancel">${t('u.cancel')}</button>
-    ${w.id && S.edit.workshops[w.id] ? html`<button class="sm" data-act="wsReset" data-id="${w.id}">${t('ws.reset')}</button>` : ''}</div></div>`;
-}
-
 /** País que se está viendo: el elegido o el primero de la ruta. */
 function current(b = myBrand()) {
   const {route, others} = workshopCountries(b), all = route.concat(others);
@@ -93,35 +84,32 @@ export function workshopsView() {
     ${list.map(w => html`<tr><td data-l="${L.name}">${w.name}</td><td data-l="${L.kind}">${KINDS[w.kind] || w.kind}</td><td data-l="${L.city}">${w.city}</td><td data-l="${L.phone}">${tel(w.phone)}</td>
       <td data-l="${L.address}" class="wide">${w.address}</td><td data-l="${L.notes}" class="wide small">${w.notes}${doubtNote(w)}</td>
       <td data-l="${L.src}" class="wide small muted">${badge(w.status)} ${src(w)}</td>
-      <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('ws.fix')}</button>`}${
-        w.source === 'usuario' ? dangerItem('wsDel', t('u.delete'), `data-id="${esc(w.id)}"`) : ''}</div></td></tr>
-      ${editing === w.id ? html`<tr><td class="wide" colspan="8">${form(w)}</td></tr>` : ''}`)}
+      <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('u.edit')}</button>`}${
+        w.source === 'usuario' ? dangerItem('wsDel', t('u.delete'), `data-id="${esc(w.id)}"`) : ''}</div></td></tr>`)}
   </tbody></table></div>` : html`<p class="muted">${t('ws.none', {c: cname(c)})}</p>`}
-  ${adding ? form() : ''}
   <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? t('hoy.locating') : (b ? t('ws.osmBrand', {kind: SHOP_LABELS[shopKind(S.vehicle)], b: b.name}) : t('ws.osm', {kind: SHOP_LABELS[shopKind(S.vehicle)]}))}</button><button class="sm" data-act="wsNew">${t('ws.new')}</button></div>
   ${osm ? html`<p class="small muted">${t('ws.osm.saved', {n: osm.items.length, kind: SHOP_LABELS[osm.kind || 'camion'], c: cname(c), date: fdate(osm.date)})}${osm.data ? ' ' + t('site.dataDate', {date: fdate(osm.data)}) : ''}${osm.total > osm.items.length ? ' ' + (osm.brand ? t('ws.osm.cutBrand', {n: fmt(osm.total)}) : t('ws.osm.cut', {n: fmt(osm.total)})) : ''}${osm.brand ? ' ' + t('ws.osm.savedBrand', {n: osm.items.filter(w => w.mark).length, b: b.name}) : ''}</p>` : ''}`;
 }
 
-on('click', 'wsCountry', el => { sel = el.dataset.c; editing = null; adding = false; render(); });
-on('change', 'wsCountry', el => { if (el.value) { sel = el.value; editing = null; adding = false; render(); } });
-on('click', 'wsEdit', el => { editing = el.dataset.id; adding = false; render(); });
-on('click', 'wsNew', () => { adding = true; editing = null; render(); });
-on('click', 'wsCancel', () => { adding = false; editing = null; render(); });
-on('click', 'wsSave', el => {
-  const id = el.dataset.id, o = readFields(document.getElementById('wsf')), mine = S.customWorkshops.find(w => w.id === id);
-  if (mine) Object.assign(mine, o, {consulted: today()}); else S.edit.workshops[id] = o;
-  editing = null; toast(t('ws.saved'));
-  return commitData();
-});
-on('click', 'wsReset', el => { if (!sureReset()) return; delete S.edit.workshops[el.dataset.id]; editing = null; return commitData(); });
-on('click', 'wsAdd', () => {
-  const o = readFields(document.getElementById('wsf'));
-  if (!o.name) return toast(t('u.noName'));
-  S.customWorkshops.push({id: 'U_' + uid(), country: current().c, ...o, lat: null, lon: null, approx: false, source: 'usuario', source_name: t('ws.mine'), url: '',
-    consulted: today(), source_type: 'U', reliability: 'alta', status: 'usuario'});
-  adding = false;
-  return commitData();
-});
+on('click', 'wsCountry', el => { sel = el.dataset.c; render(); });
+on('change', 'wsCountry', el => { if (el.value) { sel = el.value; render(); } });
+/** La ventana de un taller: la misma para «＋ Taller propio» y para «✎ Editar»; uno de la base se puede volver al original. */
+function openShop(w = {}) {
+  const c = w.country || current().c;
+  openForm({title: w.id ? t('ws.edit') : t('ws.one'), help: 'mantenimiento.talleres', done: commitData, body: html`
+    <div class="row">${field('name', t('u.name'), w.name, 'long')}${field('kind', t('veh.type'), w.kind || 'taller', 'select', Object.entries(KINDS))}${field('city', t('j.x.city'), w.city, 'text')}
+      ${field('phone', t('ws.phone'), w.phone, 'tel')}${field('address', t('ws.address'), w.address, 'long')}${field('notes', t('ws.notesHint'), w.notes, 'area')}</div>`,
+  save: o => {
+    if (!o.name.trim()) { toast(t('u.noName')); return false; }
+    const mine = S.customWorkshops.find(x => x.id === w.id);
+    if (mine) Object.assign(mine, o, {consulted: today()});
+    else if (w.id) S.edit.workshops[w.id] = o;
+    else S.customWorkshops.push({id: 'U_' + uid(), country: c, ...o, lat: null, lon: null, approx: false, source: 'usuario', source_name: t('ws.mine'), url: '',
+      consulted: today(), source_type: 'U', reliability: 'alta', status: 'usuario'});
+  }, reset: S.edit.workshops[w.id] && (() => { delete S.edit.workshops[w.id]; })});
+}
+on('click', 'wsEdit', el => openShop(workshopsOf(current().c).find(w => w.id === el.dataset.id)));
+on('click', 'wsNew', () => openShop());
 on('click', 'wsDel', el => {
   if (!confirm(t('ws.del.confirm'))) return;
   S.customWorkshops = S.customWorkshops.filter(w => w.id !== el.dataset.id);

@@ -85,6 +85,9 @@ export const until = async (fn, arg, ms = 15000, pg = page) => { for (const end 
 export const started = (pg = page) => pg.waitForFunction(() => window.xoStarted, null, {timeout: 15000}).catch(() => {});
 /** Abre una pantalla en la página común. Ir a la que ya está abierta vuelve a cargar la app entera. */
 export const go = async hash => { await page.goto(URL0 + '#' + hash); await started(); await page.waitForTimeout(500); };
+/** La ventana de crear y editar (js/formui.js): un campo suyo, y «Guardar» hasta que se cierra. */
+export const W = k => `#formWin [data-k="${k}"]`;
+export const saveWin = async () => { await page.click('#formWin .win-btns .pri'); await page.waitForSelector('#formWin[hidden]', {state: 'attached'}); };
 // Las pruebas tocan lo que hay dentro de los bloques: se despliegan solos al pintarse (queda recordado, como si el
 // usuario los abriera). La prueba de los bloques plegables (js/fold.js) lo apaga con keepOpen(false) para verlos como salen.
 /** Lo mismo en una página aparte (browser.newPage), antes de abrirla: al entrar en cada pantalla todo sale plegado. */

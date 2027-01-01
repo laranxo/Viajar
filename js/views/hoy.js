@@ -6,11 +6,12 @@ import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
 import {ccur, cname} from '../countries.js';
 import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, suggested, tripMark, daily, averages, planLifePerDay, dayReport} from '../journal.js';
-import {expenseCats, catName} from '../cats.js';
+import {expenseCats} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
 import {odoDays, dayOdo} from '../tripnow.js';
 import {quickForm} from '../quickexp.js';
+import {expRow} from '../expenseui.js';
 import {calcCard} from '../fxcalc.js';
 import {compressDay, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
 import {keepOriginal, storedOriginals, spaceText, isFull, origMode} from '../originals.js';
@@ -23,7 +24,7 @@ import {allowAdd} from '../apoyoui.js';
 import {kpi, options, routeCountryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
-import {eur, paid} from '../money.js';
+import {eur} from '../money.js';
 import {outingAsk} from '../outingsui.js';
 import {tripAsk} from '../tripui.js';
 
@@ -75,10 +76,7 @@ export function view() {
     </div></details></form>
 
   <h2>${isToday ? t('hoy.listToday', {n: list.length}) : t('hoy.listDay', {n: list.length})} ${hq('hoy.lista')}</h2>
-  ${list.length ? html`<div class="card"><ul class="hoy-list">${list.map(e => html`<li class="${e.kind === 'ingreso' ? 'inc' : ''}">
-    <span>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}${e.notes ? html` <span class="small muted">· ${e.notes}</span>` : ''}</span>
-    <b>${paid(e)}</b>
-    <button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></li>`)}</ul></div>`
+  ${list.length ? html`<div class="card exps hoy-list">${list.map(e => expRow(e, {note: true}))}</div>`
     : html`<p class="small muted">${t('hoy.none')}</p>`}
   ${pace(J, E, D, d0, st)}
   <div class="btns"><a class="btn" href="#gastos">${t('hoy.allExp')}</a><a class="btn" href="#diario">${t('hoy.diary')}</a></div>`;

@@ -110,5 +110,5 @@ test('Países: cada pregunta plegada responde con los datos de la ficha, y lo qu
   S.vehicle.type = 'bici'; assert.equal(ans('MA')[1], '', 'sin motor no hay precio del litro');
   // Corregir y Avisar van dentro del dato; la fuente, siempre fuera
   const card = String(paises.view()).split('<div class="card">').find(x => x.includes('data-id="MA.aduanas.dias_max"'));
-  assert.match(card, /<details class="dat"><summary>[^]*data-act="ovSave"[^]*<\/details>[^]*class="small muted src"/);
+  assert.match(card, /<details class="dat"><summary>[^]*data-act="ovEdit"[^]*<\/details>[^]*class="small muted src"/);
 });

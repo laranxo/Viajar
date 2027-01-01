@@ -80,8 +80,8 @@ export default async () => {
         assert.ok(risk > 0.95, `seguridad a todo el ancho: ${risk}`);
         await at('ruta'); assert.ok((await box('#sq')).w > 320, 'buscador de paradas a todo el ancho');
         await at('mantenimiento');
-        const pad = await p.evaluate(() => { const d = document.querySelector('details.task:is(.warn,.bad)'); d.open = true; return d.querySelector('input').getBoundingClientRect().x - d.getBoundingClientRect().x; });
-        assert.ok(pad >= 8, `los campos no tocan el borde: ${pad}`);
+        const pad = await p.evaluate(() => { const d = document.querySelector('details.task:is(.warn,.bad)'); d.open = true; return d.querySelector('p').getBoundingClientRect().x - d.getBoundingClientRect().x; });
+        assert.ok(pad >= 8, `el texto no toca el borde: ${pad}`);
         for (const tab of ['paises', 'presupuesto', 'vehiculo', 'diario', 'ajustes']) {
           await at(tab);
           const bad = await p.evaluate(() => {

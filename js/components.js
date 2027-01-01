@@ -69,6 +69,9 @@ export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {})
 }
 /** Un botón y el menú «⋯» que le sigue, siempre en la misma línea: si no caben, bajan los dos y el «⋯» no se queda solo. */
 export const withMenu = (btn, menu) => menu ? html`<span class="with-menu">${btn}${menu}</span>` : btn;
+/** Botones de una ficha abierta, iguales en todas las listas: «✎ Editar» (abre la ventana, js/formui.js), los suyos (extra) y «✕ Borrar», el último. */
+export const rowBtns = (act, id, del, extra = '', delText = t('u.delete')) => html`<div class="btns"><button class="sm pri" data-act="${act}" data-id="${id}">✎ ${t('u.edit')}</button>${extra}${
+  del ? html`<button class="sm danger" data-act="${del}" data-id="${id}">✕ ${delText}</button>` : ''}</div>`;
 /** Botón u opción de un menú que deshace trabajo o borra: «✕ …» en rojo y, en un menú, la última (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
 /**
@@ -161,7 +164,7 @@ export const costBars = cost => { const names = expenseCats(S.settings); return 
 /** Opciones de un <select>: list = [[valor, texto]], con selected marcada. */
 export const options = (list, selected) => list.map(([v, t]) => html`<option value="${v}" ${v === selected ? 'selected' : ''}>${t}</option>`);
 /** ¿Depósito lleno? «No» de serie: un parcial marcado lleno estropea su tramo; un lleno marcado parcial solo une dos tramos. */
-export const fullOptions = () => options([['0', t('hoy.full.no')], ['1', t('hoy.full.yes')]], '0');
+export const fullOptions = (sel = '0') => options([['0', t('hoy.full.no')], ['1', t('hoy.full.yes')]], sel);
 /** Opciones de lugares (base y tuyos) ordenadas por país y nombre; filter deja fuera los que no valgan. */
 export const placeOptions = (sel, filter = () => true) => options(allPlaces().filter(filter).sort((a, b) => (a.country + a.name).localeCompare(b.country + b.name)).map(p => [p.id, `${cname(p.country)} · ${p.name}`]), sel);
 /** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
@@ -177,14 +180,14 @@ export function routeCountryOptions(sel) {
 export const NUM_INPUT = raw('type="text" inputmode="decimal" autocomplete="off" data-num'); // i18n: no
 
 /**
- * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]); long: texto a todo el
+ * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]), opts (opts = las <option> ya hechas, con la suya marcada); long: texto a todo el
  * ancho de la fila (nombres, direcciones); url: dirección web; area: texto de varias líneas (notas), los dos también a todo el ancho.
  * attrs: atributos extra ya preparados, p. ej. data-ch. note: marca corta junto a la etiqueta («típico»).
  */
 export function field(key, label, value, type = 'number', opts = [], attrs = '', note = '') {
   const id = 'f_' + uid();
-  const input = type === 'select'
-    ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${options(opts, value)}</select>`
+  const input = type === 'select' || type === 'opts'
+    ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${type === 'opts' ? opts : options(opts, value)}</select>`
     : type === 'number'
       ? html`<input id="${id}" data-k="${key}" ${NUM_INPUT} value="${inputNum(value)}" ${raw(attrs)}>` // i18n: no
       : type === 'area'
@@ -205,7 +208,7 @@ export const isNum = el => el.type === 'number' || el.dataset?.num != null;
 /** Lee los campos data-k de un contenedor (los de números con toNum: admiten coma decimal). */
 export function readFields(el) {
   const o = {};
-  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = isNum(i) ? numOrNull(i.value) : i.value; }); // vacío o «aprox 300»: sin dato, nunca NaN
+  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = i.type === 'checkbox' ? i.checked : isNum(i) ? numOrNull(i.value) : i.value; }); // vacío o «aprox 300»: sin dato, nunca NaN
   return o;
 }
 
