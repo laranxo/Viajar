@@ -3381,8 +3381,13 @@
   "hq.gastos.repartir.what": "For travelling with other people and splitting the costs without another app or account.\n- Each log has its people; with two or more, when logging an expense (here and in Today) you choose who paid and whether it's for everyone or just one person.\n- The table shows how much each person has paid, their share and their balance (green they're owed, red they owe), and below, the fair transfers to settle up, in your currency.\n- Income isn't split.",
   "hq.gastos.repartir.use": "- Type the names separated by commas.\n- “Paid by” suggests whoever paid the last expense.\n- Earlier expenses, or those without a payer, don't count until you assign them to someone with “Assign”.\n- If each of you has your own phone, sync the log in Settings › Sync with another phone and you'll both see the same accounts.\n- Weight: if a family of 3 shares with a couple, enter 3 and 2; each expense is split by the weight of the people it is for.\n- «✓ Done» records a transfer already paid and it is no longer owed; ✕ in «Transfers done» removes it.\n- «📤 Share summary» sends the balances and who pays whom by WhatsApp or email.",
   "hq.gastos.apuntes.t": "Entries",
+<<<<<<< HEAD
   "hq.gastos.apuntes.what": "The active log’s expenses and income, one per line and most recent first (100 at a time): date, category and amount.\n- Tap a line to open it with the place, payment method, rate, litres, odometer and note.",
   "hq.gastos.apuntes.use": "- Tap an entry to open it. “✎ Edit” corrects the amount, currency, country, category, date, payment or note; changing the country suggests its currency.\n- Also there: “📷 See receipt photo”, “📍 Open in the maps app” and “✕ Delete entry”.\n- “See more” shows the next ones.",
+=======
+  "hq.gastos.apuntes.what": "The active log's expenses and income, most recent first (100 at a time), with the amount in the currency you paid in and, in brackets, in your currency, its rate, litres, odometer, 📷 photo and 📍 location.",
+  "hq.gastos.apuntes.use": "- Tap an entry or its “✎ Edit” button to correct the amount, currency, country, category, date, payment or note. Changing the country suggests its currency.\n- In its «⋯»: «📷 See receipt photo», «📍 Open in the maps app» and, last and in red, «✕ Delete entry».\n- “See more” shows the next ones.",
+>>>>>>> origin/main
   "hq.gastos.importar.t": "CSV and import",
   "hq.gastos.importar.what": "Copy the entries as CSV (semicolon-separated text) or import expenses from an Excel or CSV file (your spreadsheets, TripCoin or another app).",
   "hq.gastos.importar.use": "When importing, check which column each field goes to and the sample; categories that don't exist are created as your own.",

@@ -86,13 +86,21 @@ export default async () => {
       await page.selectOption('#scnSel', 'tSKI'); await until(() => document.querySelector('#q_cur')?.value === 'EUR');
       assert.deepEqual(await seen(), {hoy: ['EUR', 'ES', 'EUR'], gastos: ['EUR', 'ES', 'EUR']});
       // el gasto ya guardado conserva lo suyo; «Editar» está a la vista y, al cambiar el país, propone su moneda
+<<<<<<< HEAD
       await page.click('.exp[data-id=tMAD] summary'); await page.click('[data-act=expEdit][data-id=tMAD]');
+=======
+      await page.click('[data-act=expEdit][data-id=tMAD]');
+>>>>>>> origin/main
       assert.deepEqual([await page.inputValue('#e_amt'), await page.inputValue('#e_cur'), await page.inputValue('#e_c')], ['50', 'MAD', 'MA']);
       await page.selectOption('#e_c', 'AD'); assert.equal(await page.inputValue('#e_cur'), 'EUR');
       await page.fill('#e_amt', '12,5'); await page.fill('#e_n', 'Forfait');
       if (process.env.SHOT) { await page.locator('#ef').scrollIntoViewIfNeeded(); await page.screenshot({path: process.env.SHOT}); }
       await page.click('#ef button.pri'); await until(() => !document.querySelector('#ef'));
+<<<<<<< HEAD
       assert.match(await page.textContent('.exp[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
+=======
+      assert.match(await page.textContent('tr[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
+>>>>>>> origin/main
     } finally {
       await page.evaluate(async was => { const {S, save} = await import('./js/model.js'); const J = S.journals.find(j => j.name === 'Moneda');
         S.expenses = S.expenses.filter(e => e.journal !== J?.id); S.journals = S.journals.filter(j => j !== J);

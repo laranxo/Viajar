@@ -71,11 +71,15 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary>
     <div class="chips">${cs.slice(TOP_CATS).map(catChip)}</div>
     ${cats ? html`<div class="row tight">${catsLink()}</div>` : ''}
+<<<<<<< HEAD
     ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
     <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden></div>
     <div class="row">
       ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" value="${date}"></div>` : ''}
+=======
+    <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary><div class="row">
+>>>>>>> origin/main
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${routeCountryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
