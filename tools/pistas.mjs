@@ -7,6 +7,7 @@ import {createReadStream, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {createInterface} from 'node:readline';
 import {gunzipSync, gzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
+import {fold} from '../js/util.js';
 import {PISTES_FORMAT, KINDS, LIFTS, cleanStation} from '../js/pistes.js';
 
 /** Uso de una pista en OpenStreetMap (piste:type) → tipo de la app, del que manda al que menos si tiene varios. */
@@ -146,10 +147,12 @@ function check(out) {
   const dir = `${out}/v${PISTES_FORMAT}`, read = f => JSON.parse(gunzipSync(readFileSync(`${dir}/${f}.json.gz`))), {list} = read('index'), bad = [];
   if (list.length < 3000) bad.push(`solo ${list.length} estaciones`);
   for (const [name, [lat, lon]] of Object.entries(KNOWN)) {
-    const near = list.filter(r => Math.abs(r[3] - lat) < 0.15 && Math.abs(r[4] - lon) < 0.2).map(r => ({r, s: cleanStation(read(r[0]))})).sort((a, b) => b.s.items.length - a.s.items.length)[0];
-    const n = k => near?.s.items.filter(i => i.kind === k).length || 0;
-    console.log(`${name}: ${near ? `${near.r[1]} (${near.r[0]}), ${KINDS.map(k => `${k} ${n(k)}`).join(', ')}, ${Math.round(near.r[5] / 1000)} KB` : 'nada'}`);
-    if (n('alpine') < 20 || n('lift') < 5) bad.push(name);
+    // por su nombre: dos estaciones juntas pueden repartirse mal las pistas sin que falte ninguna
+    const near = list.filter(r => Math.abs(r[3] - lat) < 0.15 && Math.abs(r[4] - lon) < 0.2).map(r => { const {items} = cleanStation(read(r[0])); return {r, n: Object.fromEntries(KINDS.map(k => [k, items.filter(i => i.kind === k).length]))}; })
+      .sort((x, y) => y.n.alpine - x.n.alpine);
+    near.slice(0, 4).forEach(({r, n}) => console.log(`${name}: ${r[1]} (${r[0]}), ${KINDS.map(k => `${k} ${n[k]}`).join(', ')}, ${Math.round(r[5] / 1000)} KB`));
+    const mine = near.find(x => fold(x.r[1]).includes(fold(name)));
+    if (!(mine?.n.alpine >= 20 && mine.n.lift >= 5)) bad.push(name);
   }
   if (bad.length) { console.error('Falta: ' + bad.join(', ')); process.exitCode = 1; }
 }
