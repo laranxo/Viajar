@@ -27,19 +27,21 @@ export default async () => {
     // un borrador a medias espera al salir y volver
     await go('calendario'); await go('ruta'); await page.waitForSelector('#nrForm');
     await page.fill('#nrStart', '2031-02-03'); await page.dispatchEvent('#nrStart', 'change');
+    // escribir y tocar «Crear ruta» sin salir antes del campo: con un solo toque basta
+    await page.click('#nrName'); await page.keyboard.press('End'); await page.keyboard.type(' 2');
     await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
     const now = await S();
-    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech', ['ALG', 'RAK']]);
+    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech 2', ['ALG', 'RAK']]);
     assert.deepEqual(now.all.slice(0, -1), before.all, 'las demás, igual');
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
     await go('calendario'); assert.equal(await page.inputValue('#start'), '2031-02-03'); await go('ruta');
     // copiar la actual, desde Escenarios: la misma pantalla; cancelar no deja nada
     await go('escenarios'); await page.click('main [data-act=scnDup]'); await page.waitForSelector('#nrForm');
     await page.waitForFunction(() => document.activeElement?.id === 'nrName');
-    assert.equal(await page.inputValue('#nrName'), 'Copia de Algeciras → Marrakech');
+    assert.equal(await page.inputValue('#nrName'), 'Copia de Algeciras → Marrakech 2');
     await page.click('[data-act=nrCancel]'); assert.equal((await S()).n, now.n);
     await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
-    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech', ['ALG', 'RAK']]);
+    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech 2', ['ALG', 'RAK']]);
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = M.S.scenarios.at(-1).id; await M.save(); });
     await baseRoute('R_TN'); await page.waitForTimeout(300);
     assert.equal((await S()).base, 'R_TN');

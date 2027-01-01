@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.371.0 · 2027-01-01
+- «＋ Nueva ruta» lleva siempre a la misma pantalla, elijas lo que elijas: nombre, salida y llegada, paradas de en medio, fecha y días. Solo cambia lo que viene relleno, y hasta «Crear ruta» no se guarda nada. (PR 307)
+- Cada ruta tiene su propia fecha de salida: cambiarla en una ya no cambia las demás. Las que tienes conservan la de ahora. (PR 307)
+
 ## 2.368.0 · 2027-01-01
 - Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
 

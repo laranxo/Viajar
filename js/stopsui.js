@@ -39,7 +39,7 @@ const spot = (sc = target()) => stopsOf(sc).length < 2 ? 'end' : where;
  */
 let other = null;
 /** Pasa a editar otra ruta (o null: la que está en uso). */
-export const editOther = x => { other = x; };
+export const editOther = x => { if (x !== other) where = 'best'; other = x; }; // «antes de la parada n» es de la otra ruta
 /** La ruta que se está editando. */
 export const target = () => other?.sc || scn();
 /** Después de un cambio: guarda y repinta; en un borrador, solo repinta. */
@@ -47,10 +47,13 @@ export const done = () => other ? other.done() : commit();
 
 /* ---------- Vistas ---------- */
 
-/** «Añadir parada»: un campo para todo, 📍 tu ubicación y dónde va. ask: qué se pregunta si ya se sabe dónde va (cambiar la salida o la llegada). */
-export function addStopForm(sc = scn(), ask = '') {
+/**
+ * «Añadir parada»: un campo para todo, 📍 tu ubicación y dónde va. ask: qué se pregunta si ya se sabe dónde va (cambiar la
+ * salida o la llegada); con inside, solo entre la salida y la llegada.
+ */
+export function addStopForm(sc = scn(), ask = '', inside = false) {
   const ids = stopsOf(sc), first = ask || ids.length < 2; // empezando: primero de dónde sales y luego a dónde vas
-  const spots = [['best', t('stops.where.best')], ['start', t('stops.where.start')], ['end', t('stops.where.end')],
+  const spots = [['best', t('stops.where.best')], ...inside ? [] : [['start', t('stops.where.start')], ['end', t('stops.where.end')]],
     ...ids.slice(1).map((id, i) => [String(i + 1), t('stops.where.before', {n: i + 2, name: place(id)?.name || id})])];
   return html`<div class="card addstop">
     ${first ? html`<label class="ask" for="sq">${ask || (ids.length ? t('stops.askTo') : t('stops.askFrom'))}</label>` : ''}
@@ -160,6 +163,7 @@ export const addButtons = p => [['start', t('stops.from')], ['best', t('stops.vi
 /** Mete un lugar en la ruta que se edita donde toque (o en lugar de la parada que se cambia) y lo dice. */
 export function addToRoute(p, at = spot()) {
   const sc = target(), first = stopsOf(sc).length < 2, swap = other?.swap() ?? null;
+  if (other?.slot === 'mid' && ['best', 'start', 'end'].includes(at)) at = 'mid'; // i18n: no — la salida y la llegada no cambian
   editStops(sc, (ids, legs) => swap != null ? replaceStop(ids, swap, p.id) : insertStop(ids, p.id, ids.length < 2 && !['start', 'end'].includes(at) ? 'end' : at, legs));
   if (first || !['best', 'start', 'end'].includes(where)) where = 'best'; // «antes de la parada n» vale para una vez: las paradas se han movido
   if (!sc.autoDays && !isEurope(p.country)) sc.days[p.country] ??= 7; // como las rutas de ejemplo: una semana por país fuera de Europa, para empezar
@@ -195,8 +199,8 @@ export async function addPoint(lat, lon, name = '', cc = '', at = spot()) {
 const EXACT = 0.001;
 /** Mete una parada en la posición i con el lugar de ese punto (arrastrar el «+» de un tramo en el mapa). */
 export async function insertPoint(i, lat, lon) {
-  const p = await pointPlace(lat, lon, '', '', EXACT);
-  return p ? addToRoute(p, i) : commit();
+  const to = other, p = await pointPlace(lat, lon, '', '', EXACT);
+  return p && to === other ? addToRoute(p, i) : commit(); // mientras se buscaba, se abrió «Nueva ruta»: no va a esa
 }
 /** Cambia la parada i (o las paradas [i, j…], el mismo lugar a la ida y a la vuelta) por el lugar de ese punto (arrastrar su número en el mapa o «mover con el centro»). */
 export async function movePoint(i, lat, lon) {
@@ -253,7 +257,8 @@ on('click', 'stopPick', el => { const x = found[+el.dataset.i]; if (!x) return; 
 on('click', 'stopHere', () => {
   if (!navigator.geolocation) return toast(t('stops.noGps'));
   toast(t('stops.locating'));
-  navigator.geolocation.getCurrentPosition(p => addPoint(p.coords.latitude, p.coords.longitude), () => toast(t('stops.noGps')), {enableHighAccuracy: true, timeout: 20000});
+  const to = other; // el GPS puede tardar: si entretanto se cierra «Nueva ruta», no va a otra ruta
+  navigator.geolocation.getCurrentPosition(p => to === other && addPoint(p.coords.latitude, p.coords.longitude), () => toast(t('stops.noGps')), {enableHighAccuracy: true, timeout: 20000});
 });
 // toca un punto del mapa, un lugar, un sitio útil o un punto importado: «Añadir a la ruta»
 on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c, el.dataset.w || spot()));

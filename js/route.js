@@ -43,12 +43,12 @@ const dist = (a, b) => { const A = place(a), B = place(b); return A && B ? haver
 
 /**
  * Dónde meter una parada para que alargue lo menos posible: índice en la lista (0 = nueva salida, n = nueva llegada).
- * No parte un tramo en ferri.
+ * No parte un tramo en ferri. inside: solo entre la salida y la llegada.
  */
-export function bestIndex(ids, id, legs = []) {
+export function bestIndex(ids, id, legs = [], inside = false) {
   if (!ids.length) return 0;
-  let best = ids.length, cost = dist(ids.at(-1), id);
-  if (dist(id, ids[0]) < cost) { best = 0; cost = dist(id, ids[0]); }
+  let best = inside ? ids.length - 1 : ids.length, cost = inside ? Infinity : dist(ids.at(-1), id);
+  if (!inside && dist(id, ids[0]) < cost) { best = 0; cost = dist(id, ids[0]); }
   for (let i = 1; i < ids.length; i++) {
     if (legs[i - 1]?.terrain === 'ferry') continue;
     const c = dist(ids[i - 1], id) + dist(id, ids[i]) - dist(ids[i - 1], ids[i]);
@@ -57,9 +57,9 @@ export function bestIndex(ids, id, legs = []) {
   return best;
 }
 
-/** where: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
+/** where: 'best', 'mid' (donde menos alargue, sin cambiar la salida ni la llegada), 'start', 'end' o el índice de la parada delante de la que va. */
 export function insertStop(ids, id, where = 'end', legs = []) {
-  const i = where === 'start' ? 0 : where === 'end' ? ids.length : where === 'best' ? bestIndex(ids, id, legs) : Math.max(0, Math.min(ids.length, +where));
+  const i = where === 'start' ? 0 : where === 'end' ? ids.length : where === 'best' || where === 'mid' ? bestIndex(ids, id, legs, where === 'mid') : Math.max(0, Math.min(ids.length, +where));
   return [...ids.slice(0, i), id, ...ids.slice(i)];
 }
 /** Quita la parada i. */

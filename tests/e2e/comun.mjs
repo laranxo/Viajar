@@ -119,6 +119,10 @@ export async function pick(sel, pg = page) {
 export async function baseRoute(id) {
   await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=newRouteBase]'); await page.selectOption('#newrBase', id); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
 }
+/** «Copiar la actual» en Escenarios y «Crear ruta». */
+export async function copyRoute() {
+  await page.click('main [data-act=scnDup]'); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
+}
 /** Elige archivos como una persona: toca el botón del campo id y los da en el selector. mid(): qué pasa con el selector abierto. */
 export async function chooseFile(id, files, mid = () => {}) {
   const [ch] = await Promise.all([page.waitForEvent('filechooser'), pick(`label[for=${id}]`)]);

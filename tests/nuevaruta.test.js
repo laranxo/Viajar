@@ -295,3 +295,55 @@ test('«Mis rutas»: la que está en uso arriba, las tuyas antes que las de la a
   // al salir de Ruta se cierra
   await click('myRoutes'); ruta.leave(); assert.equal(String(myRoutesCard()), '');
 });
+
+test('«Nueva ruta»: una parada de en medio nunca pasa a ser la salida ni la llegada, y una búsqueda a la vez', async () => {
+  start(); await set('stopWhere', {value: '7'}); // «antes de la parada 7» era de la otra ruta
+  await click('newRouteEmpty'); await addToRoute(place('ALG'));
+  await click2('nrSlot', {k: 'start'});
+  assert.equal([...view().matchAll(/id="sq"/g)].length, 1);
+  await click2('nrSlot', {k: ''}); assert.match(view(), /¿A dónde vas\?/, 'Cancelar deja la salida y sigue');
+  await addToRoute(place('FEZ'));
+  await click2('nrSlot', {k: 'mid'});
+  assert.doesNotMatch(view(), /<option value="(start|end)"/);
+  await addPoint(place('RAK').lat, place('RAK').lon, place('RAK').name, 'MA');
+  assert.match(view(), /Algeciras → Fez/);
+  await create();
+  assert.deepEqual([stopsOf(scn())[0], stopsOf(scn()).length, stopsOf(scn()).at(-1)], ['ALG', 3, 'FEZ']);
+});
+
+test('una ya hecha con otra fecha que la que ya tienes: es otra ruta; el nombre escrito se conserva al elegir otra', async () => {
+  start(); await commit(); const r = DB.routes[1];
+  const use = async date => { await click('newRouteBase'); await set('newrBase', {value: r.id}); await set('nrStart', {value: date}); await create(); };
+  await use('2030-04-01'); const april = scn(), n = S.scenarios.length;
+  await use('2030-10-01');
+  assert.deepEqual([S.scenarios.length, april.start, scn().start], [n + 1, '2030-04-01', '2030-10-01']);
+  await click('newRouteBase'); await set('nrName', {value: 'Mi viaje'}); await set('newrBase', {value: DB.routes[2].id});
+  ruta.leave(); assert.ok(routeFormOpen(), 'elegir una ruta ya cuenta como empezada');
+  view(); await create();
+  assert.deepEqual([scn().name, scn().base], ['Mi viaje', DB.routes[2].id]);
+});
+
+test('con una ruta a medio crear, «Copiar la actual» pregunta antes de descartarla', async () => {
+  start(); await commit(); const real = globalThis.confirm; let yes = false; globalThis.confirm = () => yes;
+  try {
+    await click('newRouteEmpty'); await addToRoute(place('ALG')); ruta.leave();
+    await click('scnDup'); assert.match(view(), /¿A dónde vas\?/, 'sigue la de antes');
+    yes = true; await click('scnDup'); assert.match(view(), /value="Copia de /);
+  } finally { globalThis.confirm = real; }
+});
+
+test('un borrador no pasa a otros datos (otro perfil, copia restaurada), y lo que llega tarde no va a otra ruta', async () => {
+  start(); await commit();
+  const gps = []; const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {onLine: false, geolocation: {getCurrentPosition: f => gps.push(f)}}});
+  try {
+    const n = stopsOf(scn()).length;
+    await click('newRouteEmpty'); await click('stopHere'); await click('nrCancel');
+    await gps[0]({coords: {latitude: 40.4, longitude: -3.7}});
+    assert.equal(stopsOf(scn()).length, n);
+  } finally { Object.defineProperty(globalThis, 'navigator', nav); }
+  await click('newRouteEmpty'); await addToRoute(place('ALG'));
+  fresh();
+  assert.equal(routeFormOpen(), false);
+  assert.doesNotMatch(view(), /id="nrForm"/);
+});

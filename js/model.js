@@ -293,6 +293,8 @@ export const allPlaces = () => DB.places.concat(S.customPlaces);
 export const place = id => allPlaces().find(p => p.id === id);
 /** Fecha de salida de una ruta: la suya o, si nunca se la has puesto, la que había para todas (hasta la v2.368.0 solo había una). */
 export const startOf = (sc = scn()) => sc?.start ?? S.settings.start;
+/** Fecha con la que empieza una ruta nueva: la de la ruta en uso, si no ha pasado; si no, hoy. */
+export const nextStart = () => { const d = startOf(), now = today(); return d > now ? d : now; };
 /** Países de las paradas de un escenario (con repeticiones). */
 export const routeCountries = sc => sc?.legs.flatMap(l => [place(l.a)?.country, place(l.b)?.country]) || [];
 /**

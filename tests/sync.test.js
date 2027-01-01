@@ -48,6 +48,15 @@ test('la primera vez solo se añade lo que falta: nada se borra ni se cambia, y 
   assert.deepEqual(A.st.scenarios.map(x => x.id), B.st.scenarios.map(x => x.id));
 });
 
+test('la fecha de salida puesta en un móvil no duplica la ruta de ejemplo del otro, y se conserva', () => {
+  for (const mine of [true, false]) {
+    const A = phone('Ana'), B = phone('Bea'), n = B.st.scenarios.length;
+    (mine ? B : A).st.scenarios[0].start = '2030-06-01';
+    send(A, B);
+    assert.deepEqual([B.st.scenarios.length, B.st.scenarios[0].start], [n, '2030-06-01']);
+  }
+});
+
 test('ida y vuelta: cada uno ve las altas, cambios y borrados del otro, y conserva lo suyo', () => {
   const A = phone('Ana'), B = phone('Bea');
   A.st.expenses.push(exp('x1'), exp('x2'), exp('x3'));

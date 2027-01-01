@@ -4,13 +4,13 @@
 // «Mis rutas» (Manu 2027-01-01), en Ruta: todas las guardadas con sus km y días, para elegir cuál usar.
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, newScenario} from './model.js';
+import {S, DB, scn, newScenario, nextStart} from './model.js';
 import {compute} from './calc.js';
 import {on, commit, render} from './events.js';
 import {canAdd, LIMITS} from './apoyo.js';
 import {allowAdd} from './apoyoui.js';
 import {applyRoute, autoRoute} from './route.js';
-import {openRouteForm, routeFormOpen, untouched, scrollTop} from './routeformui.js';
+import {openRouteForm, routeFormOpen, routeFormDirty, untouched, scrollTop} from './routeformui.js';
 import {act} from './stats.js';
 import {$, toast, fmt, days} from './util.js';
 
@@ -64,7 +64,7 @@ const size = sc => {
 /** Empieza una ruta vacía y la deja en uso (primer uso). Sin sitio para otra, va en lugar de la que está en uso, con Deshacer. */
 export function startRoute() {
   if (!canAdd('escenarios', S.scenarios.length)) return applyRoute(scn());
-  const sc = autoRoute(newScenario(null));
+  const sc = Object.assign(autoRoute(newScenario(null)), {start: nextStart()});
   S.scenarios.push(sc); S.active = sc.id;
   act('escenario-nuevo');
 }
@@ -91,7 +91,12 @@ on('click', 'scnUse', async el => {
   if (here) { toast(t('mine.now', {name: sc.name})); $('[data-act=myRoutes]')?.focus(); } // i18n: no (selector)
 });
 /** Los tres llevan a la misma pantalla (js/routeformui.js), con lo suyo relleno; foco: dónde se sigue. */
-function start(kind, foco) { closeNewRoute(); openRouteForm(kind); scrollTop(); toRoute(foco); }
+function start(kind, foco) {
+  closeNewRoute();
+  // otra ruta a medio crear (se sale de Ruta y espera): se pregunta antes de descartarla; si no, se sigue con ella
+  if (!routeFormDirty() || confirm(t('newr.drop'))) openRouteForm(kind); else foco = '#nrName'; // i18n: no (selector)
+  scrollTop(); toRoute(foco);
+}
 on('click', 'newRouteEmpty', () => start('empty', '#sq')); // i18n: no (selector) — lo siguiente es escribir de dónde sales
 on('click', 'newRouteBase', () => start('base', '#newrBase')); // i18n: no (selector)
 // «Copiar la actual», aquí y en Escenarios
