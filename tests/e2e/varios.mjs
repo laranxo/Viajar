@@ -31,7 +31,9 @@ export default async () => {
       await p.route(V + '**', r => r.request().url().endsWith('.mp4') ? mp4.push(r) // el vídeo espera hasta que la prueba lo suelte
         : r.request().url().endsWith('/es/index.json') && index ? r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(index)})
           : r.fulfill({status: 404, body: ''}));
-      await p.goto(URL0 + '#ayuda'); await p.waitForTimeout(800);
+      // espera a la lista, no un tiempo fijo: con varios grupos a la vez, WebKit puede tardar más en arrancar
+      await Promise.all([p.waitForResponse(r => r.url().endsWith('/es/index.json'), {timeout: 15000}), p.goto(URL0 + '#ayuda')]);
+      await p.waitForSelector(`[data-act=${index ? 'tourVideo' : 'tour'}]`, {state: 'attached', timeout: 15000}); await p.waitForTimeout(300);
       return p;
     };
     let p = await open({voice: 'Prueba (CC0)', videos: {hoy: {sec: 65}}});

@@ -6,6 +6,7 @@ import {S, scn} from '../model.js';
 import {cname} from '../countries.js';
 import {compute, stayLimits} from '../calc.js';
 import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, monthScore, RISK_ICON, RISK_NAME} from '../climate.js';
+import {seasonOf} from '../routeinfo.js';
 import {link, rel} from '../components.js';
 import {fmt, fdate, month, days, list, today, download, toast, APP_NAME} from '../util.js';
 import {icsEvents, toIcs} from '../ics.js';
@@ -47,14 +48,15 @@ const LEVEL = ['r0', 'r1', 'r2']; // clases propias: «warn» y «bad» ya pinta
 function bestTime(R) {
   const places = R.legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]);
   const months = departureMonths(R.cal, places, today(), cname), now = R.cal[0]?.from.getMonth();
-  const score = monthScore, best = Math.min(...months.map(score));
+  const season = seasonOf(scn()), least = Math.min(...months.map(monthScore));
+  const best = season?.months || months.filter(x => monthScore(x) === least).map(x => x.m);
   const seen = new Map();
   places.forEach(p => { const s = stationFor(p); if (s && !seen.has(s.id)) seen.set(s.id, s); });
   if (!months.length) return missing('calendario.epoca', t('need.route'));
-  return html`<h2>${t('cal.best')} ${hq('calendario.epoca')}${ans(list(months.filter(x => score(x) === best).slice(0, 3).map(x => month(x.m))))}</h2>
-  <p class="small muted">${t('cal.best.note')}</p>
+  return html`<h2>${t('cal.best')} ${hq('calendario.epoca')}${ans(list((season ? best : best.slice(0, 3)).map(month)))}</h2>
+  <p class="small muted">${t('cal.best.note')}</p>${season ? html`<p class="small">★ ${season.note}</p>` : ''}
   <div class="mgrid12">${months.map(x => html`<button class="mchip ${LEVEL[x.bad ? 2 : x.warn ? 1 : 0]}" data-act="bestStart" data-d="${x.start}" aria-pressed="${x.m === now}"
-    title="${t('cal.best.title', {date: fdate(new Date(x.start + 'T12:00:00Z')), bad: x.bad, warn: x.warn})}"><b>${month(x.m)}</b><span>${x.bad ? `⛔ ${x.bad}` : ''}${x.warn ? ` ⚠ ${x.warn}` : ''}${!x.bad && !x.warn ? '✓' : ''}</span>${score(x) === best ? html`<span class="small">★ ${t('cal.best.top')}</span>` : ''}</button>`)}</div>
+    title="${t('cal.best.title', {date: fdate(new Date(x.start + 'T12:00:00Z')), bad: x.bad, warn: x.warn})}"><b>${month(x.m)}</b><span>${x.bad ? `⛔ ${x.bad}` : ''}${x.warn ? ` ⚠ ${x.warn}` : ''}${!x.bad && !x.warn ? '✓' : ''}</span>${best.includes(x.m) ? html`<span class="small">★ ${t('cal.best.top')}</span>` : ''}</button>`)}</div>
   <h3>${t('cal.byZone')}</h3>
   <p class="small muted">${t('cal.byZone.note', {icons: Object.entries(RISK_ICON).filter(([k]) => k !== 'flood').map(([k, i]) => `${i} ${RISK_NAME[k]}`).join(' · ')})}</p>
   ${[...seen.values()].map(s => html`<div class="mrow"><div class="small"><b>${cname(s.country)} · ${s.name}</b> <span class="muted">(${link(s.url, t('cal.wiki', {period: s.period}))})</span></div><div class="mstrip">${Array.from({length: 12}, (_, m) => { const r = monthRisks(s, m);
