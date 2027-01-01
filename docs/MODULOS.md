@@ -229,7 +229,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/presupuesto.js` | (Dinero) Optimista, probable y desfavorable, hipótesis y desglose. |
 | `js/views/gastos.js` | (Dinero) Apuntes reales frente a lo previsto y previsión al ritmo real. |
 | `js/views/vehiculo.js` | (Vehículo) Datos del vehículo y factores de consumo. |
-| `js/views/combustible.js` | (Vehículo) Cómo quieres repostar, ruta de gasolineras, ahorro y autonomía. |
+| `js/views/combustible.js` | (Vehículo) Tres bloques: «Tu plan» (coste, paradas y cómo quieres repostar), «Comparar planes» y «Más detalle» (autonomía, agua, convoy, países y consumo real). |
 | `js/views/mantenimiento.js` | (Vehículo) Plan de mantenimiento, recambios y talleres. |
 | `js/views/paises.js` | (Países) Ficha de cada país con sus fuentes y edición. |
 | `js/views/datos.js` | (Países) Fuentes y fiabilidad de la base, pendientes e histórico. |
