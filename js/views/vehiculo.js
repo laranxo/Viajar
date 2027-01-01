@@ -12,7 +12,7 @@ import {fmt, sum, uid, toast, toNum, inputNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
-import {VTYPES, FUELS, typePreset, setType, vtype, isAwd, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, typePreset, estKeys, isEst, ownData, setType, vtype, isAwd, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
@@ -39,23 +39,20 @@ const fieldName = (k, V, engine) => k === 'mma' && V.type === 'caravana' ? t('ve
 const CH = 'data-ch="vehicle"';
 /** Campos que no lleva este vehículo (sin motor, a pie). */
 const hideOf = (V, engine) => isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
-/** ¿Es el valor típico de su tipo? Se marca como estimado, para saber qué falta por poner de verdad. El de ejemplo, no: son los suyos. */
-const isTypical = (k, V) => { const x = typePreset(V.type)[k]; return !V.example && x != null && inputNum(V[k]) === inputNum(x); };
-/** Un campo del vehículo, con «típico» si lleva el valor de su tipo. */
-const vehField = (k, type, V, engine) => field(k, fieldName(k, V, engine), V[k], type, [], CH, isTypical(k, V) ? t('veh.typical') : '');
+/** Un campo del vehículo, con «típico» si aún lleva el valor de su tipo. */
+const vehField = (k, type, V, engine) => field(k, fieldName(k, V, engine), V[k], type, [], CH, isEst(V, k) ? t('veh.typical') : '');
 
 /** Lo imprescindible: 8 datos (en bici, el tipo, las medidas y el peso; a pie, el tipo y el peso) y cómo cuentan en rutas y ferris. */
 function basics(V, engine) {
-  const hide = hideOf(V, engine), typical = typePreset(V.type).tanks, mark = !V.example && V.tanks.join() === typical.join() ? t('veh.typical') : '';
-  const used = [...BASIC.filter(k => !hide.has(k) && isTypical(k, V)), ...(engine && mark ? ['tanks'] : [])];
+  const hide = hideOf(V, engine), n = [...BASIC, 'tanks'].filter(k => !hide.has(k) && (k !== 'tanks' || engine) && isEst(V, k)).length;
   return html`${titled('vehiculo.basico')}
   <div class="card row">
     <div class="wide-field"><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(typeOpts(), V.type)}</select></div>
     ${engine ? field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), CH) : ''}
     ${BASIC.filter(k => !hide.has(k)).map(k => vehField(k, 'number', V, engine))}
-    ${engine ? field('tanks', t('veh.f.tanks'), V.tanks.map(inputNum).join(' + '), 'text', [], 'data-ch="tanks"', mark) : ''}
+    ${engine ? field('tanks', t('veh.f.tanks'), V.tanks.map(inputNum).join(' + '), 'text', [], 'data-ch="tanks"', isEst(V, 'tanks') ? t('veh.typical') : '') : ''}
   </div>
-  ${used.length ? html`<p class="small">${t('veh.typical.note', {n: used.length})}</p>` : ''}
+  ${n ? html`<p class="small">${t('veh.typical.note', {n})} <button class="sm" data-act="vehOwn">${t('veh.typical.own')}</button></p>` : ''}
   <p class="small muted">${t(`veh.route.${routeProfile(V)}`)}</p>
   <p class="small muted">${engine ? '' : t('veh.bike') + ' '}${t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label})}</p>`;
 }
@@ -117,7 +114,7 @@ export function view() {
 
 on('change', 'vehicle', el => {
   const k = el.dataset.k;
-  if (isNum(el)) return setNum(el, VEHICLE[k] || {}, v => { mine(); S.vehicle[k] = v; });
+  if (isNum(el)) return setNum(el, VEHICLE[k] || {}, v => { mine(); S.vehicle[k] = v; ownData(S.vehicle, k); });
   mine(); S.vehicle[k] = el.value;
   if (k === 'fuel') S.vehicle.fuelMine = true; // elegido por ti: cambiar el tipo ya no lo toca (setType)
   return commit();
@@ -125,7 +122,7 @@ on('change', 'vehicle', el => {
 on('change', 'tanks', el => {
   const tanks = el.value.split('+').map(toNum).filter(x => x > 0);
   if (!tanks.length) { toast(t('veh.tanks.bad')); return render(); }
-  mine(); S.vehicle.tanks = tanks; return commit();
+  mine(); S.vehicle.tanks = tanks; ownData(S.vehicle, 'tanks'); return commit();
 });
 on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
 on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.dataset.k] = v; }));
@@ -141,6 +138,7 @@ on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
 on('click', 'vehDup', () => addVehicle({...structuredClone(S.vehicle), name: t('veh.copy', {name: S.vehicle.name || t('nav.tab.vehiculo')})}));
 on('click', 'vehAdd', () => { picking = !picking; render(); });
 on('click', 'vehMine', () => { mine(); return commit(); });
+on('click', 'vehOwn', () => { ownData(S.vehicle); return commit(); });
 on('click', 'vehNew', el => {
   const k = el.dataset.k, vt = VTYPES[k];
   if (!vt) return;
@@ -151,12 +149,12 @@ on('click', 'vehNew', el => {
     toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
   });
 });
-on('change', 'vehType', el => { setType(S.vehicle, el.value); return commit(); });
+on('change', 'vehType', el => { mine(); setType(S.vehicle, el.value); return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });
 on('change', 'vehAwd', el => { S.vehicle.awd = el.value === '' ? null : el.value === '1'; return commit(); });
 on('click', 'vehPreset', () => {
   if (!confirm(t('veh.preset.confirm', {type: vtype(S.vehicle).label}))) return;
-  Object.assign(S.vehicle, typePreset(S.vehicle.type)); delete S.vehicle.fuelMine; // el combustible vuelve a ser el típico
+  mine(); Object.assign(S.vehicle, typePreset(S.vehicle.type), {est: estKeys(S.vehicle.type)}); delete S.vehicle.fuelMine; // el combustible vuelve a ser el típico
   toast(t('veh.preset.done'));
   return commit();
 });

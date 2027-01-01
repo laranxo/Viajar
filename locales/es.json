@@ -1830,9 +1830,10 @@
   "veh.foot": "A pie no hay pesos, ejes ni peajes que poner.",
   "veh.typical": "típico",
   "veh.typical.note": {
-    "one": "{n} dato coincide con lo típico de su tipo, que es una estimación: si no es el tuyo, cámbialo.",
-    "other": "{n} datos coinciden con lo típico de su tipo, que es una estimación: si no son los tuyos, cámbialos."
+    "one": "{n} dato es estimado, el típico de su tipo: cámbialo por el tuyo.",
+    "other": "{n} datos son estimados, los típicos de su tipo: cámbialos por los tuyos."
   },
+  "veh.typical.own": "Son los míos",
   "veh.factors": "Factor de consumo por terreno",
   "veh.factors.note": "Multiplica el consumo de referencia. Los valores iniciales son supuestos, no datos medidos: ajústalos con tus repostajes reales.",
   "veh.range": "Autonomía teórica con todos los depósitos: {km} en carretera convencional.",
@@ -3391,7 +3392,7 @@
   "hq.vehiculo.activo.use": "- «＋ Añadir mi vehículo» pregunta el tipo y crea uno con sus valores típicos y elige qué sitios útiles buscar en la ruta según ese tipo (perfil de viajero; se cambian en Mapa o En ruta).\n- ⋯ tiene «Duplicar este vehículo» (copia el actual) y «✕ Borrar este vehículo» (quita el activo, si hay más de uno).\n- La primera vez sale el bus Xeito de ejemplo: añade el tuyo o pulsa «Es el mío» si lo vas a usar.",
   "hq.vehiculo.basico.t": "Lo imprescindible",
   "hq.vehiculo.basico.what": "Los 8 datos que más cambian tu viaje:\n- Tipo y combustible: la ruta, los peajes, los ferris y el precio que se usa.\n- Largo, ancho, alto y MMA (masa máxima autorizada): por dónde cabes, los ferris y el permiso. Con más de 3.500 kg avisa del permiso C1 o C; en «Coche con caravana» la MMA es la del conjunto.\n- Consumo y depósitos: lo que gastas y si llegas a la siguiente gasolinera.",
-  "hq.vehiculo.basico.use": "- «típico» marca los valores puestos por el tipo de vehículo: son estimados. Cámbialos por los de tu documentación.\n- Escribe los depósitos separados por + (por ejemplo 300 + 100).\n- Debajo ves cómo cuentas en la ruta y en los ferris.\n- El resto de datos está en «Más datos» y no hace falta para empezar.",
+  "hq.vehiculo.basico.use": "- «típico» marca los valores puestos por el tipo de vehículo: son estimados. Cámbialos por los de tu documentación o, si coinciden, toca «Son los míos». Al cambiar de tipo, los estimados cambian con él y los tuyos se quedan.\n- Escribe los depósitos separados por + (por ejemplo 300 + 100).\n- Debajo ves cómo cuentas en la ruta y en los ferris.\n- El resto de datos está en «Más datos» y no hace falta para empezar.",
   "hq.vehiculo.mas.t": "Más datos",
   "hq.vehiculo.mas.what": "Opcional:\n- Identificación, 4x4 y alquiler, pesos y ejes, reserva y velocidad, agua y víveres, y el factor de consumo por terreno.\n- Lo que no toques lleva el valor típico de tu tipo de vehículo, marcado como «típico», o queda vacío.",
   "hq.vehiculo.mas.use": "Ábrelo cuando quieras afinar los cálculos; para empezar bastan los datos de arriba.",

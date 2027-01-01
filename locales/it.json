@@ -1830,9 +1830,10 @@
   "veh.foot": "A piedi non ci sono pesi, assi o pedaggi da inserire.",
   "veh.typical": "tipico",
   "veh.typical.note": {
-    "one": "{n} dato coincide con il valore tipico del tipo, che è una stima: se non è il tuo, cambialo.",
-    "other": "{n} dati coincidono con i valori tipici del tipo, che sono una stima: se non sono i tuoi, cambiali."
+    "one": "{n} dato è stimato, tipico del suo tipo: sostituiscilo con il tuo.",
+    "other": "{n} dati sono stimati, tipici del tipo: sostituiscili con i tuoi."
   },
+  "veh.typical.own": "Sono i miei",
   "veh.factors": "Fattore di consumo per terreno",
   "veh.factors.note": "Moltiplica il consumo di riferimento. I valori iniziali sono ipotesi, non dati misurati: regolali con i tuoi rifornimenti reali.",
   "veh.range": "Autonomia teorica con tutti i serbatoi: {km} su strada ordinaria.",
@@ -3391,7 +3392,7 @@
   "hq.vehiculo.activo.use": "- «＋ Aggiungi il mio veicolo» chiede il tipo, ne crea uno con i suoi valori tipici e sceglie quali luoghi utili cercare sul percorso secondo quel tipo (profilo di viaggiatore; si cambiano in Mappa o In viaggio).\n- ⋯ ha «Duplica questo veicolo» (copia quello attuale) e «✕ Elimina questo veicolo» (toglie quello attivo, se ce n’è più di uno).\n- La prima volta compare il bus Xeito di esempio: aggiungi il tuo o premi «È il mio» se lo userai.",
   "hq.vehiculo.basico.t": "L’essenziale",
   "hq.vehiculo.basico.what": "Gli 8 dati che cambiano di più il viaggio:\n- Tipo e carburante: il percorso, i pedaggi, i traghetti e il prezzo usato.\n- Lunghezza, larghezza, altezza e MTT (massa totale a terra): dove passi, i traghetti e la patente. Oltre i 3.500 kg avvisa della patente C1 o C; in «Auto con roulotte» la massa è quella del complesso.\n- Consumo e serbatoi: quanto consumi e se arrivi al prossimo distributore.",
-  "hq.vehiculo.basico.use": "- «tipico» indica i valori messi dal tipo di veicolo: sono stimati. Sostituiscili con quelli dei tuoi documenti.\n- Scrivi i serbatoi separati da + (per esempio 300 + 100).\n- Sotto vedi come conti nel percorso e nei traghetti.\n- Il resto è in «Altri dati» e non serve per iniziare.",
+  "hq.vehiculo.basico.use": "- «tipico» indica i valori messi dal tipo di veicolo: sono stimati. Sostituiscili con quelli dei tuoi documenti o, se coincidono, tocca «Sono i miei». Se cambi tipo, quelli stimati cambiano con lui e i tuoi restano.\n- Scrivi i serbatoi separati da + (per esempio 300 + 100).\n- Sotto vedi come conti nel percorso e nei traghetti.\n- Il resto è in «Altri dati» e non serve per iniziare.",
   "hq.vehiculo.mas.t": "Altri dati",
   "hq.vehiculo.mas.what": "Facoltativo:\n- Identificazione, 4x4 e noleggio, pesi e assi, riserva e velocità, acqua e viveri e il fattore di consumo per terreno.\n- Quello che non tocchi mantiene il valore tipico del tuo tipo di veicolo, segnato «tipico», o resta vuoto.",
   "hq.vehiculo.mas.use": "Aprilo quando vuoi affinare i calcoli; per iniziare bastano i dati in alto.",

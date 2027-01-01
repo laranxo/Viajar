@@ -1830,9 +1830,10 @@
   "veh.foot": "À pied, il n’y a ni poids, ni essieux, ni péages à indiquer.",
   "veh.typical": "typique",
   "veh.typical.note": {
-    "one": "{n} donnée correspond à la valeur typique du type, qui est une estimation : si ce n’est pas la vôtre, changez-la.",
-    "other": "{n} données correspondent aux valeurs typiques du type, qui sont des estimations : si ce ne sont pas les vôtres, changez-les."
+    "one": "{n} donnée est estimée, typique de son type : remplacez-la par la vôtre.",
+    "other": "{n} données sont estimées, typiques du type : remplacez-les par les vôtres."
   },
+  "veh.typical.own": "Ce sont les miens",
   "veh.factors": "Facteur de consommation par terrain",
   "veh.factors.note": "Multiplie la consommation de référence. Les valeurs de départ sont des hypothèses, pas des mesures : ajustez-les avec vos pleins réels.",
   "veh.range": "Autonomie théorique avec tous les réservoirs : {km} sur route ordinaire.",
@@ -3391,7 +3392,7 @@
   "hq.vehiculo.activo.use": "- « ＋ Ajouter mon véhicule » demande le type, en crée un avec ses valeurs typiques et choisit quels lieux utiles chercher sur l’itinéraire selon ce type (profil de voyageur ; à changer dans Carte ou En route).\n- ⋯ propose « Dupliquer ce véhicule » (copie l’actuel) et « ✕ Supprimer ce véhicule » (retire l’actif, s’il y en a plus d’un).\n- La première fois, le bus Xeito d’exemple apparaît : ajoutez le vôtre ou appuyez sur « C’est le mien » si vous allez l’utiliser.",
   "hq.vehiculo.basico.t": "L’essentiel",
   "hq.vehiculo.basico.what": "Les 8 données qui changent le plus votre voyage :\n- Type et carburant : l’itinéraire, les péages, les ferries et le prix utilisé.\n- Longueur, largeur, hauteur et PTAC (poids total autorisé en charge) : où vous passez, les ferries et le permis. Au-delà de 3 500 kg, l’application signale le permis C1 ou C ; pour « Voiture avec caravane », c’est le poids de l’ensemble.\n- Consommation et réservoirs : ce que vous dépensez et si vous atteignez la prochaine station.",
-  "hq.vehiculo.basico.use": "- « typique » signale les valeurs mises par le type de véhicule : elles sont estimées. Remplacez-les par celles de vos papiers.\n- Indiquez les réservoirs séparés par + (par exemple 300 + 100).\n- Dessous, vous voyez comment vous comptez pour l’itinéraire et les ferries.\n- Le reste est dans « Plus de données » et n’est pas nécessaire pour commencer.",
+  "hq.vehiculo.basico.use": "- « typique » signale les valeurs mises par le type de véhicule : elles sont estimées. Remplacez-les par celles de vos papiers ou, si elles correspondent, touchez « Ce sont les miens ». Si vous changez de type, les estimations changent avec lui et les vôtres restent.\n- Indiquez les réservoirs séparés par + (par exemple 300 + 100).\n- Dessous, vous voyez comment vous comptez pour l’itinéraire et les ferries.\n- Le reste est dans « Plus de données » et n’est pas nécessaire pour commencer.",
   "hq.vehiculo.mas.t": "Plus de données",
   "hq.vehiculo.mas.what": "Facultatif :\n- Identification, 4x4 et location, poids et essieux, réserve et vitesse, eau et vivres, et le facteur de consommation par terrain.\n- Ce que vous ne touchez pas garde la valeur typique de votre type de véhicule, signalée « typique », ou reste vide.",
   "hq.vehiculo.mas.use": "Ouvrez-le quand vous voulez affiner les calculs ; les données du haut suffisent pour commencer.",

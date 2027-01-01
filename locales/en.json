@@ -1830,9 +1830,10 @@
   "veh.foot": "On foot there are no weights, axles or tolls to enter.",
   "veh.typical": "typical",
   "veh.typical.note": {
-    "one": "{n} value matches what is typical for its type, which is an estimate: if it isn’t yours, change it.",
-    "other": "{n} values match what is typical for its type, which is an estimate: if they aren’t yours, change them."
+    "one": "{n} value is an estimate, typical for its type: change it to yours.",
+    "other": "{n} values are estimates, typical for the type: change them to yours."
   },
+  "veh.typical.own": "They are mine",
   "veh.factors": "Consumption factor by terrain",
   "veh.factors.note": "Multiplies the reference consumption. The initial values are assumptions, not measured data: adjust them with your real refuels.",
   "veh.range": "Theoretical range with all tanks: {km} on ordinary roads.",
@@ -3391,7 +3392,7 @@
   "hq.vehiculo.activo.use": "- “＋ Add my vehicle” asks for the type, creates one with its typical values and chooses which useful places to look for on the route for that type (traveller profile; changed in Map or On the road).\n- ⋯ has “Duplicate this vehicle” (copies the current one) and “✕ Delete this vehicle” (removes the active one, if there's more than one).\n- The first time, the sample Xeito bus appears: add yours or press “It's mine” if you're going to use it.",
   "hq.vehiculo.basico.t": "The essentials",
   "hq.vehiculo.basico.what": "The 8 values that change your trip the most:\n- Type and fuel: the route, tolls, ferries and the price used.\n- Length, width, height and GVW (gross vehicle weight): where you fit, ferries and the licence. Above 3,500 kg it warns about the C1 or C licence; in “Car with caravan” the GVW is that of the whole combination.\n- Consumption and tanks: what you use and whether you reach the next fuel station.",
-  "hq.vehiculo.basico.use": "- “typical” marks values filled in from the vehicle type: they are estimates. Change them to those in your documents.\n- Enter the tanks separated by + (for example 300 + 100).\n- Below you see how you count on the route and on ferries.\n- The rest is in “More data” and isn’t needed to start.",
+  "hq.vehiculo.basico.use": "- “typical” marks values filled in from the vehicle type: they are estimates. Change them to those in your documents or, if they match, tap “They are mine”. If you change the type, the estimates change with it and yours stay.\n- Enter the tanks separated by + (for example 300 + 100).\n- Below you see how you count on the route and on ferries.\n- The rest is in “More data” and isn’t needed to start.",
   "hq.vehiculo.mas.t": "More data",
   "hq.vehiculo.mas.what": "Optional:\n- Identification, 4x4 and rental, weights and axles, reserve and speed, water and food, and the consumption factor by terrain.\n- Whatever you don’t touch keeps the typical value for your vehicle type, marked “typical”, or stays empty.",
   "hq.vehiculo.mas.use": "Open it when you want to fine-tune the calculations; the data above is enough to start.",

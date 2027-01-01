@@ -77,9 +77,20 @@ test('Vehículo: lo imprescindible arriba (8 datos) y el resto en bloques dentro
   assert.doesNotMatch(h, /class="typ"/, 'los datos del vehículo de ejemplo son los suyos');
   // uno nuevo: los 6 números de arriba, típicos; al cambiar uno, deja de estarlo
   await click('vehNew', {k: 'furgoneta'}); h = String(vehiculo.view());
-  assert.equal(block('basico').match(/class="typ"/g).length, 6); assert.match(h, /6 datos coinciden con lo típico/);
-  S.vehicle.cons = 9.5; h = String(vehiculo.view());
+  assert.equal(block('basico').match(/class="typ"/g).length, 6); assert.match(h, /6 datos son estimados/);
+  await handler('change', 'vehicle')({dataset: {k: 'cons', num: ''}, value: '9,5', labels: []}); h = String(vehiculo.view());
   assert.equal(block('basico').match(/class="typ"/g).length, 5);
+  // al cambiar de tipo, lo estimado pasa al tipo nuevo y lo tuyo se queda
+  await handler('change', 'vehType')({value: 'coche', dataset: {}});
+  assert.deepEqual([S.vehicle.length, S.vehicle.tanks, S.vehicle.cons], [4.5, [50], 9.5]);
+  await handler('change', 'vehType')({value: 'bici', dataset: {}}); await handler('change', 'vehType')({value: 'furgoneta', dataset: {}});
+  assert.deepEqual([S.vehicle.length, S.vehicle.tanks, S.vehicle.water, S.vehicle.cons], [6, [75], 80, 9.5]);
+  await click('vehOwn'); assert.doesNotMatch(String(vehiculo.view()), /class="typ"/, 'confirmados');
+  // el de ejemplo: «Es el mío» no marca nada; «Valores típicos», sí
+  setState(null); await click('vehMine'); assert.doesNotMatch(String(vehiculo.view()), /class="typ"/);
+  const conf = globalThis.confirm; globalThis.confirm = () => true; await click('vehPreset'); globalThis.confirm = conf;
+  assert.match(String(vehiculo.view()), /class="typ"/);
+  S.vehicle.type = 'nave'; assert.match(String(vehiculo.view()), /id="vehType"/, 'un tipo de una versión más nueva no rompe la pantalla');
   // a pie: tipo y peso arriba, y ningún bloque desaparece
   await click('vehNew', {k: 'pie'}); h = String(vehiculo.view());
   assert.deepEqual(ks(block('basico')), ['vehType', 'mma']);

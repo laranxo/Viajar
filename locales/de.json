@@ -1830,9 +1830,10 @@
   "veh.foot": "Zu Fuß gibt es keine Gewichte, Achsen oder Mautklassen einzutragen.",
   "veh.typical": "typisch",
   "veh.typical.note": {
-    "one": "{n} Angabe entspricht dem typischen Wert dieser Art, einer Schätzung: Wenn es nicht deine ist, ändere sie.",
-    "other": "{n} Angaben entsprechen den typischen Werten dieser Art, also Schätzungen: Wenn es nicht deine sind, ändere sie."
+    "one": "{n} Angabe ist geschätzt, typisch für die Art: Trag deine ein.",
+    "other": "{n} Angaben sind geschätzt, typisch für die Art: Trag deine ein."
   },
+  "veh.typical.own": "Das sind meine",
   "veh.factors": "Verbrauchsfaktor nach Gelände",
   "veh.factors.note": "Multipliziert den Referenzverbrauch. Die Anfangswerte sind Annahmen, keine Messwerte: Pass sie mit deinen tatsächlichen Tankstopps an.",
   "veh.range": "Theoretische Reichweite mit allen Tanks: {km} auf der Landstraße.",
@@ -3391,7 +3392,7 @@
   "hq.vehiculo.activo.use": "- „＋ Mein Fahrzeug hinzufügen“ fragt nach der Art, legt eines mit typischen Werten an und wählt, welche nützlichen Orte an der Route je nach Art gesucht werden (Reiseprofil; änderbar unter Karte oder Unterwegs).\n- ⋯ hat „Dieses Fahrzeug duplizieren“ (kopiert das aktuelle) und „✕ Dieses Fahrzeug löschen“ (entfernt das aktive, wenn es mehr als eines gibt).\n- Beim ersten Mal erscheint der Bus Xeito als Beispiel: Füge deins hinzu oder tippe auf „Es ist meins“, wenn du ihn nutzen willst.",
   "hq.vehiculo.basico.t": "Das Wichtigste",
   "hq.vehiculo.basico.what": "Die 8 Angaben, die deine Reise am meisten verändern:\n- Typ und Kraftstoff: Route, Maut, Fähren und der verwendete Preis.\n- Länge, Breite, Höhe und zGG (zulässiges Gesamtgewicht): wo du durchpasst, Fähren und der Führerschein. Über 3.500 kg warnt die App vor dem Führerschein C1 oder C; bei „Auto mit Wohnwagen“ ist es das Gewicht des Gespanns.\n- Verbrauch und Tanks: was du verbrauchst und ob du die nächste Tankstelle erreichst.",
-  "hq.vehiculo.basico.use": "- „typisch“ markiert Werte, die der Fahrzeugtyp vorgibt: Sie sind geschätzt. Ersetze sie durch die aus deinen Papieren.\n- Trag die Tanks mit + getrennt ein (zum Beispiel 300 + 100).\n- Darunter siehst du, wie du auf der Route und auf Fähren zählst.\n- Der Rest steht unter „Mehr Daten“ und ist für den Anfang nicht nötig.",
+  "hq.vehiculo.basico.use": "- „typisch“ markiert Werte, die der Fahrzeugtyp vorgibt: Sie sind geschätzt. Ersetze sie durch die aus deinen Papieren oder tippe auf „Das sind meine“, wenn sie stimmen. Wechselst du den Typ, ändern sich die geschätzten mit, deine bleiben.\n- Trag die Tanks mit + getrennt ein (zum Beispiel 300 + 100).\n- Darunter siehst du, wie du auf der Route und auf Fähren zählst.\n- Der Rest steht unter „Mehr Daten“ und ist für den Anfang nicht nötig.",
   "hq.vehiculo.mas.t": "Mehr Daten",
   "hq.vehiculo.mas.what": "Optional:\n- Identifikation, 4x4 und Miete, Gewichte und Achsen, Reserve und Geschwindigkeit, Wasser und Proviant sowie der Verbrauchsfaktor je Gelände.\n- Was du nicht änderst, behält den typischen Wert deines Fahrzeugtyps, markiert mit „typisch“, oder bleibt leer.",
   "hq.vehiculo.mas.use": "Öffne es, wenn du die Berechnungen verfeinern willst; für den Anfang reichen die Angaben oben.",
