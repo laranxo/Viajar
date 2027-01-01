@@ -6,8 +6,7 @@ import {S, scn} from '../model.js';
 import {compute, sensitivity} from '../calc.js';
 import {bars, moreMenu, dangerItem} from '../components.js';
 import {on, commit} from '../events.js';
-import {allowAdd} from '../apoyoui.js';
-import {esc, fmt, uid, toast, shortName, sure} from '../util.js';
+import {esc, fmt, toast, shortName, sure} from '../util.js';
 import {eur} from '../money.js';
 import {newRouteBtn} from '../newrouteui.js';
 
@@ -39,7 +38,6 @@ export function view() {
   ${bars(sensitivity(base.s).map(x => ({label: x.lab, v: x.d, text: '+' + eur(x.d)})))}`;
 }
 
-on('click', 'scnDup', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = structuredClone(scn()); c.id = uid(); c.name = t('scn.copy', {name: c.name}); delete c.autoName; S.scenarios.push(c); S.active = c.id; return commit(); });
 on('click', 'scnUse', el => { S.active = el.dataset.id; return commit(); });
 on('click', 'scnDel', el => {
   if (S.scenarios.length < 2) return toast(t('scn.keepOne'));

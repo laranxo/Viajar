@@ -2,7 +2,7 @@
 // por país que salen solos. Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh} from './helpers.mjs';
+import {fresh, toasts} from './helpers.mjs';
 import {S, DB, scn, place, newScenario} from '../js/model.js';
 import {handler, commit} from '../js/events.js';
 import {stopsOf, clearHistory} from '../js/route.js';
@@ -23,7 +23,7 @@ test('con mis paradas: pregunta salida y llegada, y el nombre y los días por pa
   start();
   await commit(); // las rutas base, ya cuadradas
   const old = scn(), was = JSON.stringify(old), n = S.scenarios.length;
-  await click('newRouteMine');
+  await click('newRouteEmpty');
   const sc = scn();
   assert.equal(S.scenarios.length, n + 1);
   assert.equal(JSON.stringify(old), was, 'la que tenías no se toca');
@@ -54,7 +54,7 @@ test('con mis paradas: pregunta salida y llegada, y el nombre y los días por pa
 
 test('tu nombre y tus días mandan en cuanto los escribes', async () => {
   start();
-  await click('newRouteMine');
+  await click('newRouteEmpty');
   await addToRoute(place('TNM')); await addToRoute(place('FEZ'));
   const sc = scn();
   await handler('change', 'scnName')({value: 'Semana Santa'});
@@ -69,7 +69,7 @@ test('tu nombre y tus días mandan en cuanto los escribes', async () => {
 
 test('una copia conserva su nombre al cambiar paradas; deshacer pone el nombre que toca', async () => {
   start();
-  await click('newRouteMine');
+  await click('newRouteEmpty');
   await addToRoute(place('TNM')); await addToRoute(place('FEZ')); await addToRoute(place('RAK'), 'end');
   await handler('click', 'routeUndo')();
   assert.equal(scn().name, `${place('TNM').name} → ${place('FEZ').name}`);
@@ -82,7 +82,7 @@ test('una copia conserva su nombre al cambiar paradas; deshacer pone el nombre q
 test('una ya hecha: pasa a la que sigue sin tocar o crea otra si la cambiaste', async () => {
   start();
   const r = DB.routes[1], same = S.scenarios.find(x => x.base === r.id), n = S.scenarios.length;
-  const use = async () => { await click('newRoute'); await handler('change', 'newrBase')({value: r.id}); await click('newRouteBase'); };
+  const use = async () => { await click('newRoute'); await click('newRouteList'); await handler('change', 'newrBase')({value: r.id}); await click('newRouteBase'); };
   await use();
   assert.equal(S.scenarios.length, same ? n : n + 1);
   const first = scn();
@@ -102,7 +102,7 @@ test('una ya hecha: pasa a la que sigue sin tocar o crea otra si la cambiaste', 
     assert.notEqual(scn(), mine);
   }
   // lo elegido sigue elegido si la pantalla se repinta
-  await click('newRoute'); await handler('change', 'newrBase')({value: r.id});
+  await click('newRoute'); await click('newRouteList'); await handler('change', 'newrBase')({value: r.id});
   assert.match(String(newRouteCard()), new RegExp(`<option value="${r.id}" selected`));
 });
 
@@ -110,9 +110,14 @@ test('la tarjeta: se abre con el botón, dice que la tuya no se toca y se cierra
   start();
   assert.equal(String(newRouteCard()), '');
   await click('newRoute');
-  const h = String(newRouteCard());
-  assert.match(h, /data-act="newRouteMine"/);
+  let h = String(newRouteCard());
+  assert.match(h, /data-act="newRouteEmpty"/);
   assert.match(h, /no se toca/);
+  for (const x of ['Ruta vacía', 'Copiar la actual', 'Una ya hecha']) assert.match(h, new RegExp(`<b>${x}</b>`));
+  assert.doesNotMatch(h, /<select/, 'la lista, solo al pulsar «Una ya hecha»');
+  await click('newRouteList');
+  h = String(newRouteCard());
+  assert.match(h, /aria-expanded="true"/);
   assert.equal([...h.matchAll(/<option/g)].length, DB.routes.length);
   await click('newRouteClose');
   assert.equal(String(newRouteCard()), '');
@@ -133,10 +138,10 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
     await click('newRoute');
     assert.match(String(newRouteCard()), /sustituye a/);
     let yes = false, asked = 0; globalThis.confirm = () => { asked++; return yes; };
-    await click('newRouteMine');
+    await click('newRouteEmpty');
     assert.deepEqual(stopsOf(sc), stops, 'sin confirmar, sigue');
     yes = true;
-    await click('newRouteMine');
+    await click('newRouteEmpty');
     assert.equal(S.scenarios.length, n);
     assert.equal(scn(), sc);
     assert.deepEqual([stopsOf(sc), sc.base, sc.notes, sc.avoid], [[], undefined, '', undefined], 'nada de la de antes');
@@ -150,4 +155,20 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
     await handler('change', 'newrBase')({value: DB.routes[2].id}); await click('newRouteBase');
     assert.deepEqual([asked, scn().base], [0, DB.routes[2].id]);
   } finally { setProOn(false); globalThis.confirm = real; closeNewRoute(); }
+});
+
+test('copiar la actual desde la tarjeta: pasa a la copia, la original no cambia y la tarjeta se cierra', async () => {
+  start(); await commit();
+  const old = scn(), was = JSON.stringify(old), n = S.scenarios.length;
+  await click('newRoute');
+  assert.match(String(newRouteCard()), /data-act="scnDup"/);
+  await click('scnDup');
+  assert.equal(S.scenarios.length, n + 1);
+  assert.notEqual(scn(), old);
+  assert.equal(scn().name, `${old.name} (copia)`);
+  assert.deepEqual(stopsOf(scn()), stopsOf(old));
+  assert.match(toasts.at(-1), /Estás en la copia/);
+  assert.equal(String(newRouteCard()), '');
+  await addToRoute(place('FEZ'), 'end');
+  assert.equal(JSON.stringify(old), was);
 });

@@ -11,7 +11,7 @@ export default async () => {
     await go('escenarios');
     const before = await S();
     await page.click('main [data-act=newRoute]'); await page.waitForSelector('#newr');
-    await page.click('[data-act=newRouteMine]');
+    await page.click('[data-act=newRouteEmpty]');
     await page.waitForFunction(() => document.activeElement?.id === 'sq');
     assert.match(await page.textContent('label[for=sq]'), /¿De dónde sales\?/);
     const add = async q => { await page.fill('#sq', q); await page.click('form[data-sub=stopSearch] button.pri'); await page.click('[data-act=stopPick][data-i="0"]'); await page.waitForTimeout(300); };
@@ -23,6 +23,10 @@ export default async () => {
     assert.deepEqual(now.all.slice(0, -1), before.all, 'las demás, igual');
     assert.ok(await page.isVisible('.stoplist .stop'), '«Paradas» sigue desplegado');
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
+    // copiar la actual: la tarjeta se cierra y se sigue en la copia
+    await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.waitForSelector('#newr', {state: 'detached'});
+    assert.deepEqual([(await S()).name, (await S()).ids], ['Algeciras → Marrakech (copia)', ['ALG', 'RAK']]);
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = M.S.scenarios.at(-1).id; await M.save(); });
     await baseRoute('R_TN'); await page.waitForTimeout(300);
     assert.equal((await S()).base, 'R_TN');
     await page.evaluate(async id => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = id; await M.save(); }, was);
