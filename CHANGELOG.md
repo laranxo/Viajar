@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.369.0 · 2027-01-01
+- Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
+
 ## 2.366.0 · 2027-01-01
 - «＋ Nueva ruta» tiene tres botones, cada uno con una línea que lo explica: «Ruta vacía», «Copiar la actual» y «Una ya hecha». (PR 302)
 
