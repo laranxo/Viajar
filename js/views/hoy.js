@@ -4,8 +4,8 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
-import {ccur, cname, startCountry} from '../countries.js';
-import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
+import {ccur, cname} from '../countries.js';
+import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, suggested, tripMark, daily, averages, planLifePerDay, dayReport} from '../journal.js';
 import {expenseCats, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
@@ -20,7 +20,7 @@ import {readExif, placeByTime} from '../exif.js';
 import {storageSpace} from '../restore.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
-import {kpi, options, countryOptions} from '../components.js';
+import {kpi, options, routeCountryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -32,11 +32,11 @@ let date = null, spot = null;
 
 /** Pinta Hoy: apuntar un gasto o repostaje, el día (km, noche, nota), parte, calculadora y lo apuntado hoy. */
 export function view() {
-  const J = journal(), st = S.settings, d0 = date ||= today(), sc = journalScn(J);
-  const E = entriesOf(J.id), D = daysOf(J.id), last = lastUsed(E, D);
+  const J = journal(), st = S.settings, d0 = date ||= today();
+  const E = entriesOf(J.id), D = daysOf(J.id), last = suggested(E, D, undefined, d0);
   const day = daysWithKm(D).find(d => d.date === d0);
-  // sin nada apuntado: el país de salida de la ruta del viaje (no uno fijo)
-  const country = day?.country || last.country || startCountry(sc), cur = last.country === country && last.cur ? last.cur : ccur(country);
+  // un día pasado, su país; hoy, lo que propone la ruta en uso (aunque el día se guardara antes de cambiar de ruta)
+  const country = d0 !== today() && day?.country || last.country, cur = last.country === country ? last.cur : ccur(country);
   const list = E.filter(e => e.date === d0), ex = list.filter(e => e.kind !== 'ingreso');
   const isToday = d0 === today();
   // el cuentakilómetros puesto en Mantenimiento cuenta igual que el de un día (odoDays)
@@ -62,8 +62,8 @@ export function view() {
     <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${kday?.odo || ''}" placeholder="${kprev?.odo ? t('hoy.odoPrev', {n: kprev.odo}) : ''}"></div>
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
     <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
-    <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, country)}</summary><div class="row">
-    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c" data-ch="dayCountry">${countryOptions(country)}</select></div>
+    <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, day?.country || country)}</summary><div class="row">
+    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c" data-ch="dayCountry">${routeCountryOptions(day?.country || country)}</select></div>
     <div><label for="h_name">${t('hoy.site')}</label><input id="h_name" value="${day?.place?.name || ''}" placeholder="${t('hoy.siteEg')}"></div>
     <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? t('hoy.loc.saved') : t('hoy.loc.take')}</button></div>
     <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><textarea id="h_n" rows="3" maxlength="${NOTE_MAX}">${day?.notes || ''}</textarea></div>
@@ -186,7 +186,7 @@ on('click', 'hoySpot', async el => {
 /** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe), con su cuentakilómetros en toda la app, y lo devuelve. */
 function formDay() {
   const odo = +$('#h_odo').value || null, was = odoDays().find(d => d.date === date)?.odo;
-  const d = saveDay(S.days, {journal: journal().id, date, odo, country: $('#h_c').value,
+  const d = saveDay(S.days, {journal: journal().id, scenario: tripMark(date), date, odo, country: $('#h_c').value,
     place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}});
   d.notes = $('#h_n').value.trim().slice(0, NOTE_MAX); // el cuadro manda: también se puede dejar vacío
   spot = null;

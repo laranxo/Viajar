@@ -1,7 +1,7 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {S, jName, ownName} from './model.js';
-import {cname} from './countries.js';
+import {S, jName, ownName, scn, routeCountries, tripKey} from './model.js';
+import {cname, ccur, startCountry} from './countries.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink, slug} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
@@ -31,15 +31,18 @@ export function daysWithKm(days) {
   });
 }
 
+/** Ruta en uso al apuntar (scenario): así se sabe si el último país es del viaje de ahora o de otro anterior (suggested). */
+const routeMark = x => x.scenario ? {scenario: x.scenario} : {};
+
 /**
  * Lo que un gasto aporta al diario: el cuentakilómetros y, si es la noche (camping, área…), dónde dormís.
  * Rellena el día de esa fecha (o lo crea) sin pisar lo que ya pusiste a mano. Devuelve el día tocado o null.
- * x: {journal, date, country, odo, sleep, place: nombre, lat, lon}
+ * x: {journal, scenario, date, country, odo, sleep, place: nombre, lat, lon}
  */
 export function dayFromExpense(days, x, newId = uid) {
   if (!(+x.odo > 0) && !x.sleep) return null;
   let d = days.find(d => d.journal === x.journal && d.date === x.date);
-  if (!d) days.push(d = {id: newId(), journal: x.journal, date: x.date, odo: null, country: x.country, place: {name: '', kind: ''}, notes: '', from: 'gasto'});
+  if (!d) days.push(d = {id: newId(), journal: x.journal, date: x.date, odo: null, country: x.country, ...routeMark(x), place: {name: '', kind: ''}, notes: '', from: 'gasto'});
   if (+x.odo > (+d.odo || 0)) d.odo = +x.odo; // el mayor del día es el de la llegada
   if (x.sleep && !d.place?.kind) d.place = {...d.place, kind: x.sleep};
   if (x.sleep && !d.place?.name && x.place) d.place.name = x.place;
@@ -51,13 +54,14 @@ export function dayFromExpense(days, x, newId = uid) {
 /**
  * Guarda el día a mano (Hoy o Diario): si ya hay un día con esa fecha en el diario, lo corrige en vez de duplicarlo.
  * Lo que escribes manda; lo que dejas vacío conserva lo que hubiera. Devuelve el día.
- * x: {journal, date, odo, country, place: {name, kind, lat, lon}, notes}
+ * x: {journal, scenario, date, odo, country, place: {name, kind, lat, lon}, notes}
  */
 export function saveDay(days, x, newId = uid) {
   let d = days.find(d => d.journal === x.journal && d.date === x.date);
-  if (!d) days.push(d = {id: newId(), journal: x.journal, date: x.date, odo: null, country: x.country, place: {name: '', kind: ''}, notes: ''});
+  if (!d) days.push(d = {id: newId(), journal: x.journal, date: x.date, odo: null, country: x.country, ...routeMark(x), place: {name: '', kind: ''}, notes: ''});
   if (+x.odo > 0) d.odo = +x.odo;
-  if (x.country) d.country = x.country;
+  // corregir la nota de un día viejo no lo pasa a la ruta de ahora: solo si le cambias el país
+  if (x.country && x.country !== d.country) Object.assign(d, {country: x.country, ...routeMark(x)});
   const p = x.place || {};
   d.place = {...d.place, ...(p.kind ? {kind: p.kind} : {}), ...(p.name ? {name: p.name} : {}), ...(p.lat != null ? {lat: p.lat, lon: p.lon} : {})};
   if (x.notes) d.notes = x.notes;
@@ -70,12 +74,30 @@ export function bumpOdo(odo, date, maint = S.vehicle.maint) {
   if (+odo > 0 && maint && !(maint.odo >= +odo)) { maint.odo = +odo; maint.odoDate = date; }
 }
 
-/** Lo último que usaste (país, moneda, forma de pago) para proponerlo en el siguiente apunte. */
+/** Lo último que usaste (país, moneda, forma de pago) y con qué ruta; para proponerlo en un apunte, suggested(). */
 export function lastUsed(entries, days) {
   const e = [...entries].sort((a, b) => (a.date || '').localeCompare(b.date || '')).at(-1);
   const d = [...days].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
-  const country = (d && (!e || d.date >= e.date) ? d.country : e?.country) || e?.country || null;
-  return {country, cur: e?.country === country ? e.cur : null, pay: e?.pay || null};
+  const from = d?.country && (!e || d.date >= e.date) ? d : e, country = from?.country || null;
+  return {country, cur: e?.country === country ? e.cur : null, pay: e?.pay || null, scenario: from?.scenario || null};
+}
+
+/** Marca de la ruta en uso para un apunte o día de esa fecha; uno de antes de hoy no la lleva: puede ser del viaje anterior. */
+export const tripMark = date => date >= today() ? tripKey() : null;
+
+/**
+ * País, moneda y forma de pago que se proponen para apuntar en esa fecha (sin contar lo apuntado para después).
+ * - Hoy: lo último, si es de la ruta en uso (apuntado con ella, aunque te salgas de sus países, o en un país por el que
+ *   pasa). Si no —acabas de cambiar de ruta—, lo último apuntado con ella o su país de salida, con su moneda. Manda la
+ *   ruta en uso, no la unida al diario: es la que se ve elegida arriba.
+ * - Un día pasado: lo último de entonces, sea de la ruta que sea.
+ */
+export function suggested(entries, days, sc = scn(), date = today()) {
+  const till = l => l.filter(x => (x.date || '') <= date), E = till(entries), D = till(days), last = lastUsed(E, D);
+  const route = routeCountries(sc).filter(Boolean), key = tripKey(sc), mine = x => x.scenario === key;
+  const ok = last.country && (date < today() || mine(last) || !route.length || route.includes(last.country));
+  const use = ok ? last : lastUsed(E.filter(mine), D.filter(mine)), country = use.country || startCountry(sc);
+  return {country, cur: use.cur || ccur(country), pay: last.pay};
 }
 
 /** Clave de agrupación de un apunte. */

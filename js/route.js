@@ -3,7 +3,7 @@
 // (km, peaje, ferri, tipo de vía, noches y visita en la llegada, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
 import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
-import {haversine, KM_LAT, kmLon} from './util.js';
+import {haversine, KM_LAT, kmLon, uid} from './util.js';
 
 /** Tramo nuevo entre dos lugares: «Ferri» si hay una línea de ferri entre ellos. */
 export const newLeg = (a, b, terrain = 'convencional') => ({a, b, terrain: findFerry(a, b) ? 'ferry' : terrain === 'ferry' ? 'convencional' : terrain, km: null, toll: null, ferryEur: null});
@@ -165,7 +165,7 @@ export function nameRoute(sc) {
  * motor, «evitar»…), que se guarda entera para Deshacer.
  */
 export function applyRoute(sc, r = null) {
-  const old = {...snap(sc), all: structuredClone(sc)}, next = {...newScenario(r), id: sc.id};
+  const old = {...snap(sc), all: structuredClone(sc)}, next = {...newScenario(r), id: sc.id, trip: uid()}; // mismo id, otro viaje (model.tripKey)
   remember(old);
   become(sc, r ? next : autoRoute(next));
 }
