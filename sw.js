@@ -16,7 +16,7 @@ const langFiles = l => [`locales/${l}.json`, `data/db/core.${l}.json`];
 const H = {
   "./": "df598a0a56e9",
   "index.html": "df598a0a56e9",
-  "app.css": "c8e8bcc368a7",
+  "app.css": "e95b02f19897",
   "manifest.webmanifest": "c419652fb094",
   "icon.svg": "7878f1b4a618",
   "icon-192.png": "871780badf75",

@@ -251,9 +251,8 @@ export default async () => {
 
   await ok('papeles: poner caducidad y aviso en el Panel', async () => {
     await go('papeles');
-    await page.locator('details summary').first().click();
-    const first = page.locator('[data-k=expires]').first();
-    await first.fill('2020-01-01'); await first.dispatchEvent('change'); await page.waitForTimeout(300);
+    await page.locator('[data-act=docEdit]').first().evaluate(b => b.click());
+    await page.fill(W('expires'), '2020-01-01'); await saveWin();
     await go('panel');
     assert.match(await page.textContent('main'), /caducado/);
   });

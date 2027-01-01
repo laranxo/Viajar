@@ -178,7 +178,7 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 .panel-x{position:sticky;top:0;float:right;margin:-2px -8px 4px 8px;z-index:1;width:36px;height:36px;min-height:0;padding:0;border-radius:8px;font-size:1.125rem;line-height:1;background:var(--card)!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:0 1px 4px rgb(0 0 0/.15);cursor:pointer}.help-box ol,.help-box ul{padding-left:20px}
 /* la ventana de crear y editar (js/formui.js): como la de ayuda, que se abre encima de ella */
 #formWin{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2400;display:flex;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#formWin[hidden]{display:none}
-#formWin h3{margin:4px 0 8px}#formWin .row{margin-block:6px}#formWin .help-box{padding-bottom:0}.win-btns{position:sticky;bottom:0;margin:10px -16px 0;padding:10px 16px;background:var(--card);border-top:1px solid var(--line)}
+#formWin h3{margin:4px 0 8px}#formWin h3+*{clear:both}#formWin .row{margin-block:6px}#formWin .help-box{padding-bottom:0}.win-btns{position:sticky;bottom:0;margin:10px -16px 0;padding:10px 16px;background:var(--card);border-top:1px solid var(--line)}
 body:has(#formWin:not([hidden])) #floats{z-index:2450;bottom:calc(76px + env(safe-area-inset-bottom))}
 .news h3{margin:10px 0 2px;font-size:1em}.news ul{margin:0}.news li{margin:2px 0}
 .leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;font-weight:600;color:#2b2a26;padding:0 4px}
