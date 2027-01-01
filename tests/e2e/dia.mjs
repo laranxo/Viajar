@@ -689,8 +689,9 @@ export default async () => {
     await go('mapa');
     const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
     await page.setInputFiles('#ioIn', {name: 'fav.csv', mimeType: 'text/csv', buffer: Buffer.from(`Name,Category,Latitude,Longitude\nFuente Fav,Water,${A.lat},${A.lon + 0.005}`)});
-    await page.waitForTimeout(400);
-    await page.locator('main li:has-text("Fuente Fav") [data-act=siteFav]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    // buscar y pulsar en un solo paso (un repintado en medio perdía el toque) y esperar al resultado, no un tiempo fijo
+    await until(() => { const b = [...document.querySelectorAll('main li')].find(x => x.textContent.includes('Fuente Fav'))?.querySelector('[data-act=siteFav]'); b?.click(); return !!b; });
+    await until(() => /\(1\)/.test(document.querySelector('#missitios summary')?.textContent));
     assert.match(await page.textContent('#missitios summary'), /Mis sitios \(1\)/);
     await page.click('#missitios summary');
     await page.fill('#missitios [data-ch=siteFavNote]', 'grifo detrás'); await page.dispatchEvent('#missitios [data-ch=siteFavNote]', 'change'); await page.waitForTimeout(300);
