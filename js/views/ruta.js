@@ -2,7 +2,7 @@
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans} from '../helpitems.js';
-import {S, scn, startOf} from '../model.js';
+import {S, scn, startOf, nightsOf} from '../model.js';
 import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
@@ -29,7 +29,7 @@ import {dayClimate, RISK_ICON, RISK_NAME} from '../climate.js';
 /** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
 /** Dónde se busca dormir: camping o área si duermes en el vehículo, hotel si duermes fuera. */
 const sleepCats = () => {
-  const N = nightMix(S.settings.nights);
+  const N = nightMix(nightsOf());
   // los refugios, si se buscan, también son para dormir (con cualquier reparto de noches)
   return [...N.camping + N.libre > 0 ? ['pernocta'] : [], ...S.settings.siteCats?.includes('refugio') ? ['refugio'] : [], ...N.hotel > 0 ? ['hotel'] : []];
 };

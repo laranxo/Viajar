@@ -1,7 +1,7 @@
 // Ruta del escenario para otras apps de mapas (D-07): GPX para OsmAnd y KML para Organic Maps, con el trazado de
 // los tramos y, como puntos por tipo, las paradas, ferris, repostajes, noches de las etapas, ★ Mis sitios con su nota,
 // lo que no vale para tu vehículo (gálibo, peso…) y las fronteras. Todo sale de lo guardado: funciona sin conexión.
-import {S, startOf} from './model.js';
+import {S, startOf, withVehicle} from './model.js';
 import {cname} from './countries.js';
 import {t} from './i18n.js';
 import {slug} from './util.js';
@@ -41,7 +41,7 @@ async function tripGeo(sc) {
   R.refuels.forEach(x => add('fuel', x.place, t('map.gpx.refuel', {l: Math.round(x.liters)}), x.place.name));
   for (const s of stages(R.legs, stageKm(sc), startOf(sc))) if (s.at && !s.rest) add('night', s.at, t('geo.night', {n: s.day, to: s.to}), s.sleep?.[0]?.name || '');
   for (const f of Object.values(favs())) add('fav', f.s, '★ ' + siteName(f.s), f.note || '');
-  for (const x of limitsOf(R.legs)) add('limit', x, x.issues.map(issueText).join(' · '), x.name);
+  for (const x of withVehicle(sc, () => limitsOf(R.legs))) add('limit', x, x.issues.map(issueText).join(' · '), x.name);
   for (const x of crossings(R.legs)) {
     const at = x.via === 'ferri' ? x.B : borderPoint(geom[x.i] || [], x.to) || x.B;
     add('border', at, t('geo.border', {from: cname(x.from), to: cname(x.to)}), x.via === 'ferri' ? x.B.name : t('geo.borderAprox'));

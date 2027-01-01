@@ -2,7 +2,7 @@
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans, titled} from '../helpitems.js';
-import {S, DB, journal, jName, journalScn} from '../model.js';
+import {S, DB, journal, jName, journalScn, budgetOf, ensureJournal, routeOf} from '../model.js';
 import {cname, currencies} from '../countries.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, ownCsv} from '../importer.js';
 import {colName} from '../xlsx.js';
@@ -12,7 +12,8 @@ import {catsOf, expenseCats, incomeCats, kindOfEntry, catName, addCat} from '../
 import {catsLink} from '../catsui.js';
 import {calcCard} from '../fxcalc.js';
 import {quickForm} from '../quickexp.js';
-import {addExpense, editExpense} from '../expenses.js';
+import {tripAsk, routeOptions} from '../tripui.js';
+import {addExpense, editExpense, tripNow} from '../expenses.js';
 import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, options, NUM_INPUT, routeCountryOptions, paged, mapsItem} from '../components.js';
@@ -34,11 +35,12 @@ export function view() {
   const J = journal(), st = S.settings, sc = journalScn(J), R = compute(sc);
   const all = entriesOf(J.id).sort((a, b) => (b.date || '').localeCompare(a.date || '')), pg = paged('exp', all);
   const ex = all.filter(e => e.kind !== 'ingreso');
-  const D = daysOf(J.id), g = forecast(daily(all, D), R, all, realConsumption(all, D)), byCat = {}, M = money(all, st.budget);
+  const D = daysOf(J.id), g = forecast(daily(all, D), R, all, realConsumption(all, D)), byCat = {}, M = money(all, budgetOf(sc));
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st);
   const last = suggested(all, D);
   return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
+  ${tripAsk()}
   ${titled('gastos.cifras', eur(g.spent))}
   <div class="kpis">
     ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
@@ -84,6 +86,7 @@ const impCtx = st => ({countries: DB.countries, cats: expenseCats(st), income: i
 let editing = null;
 /** Formulario para corregir un apunte: conserva su país y su moneda, con los países de la ruta en uso los primeros. */
 function editForm(e, st) {
+  const J = journal();
   return html`<form id="ef" data-sub="expSave" data-id="${e.id}">
     <div class="row">
       <div><label for="e_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="e_amt" value="${inputNum(e.amount)}" required data-in="conv" data-conv="amt"></div>
@@ -95,6 +98,8 @@ function editForm(e, st) {
       <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${e.date}" required></div>
       <div><label for="e_pay">${t('hoy.pay')}</label><select id="e_pay">${options([['', '—'], ...Object.entries(PAY)], e.pay || '')}</select></div>
     </div>
+    ${J.scenario && (S.scenarios.length > 1 || !routeOf(J)) ? html`
+      <div class="wide-field"><label for="e_r">${t('trip.route')}</label><select id="e_r">${routeOptions(J)}</select></div>` : ''}
     <div class="wide-field"><label for="e_n">${t('hoy.noteOpt')}</label><input id="e_n" value="${e.notes || ''}"></div>
     <div class="btns"><button class="pri">${t('u.save')}</button><button type="button" data-act="expEditNo">${t('u.cancel')}</button></div></form>`;
 }
@@ -104,10 +109,11 @@ on('submit', 'expSave', async form => {
   const e = S.expenses.find(x => x.id === form.dataset.id), amount = toNum($('#e_amt').value);
   if (!(amount > 0)) return toast(t('hoy.needAmount'));
   form.querySelectorAll('button').forEach(b => { b.disabled = true; }); // buscar el cambio del día puede tardar unos segundos
-  if (e) await editExpense(e, {amount, cur: $('#e_cur').value, country: $('#e_c').value, cat: $('#e_cat').value, date: $('#e_date').value || e.date,
+  const to = S.scenarios.find(x => x.id === $('#e_r')?.value), other = to && to !== routeOf(journal());
+  if (e) await editExpense(e, {amount, ...other && {journal: ensureJournal(to).id}, cur: $('#e_cur').value, country: $('#e_c').value, cat: $('#e_cat').value, date: $('#e_date').value || e.date,
     pay: $('#e_pay').value, notes: $('#e_n').value.trim()});
   if (editing === form.dataset.id) editing = null;
-  toast(t('ws.saved'));
+  toast(other ? t('trip.moved', {name: to.name}) : t('ws.saved'));
   return commit();
 });
 
@@ -196,9 +202,10 @@ on('click', 'impCancel', () => { imp = null; return commit(); });
 on('click', 'impGo', async () => {
   const {entries, newCats} = toEntries(imp.rows, imp.map, impCtx(S.settings));
   const keys = Object.fromEntries(newCats.map(n => [n, addCat(S.settings, 'gasto', n)]));
+  const trip = tripNow(); // todos al mismo diario, aunque cambies de ruta mientras
   for (const e of entries) {
     const cat = keys[e.cat] || e.cat;
-    await addExpense({...e, cat, notes: e.kind === 'ingreso' && !cat && e.catName ? `${e.catName}. ${e.notes}` : e.notes});
+    await addExpense({...e, trip, cat, notes: e.kind === 'ingreso' && !cat && e.catName ? `${e.catName}. ${e.notes}` : e.notes});
   }
   toast(t('exp.imp.done', {n: entries.length, j: jName(journal())}));
   imp = null;

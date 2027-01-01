@@ -2,7 +2,7 @@
 import {html, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans, titled} from '../helpitems.js';
-import {S, DB, scn} from '../model.js';
+import {S, DB, scn, nightsOf} from '../model.js';
 import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
 import {compute} from '../calc.js';
@@ -87,7 +87,7 @@ on('click', 'iceImg', async () => {
 });
 
 /* ---------- Lista de equipaje ---------- */
-const ctx = R => packContext(S.vehicle, R, isEurope, DB.equipment, S.settings.nights);
+const ctx = R => packContext(S.vehicle, R, isEurope, DB.equipment, nightsOf());
 /** La lista del usuario; la primera vez, las sugerencias para su vehículo y su ruta. */
 const packing = R => (S.packing ??= packTemplate(ctx(R)));
 const PET_LVL = ['info', '', 'bad'];

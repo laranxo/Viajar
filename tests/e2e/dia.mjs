@@ -100,6 +100,42 @@ export default async () => {
     }
   });
 
+  await ok('cada ruta, un viaje: pregunta de qué ruta son los apuntes de antes y, al cambiar, cambian diario, presupuesto y vehículo', async () => {
+    const was = await page.evaluate(async () => {
+      const {S, DB, save, newScenario} = await import('./js/model.js'), {render} = await import('./js/events.js');
+      const old = structuredClone({active: S.active, journalId: S.journalId, vehicleId: S.vehicleId, vehicles: S.vehicles, scenarios: S.scenarios, journals: S.journals, expenses: S.expenses, days: S.days, settings: S.settings});
+      const R = (id, name, r) => ({...newScenario(r), id, name});
+      S.scenarios = [R('tMA', 'Prueba Marruecos', DB.routes.find(r => r.legs.some(l => l[1] === 'TNG' || l[1] === 'RAK'))), R('tSKI', 'Prueba esquí', DB.routes.find(r => r.id === 'R_AD_SKI'))];
+      S.vehicles.push({...structuredClone(S.vehicle), id: 'tCar', name: 'Coche de prueba', example: undefined});
+      S.journals = [{id: 'tOld', name: '', scenario: null, created: '2026-12-01'}]; S.days = []; S.journalId = 'tOld'; S.active = 'tMA'; S.vehicleId = old.vehicleId; S.settings.budget = 4000;
+      S.expenses = [{id: 'tM', journal: 'tOld', kind: 'gasto', date: '2026-12-20', country: 'MA', cat: 'vida', amount: 50, cur: 'MAD', rate: 10, eur: 5, rateKind: 'propio'}];
+      await save(); render(); return old; });
+    const state = () => page.evaluate(async () => { const M = await import('./js/model.js'); return [M.S.active, M.journal().scenario, M.S.vehicleId, M.budgetOf()]; });
+    try {
+      await page.selectOption('#scnSel', 'tSKI'); await go('gastos');
+      assert.match(await page.textContent('.trip-ask'), /1 gastos e ingresos|1 gasto/);
+      assert.equal(await page.inputValue('#tripRoute'), 'tMA');
+      if (process.env.SHOT2) await page.screenshot({path: process.env.SHOT2});
+      await page.click('[data-act=tripAssign]'); await until(() => !document.querySelector('.trip-ask'));
+      assert.equal(await page.locator('.exp').count(), 0, 'la de esquí empieza sin gastos');
+      await go('vehiculo'); await page.selectOption('#vehSel', 'tCar');
+      await go('presupuesto'); await page.fill('[data-ch=budget]', '600'); await page.press('[data-ch=budget]', 'Tab');
+      await until(async () => (await import('./js/model.js')).budgetOf() === 600);
+      assert.deepEqual(await state(), ['tSKI', 'tSKI', 'tCar', 600]);
+      await page.selectOption('#scnSel', 'tMA'); await until(async () => (await import('./js/model.js')).S.active === 'tMA');
+      assert.deepEqual(await state(), ['tMA', 'tMA', was.vehicleId, 4000]);
+      await go('gastos'); assert.equal(await page.locator('.exp').count(), 1);
+      // pasar el gasto a la otra ruta
+      await page.click('.exp[data-id=tM] summary'); await page.click('[data-act=expEdit][data-id=tM]'); await page.selectOption('#e_r', 'tSKI');
+      await page.click('#ef button.pri'); await until(() => !document.querySelector('.exp'));
+      await page.reload(); await page.waitForFunction(() => window.xoStarted);
+      await page.selectOption('#scnSel', 'tSKI'); await go('gastos');
+      assert.equal(await page.locator('.exp[data-id=tM]').count(), 1);
+    } finally {
+      await page.evaluate(async was => { const {S, save} = await import('./js/model.js'); Object.assign(S, was); await save(); }, was);
+    }
+  });
+
   await ok('Hoy: repostaje con litros, cuentakilómetros y 📍 a la vista (también en iPhone)', async () => {
     await go('hoy');
     await page.context().grantPermissions(['geolocation']).catch(() => {}); // WebKit no siempre lo admite: se simula abajo

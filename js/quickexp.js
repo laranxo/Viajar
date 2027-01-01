@@ -10,7 +10,7 @@ import {currencies, cname} from './countries.js';
 import {PAY, SLEEP, FUEL_CAT, entriesOf} from './journal.js';
 import {expenseCats, incomeCats, kindOfCat, catName} from './cats.js';
 import {catsLink} from './catsui.js';
-import {addExpense} from './expenses.js';
+import {addExpense, tripNow} from './expenses.js';
 import {peopleOf, lastPayer} from './split.js';
 import {compress} from './photos.js';
 import {options, routeCountryOptions, fullOptions, NUM_INPUT} from './components.js';
@@ -105,14 +105,17 @@ on('submit', 'quick', async (form, e) => {
   if (!(amount > 0)) return toast(t('hoy.needAmount'));
   // la partida Combustible no apunta al momento: abre litros, cuentakilómetros y lleno, y se apunta con su botón
   if (e.submitter.hasAttribute('data-fuel') && box.hidden) { box.hidden = false; e.submitter.setAttribute('aria-expanded', 'true'); box.scrollIntoView({block: 'nearest'}); $('#q_l').focus(); return; }
-  const fuel = cat === FUEL_CAT, pos = $('#q_loc').checked ? await here() : null, cur = $('#q_cur').value;
-  if ($('#q_loc').checked && !pos) toast(t('hoy.locFail'));
+  // todo se lee antes de esperar al GPS o a la red: si mientras cambias de ruta, sigue siendo del viaje en que lo apuntaste
+  const fuel = cat === FUEL_CAT, cur = $('#q_cur').value, img = myPhoto(), loc = $('#q_loc').checked;
   // cuentakilómetros: el del repostaje o, en Gastos, el de «Más»; con él o con la noche, el día del Diario se rellena solo
   const odo = +((fuel && $('#q_odo').value) || $('#q_dodo')?.value) || null, sleep = $('#q_sleep')?.value || null;
-  await addExpense({date: $('#q_date')?.value || form.dataset.date || today(), country: $('#q_c').value, city: $('#q_city').value.trim(), cat, amount, cur,
+  const x = {trip: tripNow(), date: $('#q_date')?.value || form.dataset.date || today(), country: $('#q_c').value, city: $('#q_city').value.trim(), cat, amount, cur,
     rate: toNum($('#q_rate').value) || null, odo, sleep,
     ...(fuel ? {liters: toNum($('#q_l').value) || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value} : {}),
-    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos, ...payerOf('q')}, myPhoto());
+    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), ...payerOf('q')};
+  const pos = loc ? await here() : null;
+  if (loc && !pos) toast(t('hoy.locFail'));
+  await addExpense({...x, pos}, img);
   photo = null;
   const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
   toast((kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v)) + ($('#q_dodo') && (odo || sleep) ? ' ' + t('exp.toDiary') : ''));

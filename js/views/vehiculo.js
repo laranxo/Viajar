@@ -2,7 +2,7 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans, titled, group} from '../helpitems.js';
-import {S} from '../model.js';
+import {S, useVehicle, dropVehicle} from '../model.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum, moreMenu, withMenu, dangerItem} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
@@ -131,10 +131,10 @@ on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.data
  * Vehículo nuevo (de un tipo o copia). Gratis hasta LIMITS.vehiculos propios; el de ejemplo no cuenta. then: lo que
  * cambia además al añadirlo (nada si no se puede añadir).
  */
-const addVehicle = (v, then) => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return; then?.(); delete v.example; v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; picking = false; return commit(); };
+const addVehicle = (v, then) => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return; then?.(); delete v.example; v.id = uid(); S.vehicles.push(v); useVehicle(v.id); picking = false; return commit(); };
 /** Tocar cualquier dato del vehículo de ejemplo lo hace del usuario: deja de avisar. */
 const mine = () => { delete S.vehicle.example; };
-on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
+on('change', 'vehSel', el => { useVehicle(el.value); return commit(); });
 on('click', 'vehDup', () => addVehicle({...structuredClone(S.vehicle), name: t('veh.copy', {name: S.vehicle.name || t('nav.tab.vehiculo')})}));
 on('click', 'vehAdd', () => { picking = !picking; render(); });
 on('click', 'vehMine', () => { mine(); return commit(); });
@@ -160,8 +160,7 @@ on('click', 'vehPreset', () => {
 });
 on('click', 'vehDel', () => {
   if (S.vehicles.length < 2 || !confirm(t('veh.del.confirm', {name: S.vehicle.name}))) return;
-  S.vehicles = S.vehicles.filter(v => v.id !== S.vehicleId);
-  S.vehicleId = S.vehicles[0].id;
+  dropVehicle(S.vehicleId);
   toast(t('veh.deleted'));
   return commit();
 });

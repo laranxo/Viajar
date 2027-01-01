@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, input, toasts} from './helpers.mjs';
-import {S, setState} from '../js/model.js';
+import {S, setState, scn} from '../js/model.js';
 import {handler} from '../js/events.js';
 import {VTYPES} from '../js/vehicles.js';
 import {setProOn} from '../js/apoyo.js';
@@ -21,15 +21,17 @@ test('Presupuesto › Parámetros pide el reparto de noches; Vehículo ya no', (
   assert.doesNotMatch(String(vehiculo.view()), /Noches y clases/);
 });
 
-test('cambiar el reparto: se guarda en los ajustes; un número que no vale avisa y deja el anterior', async () => {
+test('cambiar el reparto: se guarda en la ruta en uso, no en las demás; un número que no vale avisa y deja el anterior', async () => {
   fresh();
+  const general = structuredClone(S.settings.nights);
   await handler('change', 'nights')(input('40', {k: 'hotel'}));
-  assert.equal(S.settings.nights.hotel, 40);
+  assert.equal(scn().nights.hotel, 40);
   await handler('change', 'nights')(input('', {k: 'libre'}));
-  assert.equal(S.settings.nights.libre, 0, 'vacío = 0');
+  assert.equal(scn().nights.libre, 0, 'vacío = 0');
   await handler('change', 'nights')(input('-5', {k: 'hotel', label: 'Hotel'}));
-  assert.equal(S.settings.nights.hotel, 40);
+  assert.equal(scn().nights.hotel, 40);
   assert.match(toasts.at(-1), /Hotel/);
+  assert.deepEqual(S.settings.nights, general, 'las demás rutas, como estaban');
 });
 
 test('añadir o cambiar de vehículo no cambia las noches (solo las propone el primer uso)', async () => {

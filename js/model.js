@@ -27,7 +27,7 @@ let index = {};
 /** Para pruebas y restauración de copias. */
 export function setState(s) { S = normalize(s); }
 /** Pone en uso otro estado entero (copia restaurada, «Deshacer», otro perfil): con tus correcciones y al menos un escenario. */
-export function useState(s) { setState(s); applyUserEdits(); ensureScenario(); }
+export function useState(s) { setState(s); applyUserEdits(); ensureScenario(); settleTrip(); }
 /** Un estado sin escenarios (recién instalada, perfil nuevo) empieza con uno por cada ruta de ejemplo de la base. */
 export function ensureScenario() {
   if (S.scenarios.length || !DB) return false;
@@ -78,7 +78,20 @@ function normalize(s) {
   // sin nombre = «Mi viaje» en el idioma de cada momento (jName); los creados con el nombre ya escrito, igual (C-05)
   st.journals.forEach(j => { j.name = ownName(j.name); });
   if (!st.journals.length) st.journals.push({id: 'j1', name: '', scenario: null, created: today()});
-  if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
+  // un apunte o un día sin su diario no se vería en ninguna pantalla: el diario vuelve, sin ruta, y la app pregunta de cuál es
+  for (const {journal: id} of [...st.expenses, ...st.days]) if (id && !st.journals.some(j => j.id === id)) st.journals.push({id, name: '', scenario: null, created: today()});
+  if (!st.journals.some(j => j.id === st.journalId)) {
+    const sc = st.scenarios.find(x => x.id === st.active) || st.scenarios[0];
+    st.journalId = (sc && st.journals.find(j => j.scenario === tripKey(sc)) || st.journals[0]).id;
+  }
+  // lo propio de cada ruta (presupuesto y noches): lo que no valga se quita y manda lo general
+  for (const sc of st.scenarios) {
+    if (sc.budget != null && !(Number.isFinite(sc.budget) && sc.budget >= 0)) delete sc.budget;
+    if (sc.nights == null) continue;
+    if (typeof sc.nights !== 'object' || Array.isArray(sc.nights)) { delete sc.nights; continue; }
+    sc.nights = {...DS.nights, ...sc.nights};
+    repair(sc.nights, Object.fromEntries(Object.keys(DS.nights).map(k => [k, NIGHT])), DS.nights);
+  }
   cleanOutings(st); // salidas con un día o un medio que no valen
   return st;
 }
@@ -316,14 +329,139 @@ export const journal = () => S.journals.find(j => j.id === S.journalId) || S.jou
 const DEFAULT_JOURNAL = ['Mi viaje', 'My trip', 'Mon voyage', 'Meine Reise', 'Il mio viaggio']; // i18n: no (solo para reconocerlos)
 /** Nombre de diario para guardar: '' si es el nombre por defecto (en cualquier idioma), para que se traduzca al mostrarlo. */
 export const ownName = n => DEFAULT_JOURNAL.includes(n) ? '' : n;
-/** Nombre de un diario para mostrar: el suyo o, si no tiene, «Mi viaje» en el idioma de la app. */
-export const jName = j => j?.name || t('j.default');
+/** Nombre de un diario para mostrar: el suyo o, si no tiene, el de su ruta; sin ruta, «Mi viaje» en el idioma de la app. */
+export const jName = j => j?.name || (S && routeOf(j)?.name) || t('j.default');
 /** Escenario activo (o el primero, si el activo ya no existe). */
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
 /** Con qué viaje se apunta algo: la ruta en uso o, si se cambió entera por otra en el mismo escenario (applyRoute), su marca propia. */
 export const tripKey = (sc = scn()) => sc?.trip || sc?.id || null;
+/** Ruta de un diario (J.scenario guarda su tripKey), o undefined si no tiene o ya no está entre las tuyas. */
+export const routeOf = J => J?.scenario ? S.scenarios.find(x => tripKey(x) === J.scenario) : undefined;
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */
-export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
+export const journalScn = (J = journal()) => routeOf(J) || scn();
+
+/* ---------- Cada ruta, un viaje (Manu 2027-01-01) ----------
+ * Al elegir otra ruta cambian con ella el diario (días y gastos), el presupuesto, las noches y el vehículo; al volver,
+ * todo sigue como estaba. La ruta en uso solo se cambia con useRoute(), y el vehículo, con useVehicle(). */
+
+/** Presupuesto de una ruta: el suyo o, si nunca se lo has puesto, el general (hasta la v2.371.0 solo había uno). */
+export const budgetOf = (sc = scn()) => sc?.budget !== undefined ? sc.budget : S.settings.budget;
+/** Reparto de las noches de una ruta: el suyo o, si nunca lo has tocado en ella, el general. */
+export const nightsOf = (sc = scn()) => sc?.nights || S.settings.nights;
+/** Diario de una ruta: el que usabas en ella (sc.journal) o, si no, el último unido; undefined si no tiene. */
+export function routeJournal(sc) {
+  const own = S.journals.filter(j => j.scenario === tripKey(sc));
+  return own.find(j => j.id === sc.journal) || own.at(-1);
+}
+const hasLog = J => S.expenses.some(e => e.journal === J.id) || S.days.some(d => d.journal === J.id);
+/** Diario sin nada que perder: ni apuntes, ni días, ni nombre, ni personas entre las que repartir, ni lecturas del cuentakilómetros. */
+const blank = J => !hasLog(J) && !J.name && !J.people?.length && !J.readings?.length;
+/** true si con esa ruta ya has viajado o echado cuentas: tiene presupuesto, noches o un diario con algo. */
+export const hasTrip = sc => sc.budget !== undefined || !!sc.nights || S.journals.some(j => j.scenario === tripKey(sc) && !blank(j));
+/** Diario de una ruta; si no tiene, uno nuevo. Su id sale del de la ruta: dos móviles que sincronizan crean el mismo. */
+export function ensureJournal(sc) {
+  const key = tripKey(sc), id = 'j_' + key; // i18n: no (prefijo de id)
+  let J = routeJournal(sc);
+  if (!J) S.journals.push(J = {id: S.journals.some(j => j.id === id) ? uid() : id, name: '', scenario: key, created: today()});
+  return J;
+}
+/**
+ * Deja en uso el diario de la ruta en uso. Uno con apuntes y sin ruta sigue al abrir la app; al pasar a otra ruta
+ * (moved), solo si aún no has dicho de cuál es (looseJournal) y esa ruta no tiene el suyo.
+ */
+function openJournal(moved = false) {
+  const sc = scn(), was = journal();
+  if (!sc || was?.scenario === tripKey(sc)) return;
+  if (was && (moved ? loose(was) && !routeJournal(sc) : !routeOf(was) && hasLog(was))) return;
+  const J = ensureJournal(sc);
+  S.journalId = J.id;
+  if (was && blank(was)) S.journals = S.journals.filter(j => j !== was); // el de serie, o uno que se creó solo y no llegó a usarse
+}
+/** Al abrir o cambiar de datos: el diario y el vehículo en uso son los de la ruta en uso. moved: la ruta se acaba de cambiar por otra. */
+export function settleTrip(moved = false) {
+  const sc = scn(), J = S.journals.find(j => j.id === S.journalId);
+  if (sc && !J) S.journalId = ensureJournal(sc).id;
+  if (sc && S.vehicles.some(v => v.id === sc.vehicle)) S.vehicleId = sc.vehicle;
+  if (J && loose(J) && S.scenarios.length === 1 && !routeJournal(sc)) assignJournal(J, sc.id); // con una sola ruta no hay nada que preguntar
+  openJournal(moved);
+}
+/**
+ * Pasa a otra ruta, con su diario, su presupuesto y su vehículo. Sin vehículo propio todavía, sigue el que llevabas. El de
+ * ejemplo solo se apunta en la ruta que dejas si ya has viajado con ella: en las demás espera a que pongas el tuyo.
+ */
+export function useRoute(id) {
+  const from = scn();
+  const known = S.vehicles.some(x => x.id === from?.vehicle), used = !S.vehicle.example || from && hasTrip(from) || looseJournal();
+  if (from && !known && used) from.vehicle = S.vehicleId; // al volver, el mismo
+  if (from && S.journals.filter(j => j.scenario === tripKey(from)).length > 1 && journal().scenario === tripKey(from)) from.journal = S.journalId; // con varios, el que usabas
+  S.active = id;
+  const v = scn()?.vehicle;
+  if (S.vehicles.some(x => x.id === v)) S.vehicleId = v;
+  openJournal(true);
+}
+/** Pasa a otro vehículo y lo apunta como el de la ruta en uso. */
+export function useVehicle(id) { S.vehicleId = id; const sc = scn(); if (sc) sc.vehicle = id; }
+/** Calcula algo de una ruta con su vehículo (sc.vehicle); la que está en uso, y la que aún no tiene, con el que está en uso. */
+export function withVehicle(sc, fn) {
+  const now = S.vehicleId, own = sc !== scn() && S.vehicles.find(v => v.id === sc.vehicle)?.id;
+  if (!own || own === now) return fn();
+  S.vehicleId = own;
+  try { return fn(); } finally { S.vehicleId = now; }
+}
+/** Borra un vehículo de la lista y de las rutas que lo llevaban; la ruta en uso pasa al primero que queda. */
+export function dropVehicle(id) {
+  S.vehicles = S.vehicles.filter(v => v.id !== id);
+  for (const sc of S.scenarios) if (sc.vehicle === id) delete sc.vehicle;
+  if (S.vehicleId === id) useVehicle(S.vehicles[0].id);
+}
+/** Pasa a otro diario y, si es de una ruta que sigue entre las tuyas, a esa ruta. */
+export function useJournal(id) {
+  const J = S.journals.find(j => j.id === id);
+  if (!J) return;
+  const sc = routeOf(J);
+  if (sc && sc !== scn()) useRoute(sc.id);
+  S.journalId = id;
+}
+/** Diario con apuntes o días que no es de ninguna ruta de la lista ni lo has dejado aparte (J.apart): hay que preguntar de cuál es. */
+const loose = J => !J.apart && !routeOf(J) && hasLog(J);
+/** El diario por el que hay que preguntar: el que está en uso o, si no, el primero; null si no hay ninguno. */
+export const looseJournal = () => [journal(), ...S.journals].find(J => J && loose(J)) || null;
+/** Deja un diario aparte, sin ruta: no se vuelve a preguntar por él y se sigue abriendo en Diario. */
+export function setApart(J) { Object.assign(J, {scenario: null, apart: true}); S.journalId = ensureJournal(scn()).id; }
+/**
+ * Dice de qué ruta es un diario de antes: se lleva el presupuesto y las noches que había para todas, si esa ruta no los
+ * tiene (si ya tiene presupuesto, el general se queda donde estaba). No mueve ningún apunte. La ruta en uso sigue siendo la misma, con su propio diario.
+ */
+export function assignJournal(J, id) {
+  const sc = S.scenarios.find(x => x.id === id), from = routeOf(J);
+  if (!sc || sc === from) return;
+  J.scenario = tripKey(sc); delete J.apart;
+  sc.journal = J.id; // si ya tenía otro, se abre este: es el que acabas de decir
+  if (J.took && from) { // te habías equivocado de ruta: el presupuesto y las noches que se llevó van con él
+    for (const k of ['budget', 'nights']) if (sc[k] === undefined && from[k] !== undefined) { sc[k] = from[k]; delete from[k]; }
+  } else {
+    J.took = true;
+    if (S.settings.budget != null && sc.budget === undefined) { sc.budget = S.settings.budget; S.settings.budget = null; }
+    sc.nights ||= {...S.settings.nights};
+  }
+  if (sc === scn()) S.journalId = J.id;
+  if (sc !== scn() && !sc.vehicle && !scn().vehicle) sc.vehicle = S.vehicleId; // aún era el mismo para todas
+  openJournal();
+}
+/** Borra una ruta. Su diario se queda, con el nombre de la ruta, salvo que esté vacío. */
+export function dropRoute(id) {
+  const sc = S.scenarios.find(x => x.id === id), next = S.scenarios.find(x => x.id !== id);
+  if (!sc || !next) return;
+  if (S.active === id) useRoute(next.id);
+  keepJournals(sc);
+  S.scenarios = S.scenarios.filter(x => x !== sc);
+}
+/** La ruta sc se borra o se cambia por otra: sus diarios con algo se quedan con su nombre, aparte (o, con ask, se pregunta de cuál son); los vacíos se van. */
+export function keepJournals(sc, ask = false) {
+  const key = tripKey(sc);
+  S.journals = S.journals.filter(j => j.scenario !== key || !blank(j));
+  for (const j of S.journals) if (j.scenario === key) { j.name ||= sc.name; if (ask) delete j.apart; else j.apart = true; }
+}
 
 /**
  * Escenario nuevo a partir de una ruta de ejemplo de la base (o vacío sin ruta), con sus tramos sin km ni costes.

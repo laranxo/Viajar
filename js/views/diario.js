@@ -3,7 +3,7 @@ import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, journal, jName, save} from '../model.js';
+import {S, journal, jName, save, useJournal, assignJournal, ensureJournal, scn, routeOf, tripKey} from '../model.js';
 import {cname, countriesAns} from '../countries.js';
 import {kpi, options, chart, actionBar, paged, moreMenu, dangerItem} from '../components.js';
 import {openDay} from './hoy.js';
@@ -24,6 +24,7 @@ import {loadWorld, countryAt} from '../mapsvg.js';
 import {trackPoints, trackSummary, traceDays, journalGpx, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
 import {dayOutings} from '../outingsui.js';
 import {traceTrack} from '../online.js';
+import {tripAsk, routeOptions} from '../tripui.js';
 
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
 let newName = false;
@@ -33,9 +34,10 @@ export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings, pg = paged('days', daysWithKm(D).reverse());
   const charts = st.charts ??= defaultCharts();
   return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${jName(J)}</span></h1>
+  ${tripAsk()}
   <div class="card mgrid jr">
     <div><label for="j_sel">${t('j.journal')}</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, jName(j)]), J.id)}</select></div>
-    <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${options([['', t('j.active')], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
+    <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${routeOptions(J)}</select></div>
     <div class="btns"><button class="sm" data-act="jNew">＋ ${t('j.journal')}</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="${t('j.del')}">✕</button>` : ''}${hq('diario.diario')}</div>
   </div>
   ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="${t('j.nameEg')}" required><button class="pri sm">${t('j.create')}</button></form>` : ''}
@@ -141,11 +143,16 @@ function chartCard(c, E, D) {
 }
 
 /* ---------- Diarios ---------- */
-on('change', 'jSel', el => { S.journalId = el.value; return commit(); });
-on('change', 'jScn', el => { journal().scenario = el.value || null; return commit(); });
+on('change', 'jSel', el => { useJournal(el.value); return commit(); });
+on('change', 'jScn', el => { // otra ruta: se pasa a ella
+  const J = journal();
+  assignJournal(J, el.value);
+  useJournal(J.id);
+  return commit();
+});
 on('click', 'jNew', () => { newName = !newName; render(); });
 on('submit', 'jAdd', () => {
-  const j = newJournal($('#j_name').value.trim() || t('j.defaultName'));
+  const j = newJournal($('#j_name').value.trim() || t('j.defaultName'), tripKey());
   S.journals.push(j); S.journalId = j.id; newName = false;
   return commit();
 });
@@ -155,7 +162,7 @@ on('click', 'jDel', () => {
   S.expenses = S.expenses.filter(e => e.journal !== J.id);
   dropPhotos(dayPhotoIds(daysOf(J.id)));
   S.days = S.days.filter(d => d.journal !== J.id);
-  S.journals = S.journals.filter(j => j !== J); S.journalId = S.journals[0].id;
+  S.journals = S.journals.filter(j => j !== J); S.journalId = ensureJournal(scn()).id;
   return commit();
 });
 

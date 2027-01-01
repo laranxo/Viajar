@@ -5,7 +5,7 @@
 // Todo es inventado (lo dice la banda del perfil de ejemplo y cada nota): no son datos con fuente. Los textos se
 // escriben en el idioma de ese momento y luego son datos del perfil, como las plantillas de Papeles.
 // Sin DOM: rellena el estado en uso (S), recién creado con un escenario por ruta base (ensureScenario).
-import {S, place, scn} from './model.js';
+import {S, place, scn, useRoute} from './model.js';
 import {t} from './i18n.js';
 import {localDay} from './util.js';
 import {typedVehicle} from './defaults.js';
@@ -74,9 +74,9 @@ const DAYS = [
 /** Rellena el estado en uso con el viaje de ejemplo. now: momento de «hoy» (para las pruebas). */
 export function fillExample(now = Date.now()) {
   const sc = S.scenarios.find(x => x.base === EXAMPLE_ROUTE) || scn();
-  S.active = sc.id;
+  useRoute(sc.id);
   S.settings.start = at(now, 0);
-  S.settings.budget = 4000;
+  sc.budget = 4000;
   S.settings.nationality = 'ES';
   S.settings.homeCur = 'EUR';
   // otro escenario para comparar: el mismo viaje sin prisa

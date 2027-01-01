@@ -1,5 +1,6 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
-import {S, DB, loadState, loadDB, save, ensureScenario, ensureRegions, stopSaving, optIn, routeCountries} from './model.js';
+import {S, DB, loadState, loadDB, save, ensureScenario, ensureRegions, stopSaving, optIn, routeCountries, useRoute, settleTrip} from './model.js';
+import {sayRoute} from './tripui.js';
 import {loadPrices} from './pumpprices.js';
 import {paintPass} from './calc.js';
 import {claimWindow} from './onewin.js';
@@ -188,7 +189,8 @@ async function start() {
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
   if (!DB) { window.xoStarted = true; $('#main').textContent = t('app.noDb'); return; }
-  if (ensureScenario() + adoptBase() + fitAll()) await save(); // rutas base: días en noches por parada (js/fitdays.js)
+  const first = ensureScenario(); settleTrip();
+  if (first + adoptBase() + fitAll()) await save(); // rutas base: días en noches por parada (js/fitdays.js)
   await ensureRegions().catch(() => false); // las regiones de las rutas recién creadas (primera vez: las de ejemplo; js/regions.js)
   await freshenExample().catch(e => logError(e)); // el viaje de ejemplo, al día (otro día o versión nueva)
   setTimeout(() => prunePhotos(S).catch(e => logError(e)), 20000); // fotos de días ya borrados (p. ej. en otro móvil): con la app ya abierta
@@ -204,7 +206,7 @@ async function start() {
   main.addEventListener('click', e => { if (e.target.type === 'file') e.target.onchange = ev => { if (!ev.target.isConnected) changed(ev); }; }); // i18n: no
   main.addEventListener('input', dispatch('input', 'data-in'));
   main.addEventListener('submit', dispatch('submit', 'data-sub'));
-  $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
+  $('#scnSel').addEventListener('change', e => { useRoute(e.target.value); sayRoute(); commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
   window.addEventListener('hashchange', async () => { await linkAlerts(); if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes; #avisos=… al Mapa
   window.addEventListener('online', () => { flushNotes(); if (autoUpdate()) updateAll(false, render); else render(); }); // y el aviso de conexión al día

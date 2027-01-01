@@ -4,7 +4,7 @@
 // «Mis rutas» (Manu 2027-01-01), en Ruta: todas las guardadas con sus km y días, para elegir cuál usar.
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, newScenario, nextStart} from './model.js';
+import {S, DB, scn, newScenario, nextStart, useRoute} from './model.js';
 import {compute} from './calc.js';
 import {on, commit, render} from './events.js';
 import {canAdd, LIMITS} from './apoyo.js';
@@ -13,6 +13,7 @@ import {applyRoute, autoRoute} from './route.js';
 import {openRouteForm, routeFormOpen, routeFormDirty, untouched, scrollTop} from './routeformui.js';
 import {act} from './stats.js';
 import {$, toast, fmt, days} from './util.js';
+import {sayRoute} from './tripui.js';
 
 /** ¿Está abierta la tarjeta «Nueva ruta» en Ruta? */
 let open = false;
@@ -65,7 +66,7 @@ const size = sc => {
 export function startRoute() {
   if (!canAdd('escenarios', S.scenarios.length)) return applyRoute(scn());
   const sc = Object.assign(autoRoute(newScenario(null)), {start: nextStart()});
-  S.scenarios.push(sc); S.active = sc.id;
+  S.scenarios.push(sc); useRoute(sc.id);
   act('escenario-nuevo');
 }
 
@@ -86,9 +87,9 @@ on('click', 'myRoutes', () => { closeNewRoute(); mine = true; render(); $('#mine
 on('click', 'scnUse', async el => {
   const sc = S.scenarios.find(x => x.id === el.dataset.id), here = mine;
   if (!sc) return;
-  S.active = sc.id; closeNewRoute();
+  useRoute(sc.id); closeNewRoute();
   await commit();
-  if (here) { toast(t('mine.now', {name: sc.name})); $('[data-act=myRoutes]')?.focus(); } // i18n: no (selector)
+  if (here) { sayRoute(); $('[data-act=myRoutes]')?.focus(); } // i18n: no (selector)
 });
 /** Los tres llevan a la misma pantalla (js/routeformui.js), con lo suyo relleno; foco: dónde se sigue. */
 function start(kind, foco) {
