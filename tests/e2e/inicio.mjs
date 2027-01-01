@@ -201,7 +201,9 @@ export default async () => {
       await go('paises');
       const cats = () => page.$$eval('main .fold-h:has([data-hq="paises.datos"])', hs => hs.filter(h => h.classList.contains('fold-open')).map(h => h.dataset.fold));
       await page.selectOption('main select[data-ch=country]', 'MA'); await page.waitForTimeout(200);
-      await page.click('main .fold-h[data-fold=seguros] .fold-b');
+      const grupos = () => page.$$eval('main .grp-s > .fold-h', hs => hs.map(h => h.classList.contains('fold-open')));
+      assert.deepEqual(await grupos(), [false, false, false, false], 'las cuatro preguntas, plegadas, también con una frontera cerrada');
+      await page.click('main .fold-h:has([data-hq="paises.conducir"]) .fold-b'); await page.click('main .fold-h[data-fold=seguros] .fold-b');
       for (const c of ['FR', 'ES', 'TN']) {
         await page.selectOption('main select[data-ch=country]', c); await page.waitForTimeout(200);
         const has = await page.locator('main .fold-h[data-fold=seguros]').count();

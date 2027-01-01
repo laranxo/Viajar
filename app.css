@@ -85,6 +85,8 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 .fold-b::before,details:not(.clim,.task,.more,.smenu,.cats-more,#ask *)>summary::before{content:'';display:inline-block;width:.6rem;height:.6rem;background:var(--acc);clip-path:polygon(15% 0,95% 50%,15% 100%);forced-color-adjust:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 details:not(.clim,.task,.more,.smenu,.cats-more,#ask *)>summary::before{margin-inline-end:.4rem}
 .fold-open>.fold-b::before,details[open]:not(.clim,.task,.more,.smenu,.cats-more,#ask *)>summary::before{clip-path:polygon(0 15%,100% 15%,50% 95%)}
+/* un dato de Países: se toca entero y debajo sale «Corregir» y «Avisar» */
+.dat{margin:0}.dat>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:44px}.dat>summary::before{margin:0!important}.dat>summary>b{flex:1;min-width:0}.dat>summary>.big{flex-basis:100%;font-weight:400}
 summary.small{padding-block:8px} /* p. ej. «Corregir con dato propio»: fácil de tocar con guantes (C-10) */
 /* Bloques plegables por su título (js/fold.js): ▸ plegado, ▾ abierto; el «?» sigue a la vista */
 .miss{margin:-4px 0 12px}
@@ -1075,3 +1077,5 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .now>.btns{margin-top:10px}.now-go{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.now-go>button{min-width:0;padding-inline:4px}
 
 .typ{font-size:.8em;color:var(--warn);white-space:nowrap} /* valor típico del tipo de vehículo, aún sin poner el tuyo */
+
+.way{display:grid;justify-items:start;gap:3px;margin:0 0 14px}.way:last-child{margin-bottom:0}.way>small{color:var(--mut)} /* Guardar y compartir: cada botón con para qué sirve */

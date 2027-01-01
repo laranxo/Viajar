@@ -21,6 +21,9 @@ import {allowAdd} from './apoyoui.js';
 import {exampleBtn} from './ejemploui.js';
 import {fillOriginals} from './originalsui.js';
 
+/** Con varios perfiles, avisa de que la copia lleva solo el de ahora; text: función que da el texto con {name, n}. */
+export const profileNote = text => profiles().list.length > 1 ? html`<p class="warn info">${text({name: profName(activeProfile()), n: profiles().list.length})}</p>` : '';
+
 /** Copia de seguridad: descargar, compartir, fotos, copiar y restaurar. */
 export const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
   <p class="small">${lastBackupLine()}</p>
@@ -31,7 +34,7 @@ export const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajus
       html`<button class="sm" data-act="backupCopy">📋 ${t('set.bkCopy')}</button>`]))}
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
-  ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}`;
+  ${profileNote(v => t('set.bkProfile', v))}`;
 
 /** Este móvil: si guarda los datos para siempre, el espacio y los errores. */
 export const deviceBox = () => html`<h2 id="movil">${t('set.device')} ${hq('ajustes.movil')}</h2>
@@ -137,9 +140,10 @@ on('change', 'syncRecv', async el => {
   const why = syncProblem(o, S);
   if (why) return toast(t('sync.bad', {why}));
   const {n, first} = await syncIn(o);
-  await commit();
+  if (!await commit()) return false; // sin sitio en el móvil: el aviso de que no se guardó ya lo dice
   const v = {name: o.name || t('sync.anon'), ...n};
   toast([first ? t('sync.doneFirst', v) : t('sync.done', v), n.kept ? t('sync.kept', v) : ''].filter(Boolean).join(' '));
+  return true;
 });
 
 /** Registro de errores de este móvil (plegado), para diagnosticar fallos sin consola. */

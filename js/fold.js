@@ -41,8 +41,9 @@ export const setVisitOpen = (key, open) => { visit.set(key, open); };
  *  «?»: salen abiertos al entrar (los repostajes, al abrir «Tu plan»; «Ahora» de En ruta y lo imprescindible de Vehículo, Manu 2027-01-01), aunque se pueden plegar durante la visita. Cada id debe tener su «?» en un título h2/h3 (la e2e lo comprueba). */
 export const OPEN = ['panel.avisos', 'presupuesto.avisos', 'cuaderno.avisos', 'paises.seguridad', 'mapa.grupo', 'mantenimiento.km', 'combustible.repostajes', 'enruta.ahora', 'vehiculo.basico'];
 /** Lo urgente (aviso grave, tarea o papel vencido, mantenimiento atrasado): el bloque que lo lleve sale abierto, sea cual
- *  sea (reserva en En ruta, plan de regreso, pasaporte caducado…). */
-export const URGENT = '.warn.bad, li.bad, .task.bad, .dot.bad'; // i18n: no (selector)
+ *  sea (reserva en En ruta, plan de regreso, pasaporte caducado…). Un dato de consulta en rojo (.ref: una frontera cerrada
+ *  en Países) no abre nada. */
+export const URGENT = '.warn.bad:not(.ref), li.bad, .task.bad, .dot.bad'; // i18n: no (selector)
 /** Pantallas que salen con todo desplegado: el Cuaderno de ruta es para leerlo de un tirón (Manu 2026-12-22). */
 export const OPEN_SCREENS = ['cuaderno'];
 

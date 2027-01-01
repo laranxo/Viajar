@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.371.0 · 2027-01-01
+- Nueva pantalla «Guardar y compartir», arriba de Ajustes: guardar una copia, pasar a otro móvil, enviar el viaje a alguien y abrir un archivo. «Abrir un archivo» reconoce cuál es (copia, diario, viaje, GPX, gastos…) y te dice qué va a cambiar antes de hacerlo. (PR 309)
+- La ficha de cada país se lee en cuatro preguntas: seguridad, entrar, conducir y dinero. Cada una responde sin abrirla (días de visado y de aduana, precio del combustible, cambio) y lo tuyo está en «Mis datos propios». Toca un dato para corregirlo o avisar de un error; la fuente sigue siempre a la vista. (PR 309)
+
 ## 2.370.0 · 2027-01-01
 - Capa nueva «Pistas de esquí» en Mapa › Mapas y pistas: guarda las estaciones que quieras, una a una, y verás sus pistas con nombre y color y sus remontes, también sin conexión. Salen las cercanas a tu ruta y puedes buscar cualquier otra por su nombre. (PR 305)
 - Eliges qué se ve: esquí alpino, remontes, esquí de fondo, y travesía y raquetas. (PR 305)

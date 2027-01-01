@@ -60,7 +60,7 @@ export function view() {
   <h2>${t('exp.entries', {n: all.length})} ${hq('gastos.apuntes')}</h2>
   ${all.length ? html`<div class="card exps">${pg.rows.map(e => expRow(e, st))}</div>` : html`<p class="small muted">${t('need.log')}</p>`}
   ${pg.more}
-  <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">📋 ${t('exp.csv')}</button><label class="btn" for="csvin">📂 ${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
+  <div class="blk" id="impBox"><div class="btns"><button class="sm" data-act="csvCopy">📋 ${t('exp.csv')}</button><label class="btn" for="csvin">📂 ${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
   ${imp ? importCard(st) : html`<div class="small muted note">${tmd('exp.import.note')}</div>`}</div>`;
 }
 

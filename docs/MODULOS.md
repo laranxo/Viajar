@@ -181,6 +181,7 @@ aquí** en su grupo.
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
 | `js/routezones.js` | Qué zonas de los mapas detallados pisa la ruta (`routeZoneTest`). |
 | `js/metered.js` | Pregunta antes de una descarga grande con datos móviles o ahorro de datos (`okBig`). |
+| `js/openfile.js` | Qué es un archivo por lo que lleva dentro (`inspect`) y qué trae, sin cambiar nada; lo usa Guardar y compartir. |
 | `js/readyui.js` | El bloque «Preparar sin conexión» de Mapa y En ruta: rellena la lista y baja lo que falta, diciendo por dónde va. |
 | `js/ready.js` | «Preparar sin conexión» (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
 | `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
@@ -222,6 +223,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
 | `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
 | `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
+| `js/views/guardar.js` | (Ajustes, sin pestaña: botón arriba de Ajustes) Guardar y compartir: copia, otro móvil, enviar el viaje y abrir cualquier archivo. |
 | `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
 | `js/quickexp.js` | Formulario rápido de apuntar gasto o ingreso (`quickForm`), el mismo en Hoy y en Gastos (en Gastos con fecha, km y noche). |
