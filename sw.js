@@ -16,7 +16,7 @@ const langFiles = l => [`locales/${l}.json`, `data/db/core.${l}.json`];
 const H = {
   "./": "54fe5cbbbd5f",
   "index.html": "54fe5cbbbd5f",
-  "app.css": "753fc764d946",
+  "app.css": "c27224ede968",
   "manifest.webmanifest": "c419652fb094",
   "icon.svg": "7878f1b4a618",
   "icon-192.png": "871780badf75",
@@ -37,12 +37,12 @@ const H = {
   "js/offsitesui.js": "eab2aba5f9de",
   "js/readyui.js": "cab9824bd5cf",
   "js/stopsui.js": "0f44185a019f",
-  "js/newrouteui.js": "c595e83fcbcf",
+  "js/newrouteui.js": "6f0467daac38",
   "js/findlocal.js": "5b76c58d4798",
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "b7ec2ffbcc70",
+  "locales/es.json": "1b56235df4eb",
   "js/money.js": "482c20d4f9a4",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -142,11 +142,11 @@ const H = {
   "js/mapask.js": "f98e1d701c01",
   "js/routezones.js": "55dba1eb20fa",
   "js/mapdefs.js": "7462e4d5fc1c",
-  "js/views/ruta.js": "5090f3605517",
+  "js/views/ruta.js": "d44d5cdc7599",
   "js/views/combustible.js": "3809699fd565",
   "js/views/presupuesto.js": "58b4920b7531",
   "js/views/calendario.js": "37b9eae79916",
-  "js/views/escenarios.js": "c3111ce898cd",
+  "js/views/escenarios.js": "4e2fce5acdb3",
   "js/views/gastos.js": "2844c67a6f54",
   "js/views/paises.js": "31ef29d5ce37",
   "js/views/vehiculo.js": "00de2864e450",
@@ -225,10 +225,10 @@ const H = {
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "7f1454c0d833",
-  "locales/en.json": "90d817a4a112",
-  "locales/fr.json": "55036f184205",
-  "locales/de.json": "db7cb30c55f0",
-  "locales/it.json": "b34d6e853350"
+  "locales/en.json": "20b77fbc2def",
+  "locales/fr.json": "e6b5a0a92c56",
+  "locales/de.json": "040a7b962304",
+  "locales/it.json": "4623357b20c5"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];
