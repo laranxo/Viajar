@@ -132,3 +132,61 @@ test('un dato de país: corregirlo, volver al original y dar de alta un país', 
   open('placeEdit', {id: p.id}); assert.equal(val('name'), p.name); await save({fuel: 'no'});
   assert.equal(M.place(p.id).fuel, false);
 });
+
+test('corregir no estropea lo de alrededor: moneda del arreglo, última vez de la tarea y repostaje sin marcar', async () => {
+  const S = fresh(), m = S.vehicle.maint; Object.assign(m, defaultMaint(), {log: [], odo: 50000, odoDate: today()});
+  const e = spend(S, {cat: 'mantenimiento', amount: 2000, cur: 'XXA', rate: 655, eur: 2000 / 655});
+  m.log.push({id: 'l1', kind: 'arreglo', date: e.date, km: 49000, title: 'Ballesta', cost: 2000, cur: 'XXA', expense: e.id});
+  open('mLogEdit', {id: 'l1'}); await save({note: 'Soldada'});
+  assert.deepEqual([e.amount, e.cur, e.rate], [2000, 'XXA', 655], 'una moneda que ya no está en la lista se conserva');
+  // la última vez de la tarea, corregida después: cambiar solo el taller del apunte no la pisa
+  const k = m.tasks[0];
+  open('mDone', {id: k.id}); await save(); const log = m.log.at(-1);
+  open('mEdit', {id: k.id}); await save({lastKm: '49800'});
+  open('mLogEdit', {id: log.id}); await save({shop: 'Taller Pepe'}); assert.equal(k.lastKm, 49800);
+  // repostaje de antes, sin marca de «lleno» ni cuentakilómetros: al ponerle los km, lleno es lo que dice la ventana
+  for (const full of ['0', '1']) {
+    S.expenses = []; S.days = []; const g = spend(S, {cat: 'combustible', liters: 30});
+    open('expEdit', {id: 'g1'}); assert.equal(val('full'), '0'); await save({odo: '100500', full}); assert.equal(g.full, full === '1');
+  }
+});
+
+test('un arreglo viejo no cambia el cuentakilómetros de hoy', async () => {
+  const S = fresh(), m = S.vehicle.maint; Object.assign(m, {odo: null, odoDate: null, log: []}); S.days = [];
+  open('mLogNew'); await save({title: 'Embrague', km: '30000', date: '2020-05-01'}); assert.equal(m.odo, null);
+  S.days.push({id: 'a', journal: M.journal().id, date: '2026-01-01', odo: 51000, country: 'MA', place: {name: '', kind: ''}});
+  open('mLogNew'); await save({title: 'Pinchazo', km: '50500', date: '2025-12-01'}); assert.deepEqual([m.odo, S.days[0].odo], [null, 51000]);
+  open('mLogNew'); await save({title: 'Correa', km: '51500'}); assert.equal(m.odo, 51500);
+});
+
+test('quitar el cuentakilómetros o la noche de un gasto los quita del día y de Mantenimiento; cada lectura, a su vehículo', async () => {
+  const S = fresh(), m = S.vehicle.maint, J = M.journal().id, day = (id, date, x) => S.days.push({id, journal: J, date, country: 'MA', place: {name: '', kind: ''}, notes: '', ...x});
+  S.days = []; day('a', '2026-01-01', {odo: 100000});
+  const e = spend(S, {odo: 1005000, sleep: 'camping'}); day('d1', e.date, {odo: 1005000, place: {name: 'Zagora', kind: 'camping'}, notes: 'Dunas'}); m.odo = 1005000;
+  open('expEdit', {id: 'g1'}); await save({odo: '', sleep: ''});
+  assert.deepEqual([S.days[1].odo, S.days[1].place.kind, S.days[1].place.name, m.odo], [null, '', 'Zagora', 100000]);
+  // el diario es de un vehículo y ahora usas otro
+  const own = S.vehicle; M.journal().vehicle = own.id; e.odo = 120000; S.days[1].odo = 120000; m.odo = 120000;
+  const moto = structuredClone({...own, id: 'moto'}); moto.maint.odo = 5000; S.vehicles.push(moto); S.vehicleId = 'moto';
+  open('expEdit', {id: 'g1'}); await save({odo: '120500'});
+  assert.deepEqual([moto.maint.odo, own.maint.odo, M.journal().vehicle], [5000, 120500, own.id]);
+});
+
+test('un dato de la base: guardarlo sin tocarlo no lo hace tuyo, y un lugar que vuelve a su sitio olvida los km de donde estaba', async () => {
+  const S = fresh(), x = M.DB.data.find(d => d.country === 'MA' && typeof d.value === 'number'), p = M.DB.places.find(y => y.country === 'MA'), was = [p.lat, p.lon], {id} = p;
+  await commitData(); open('ovEdit', {id: x.id}); await save(); assert.equal(formOpen(), null); assert.equal(S.overrides[x.id], undefined);
+  open('placeEdit', {id}); await save(); assert.equal(S.edit.places[id], undefined);
+  open('placeEdit', {id}); await save({lat: String(was[0] + 0.5)}); S.live.osrm = {[`${id}>X`]: {km: 1}, 'Y>Z': {km: 2}};
+  globalThis.confirm = () => true; open('placeEdit', {id}); await handler('click', 'winReset')();
+  assert.deepEqual([M.place(id).lat, M.place(id).lon], was); assert.deepEqual(Object.keys(S.live.osrm), ['Y>Z']);
+});
+
+test('mientras se guarda, «Cancelar» no cierra la ventana', async () => {
+  const S = fresh(), e = spend(S); let go; const old = globalThis.fetch;
+  Object.defineProperty(globalThis.navigator, 'onLine', {value: true, configurable: true}); globalThis.fetch = () => new Promise(r => { go = r; });
+  try {
+    open('expEdit', {id: 'g1'}); const done = save({date: '2026-02-02'});
+    handler('click', 'winCancel')(); assert.ok(formOpen());
+    await new Promise(r => setTimeout(r)); go?.({ok: false, json: async () => ({})}); await done; assert.equal(formOpen(), null); assert.equal(e.date, '2026-02-02');
+  } finally { globalThis.fetch = old; }
+});

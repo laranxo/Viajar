@@ -205,6 +205,13 @@ export function segField(label, buttons, cls = 'seg') {
 }
 /** true si el campo es de números (type=number o de field(): texto con teclado decimal, data-num). */
 export const isNum = el => el.type === 'number' || el.dataset?.num != null;
+/** ¿Ha cambiado el campo desde que se pintó? */
+export function dirty(el) {
+  if (['checkbox', 'radio'].includes(el.type)) return el.checked !== el.defaultChecked; // i18n: no (tipos de campo)
+  if (!el.options) return el.value !== el.defaultValue;
+  const o = [...el.options];
+  return el.selectedIndex !== Math.max(0, o.findLastIndex(x => x.defaultSelected));
+}
 /** Lee los campos data-k de un contenedor (los de números con toNum: admiten coma decimal). */
 export function readFields(el) {
   const o = {};

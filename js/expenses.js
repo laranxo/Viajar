@@ -5,7 +5,7 @@ import {S, journal, val} from './model.js';
 import {ccur, fxRate} from './countries.js';
 import {PAY, FUEL_CAT, dayFromExpense, tripMark, bumpOdo} from './journal.js';
 import {catsOf, kindOfCat} from './cats.js';
-import {dayOdo} from './tripnow.js';
+import {fixOdo} from './tripnow.js';
 import {dayRates} from './online.js';
 import {putPhoto} from './photos.js';
 import {uid, today} from './util.js';
@@ -46,8 +46,8 @@ function redoDay(e, date, journal) {
       if (old.photos?.length) Object.assign(d, {photos: [...new Set([...d.photos || [], ...old.photos])]}, old.photoAt && {photoAt: {...old.photoAt, ...d.photoAt}});
       if (d.id !== old.id) for (const l of S.layers || []) if (l.day === old.id) l.day = d.id;
     }
-    // ya nada lo rellena (le has quitado el cuentakilómetros): con fotos o salidas, el día se queda
-    if (!kept && (old.photos?.length || (S.layers || []).some(l => l.day === old.id))) S.days.push({...old, odo: null});
+    // ya nada lo rellena (le has quitado el cuentakilómetros y la noche): con fotos o salidas, el día se queda
+    if (!kept && (old.photos?.length || (S.layers || []).some(l => l.day === old.id))) S.days.push({...old, odo: null, place: {...old.place, kind: ''}});
   }
   if (e.date !== date || e.journal !== journal) toDay(e);
 }
@@ -58,7 +58,7 @@ function fixDay(e, {odo, sleep}) {
   if (!d) return;
   const from = S.expenses.filter(x => x.journal === e.journal && x.date === e.date);
   if (odo && +d.odo === +odo) d.odo = Math.max(0, ...from.map(x => +x.odo || 0)) || null;
-  if (sleep && e.sleep && d.place?.kind === sleep) d.place.kind = e.sleep;
+  if (sleep && e.sleep !== sleep && d.place?.kind === sleep) d.place.kind = e.sleep || from.find(x => x.sleep)?.sleep || '';
 }
 /** ¿El día de esa fecha salió de un gasto (no lo has guardado a mano)? */
 const madeDay = (journal, date) => S.days.some(d => d.journal === journal && d.date === date && d.from === 'gasto');
@@ -97,7 +97,7 @@ export async function editExpense(e, x) {
     if (away || madeDay(journal, date)) redoDay(e, date, journal);
     else if (day) { fixDay(e, {odo, sleep}); toDay(e); }
   }
-  if (e.odo && e.odo !== odo && e.journal === S.journalId) dayOdo(e.odo, e.date, odo || null);
+  if (e.odo !== odo && (e.odo || odo) && e.journal === S.journalId) fixOdo(e.odo || null, e.date, odo || null);
   return e;
 }
 

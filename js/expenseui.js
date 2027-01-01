@@ -68,7 +68,8 @@ export function openExpense(id) {
     const to = S.scenarios.find(x => x.id === f.route), other = to && to !== routeOf(journal());
     const {route: _, ...x} = f;
     await editExpense(e, {...x, date: f.date || e.date, notes: f.notes.trim(), city: f.city.trim(), ...other && {journal: ensureJournal(to).id},
-      full: e.full == null && e.cat === FUEL_CAT && (f.full === '1') === isFull(e) ? undefined : f.full === '1'}); // sin tocarlo, como estaba
+      full: e.full == null && e.cat === FUEL_CAT && (f.full === '1') === isFull(e) && (f.odo || null) === (e.odo || null)
+        ? undefined : f.full === '1'}); // sin tocarlo, como estaba (sin marca, «lleno» depende del cuentakilómetros)
     return other ? t('trip.moved', {name: to.name}) : undefined;
   }});
 }

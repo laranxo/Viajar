@@ -4,9 +4,9 @@ import {inHistory} from '../route.js';
 import {t, labels} from '../i18n.js';
 import {missing, hq, ans, group} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, datum, val, place, allPlaces, baseValue, doubt, logDbChange, correctionsText} from '../model.js';
+import {S, DB, datum, val, place, allPlaces, baseValue, doubt, logDbChange, correctionsText, applyUserEdits} from '../model.js';
 import {cname, ccur, isHome, schengenSince} from '../countries.js';
-import {movePlace} from '../geo.js';
+import {movePlace, forgetRoutes} from '../geo.js';
 import {badge, datumValue, isRate, link, field, placeOptions, options, doubtNote, aboutData, rel, rowBtns} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {openForm} from '../formui.js';
@@ -200,7 +200,7 @@ const undoOf = (map, id) => map[id] && (() => { delete map[id]; });
 
 on('click', 'ovEdit', el => {
   const {id} = el.dataset, ov = S.overrides[id], x = datum(id) || countryItems(id.split('.')[0], S.settings.nationality).find(y => y.id === id);
-  openForm({title: x?.label || t('u.edit'), help: 'paises.datos', reset: undoOf(S.overrides, id), body: html`
+  openForm({title: x?.label || t('u.edit'), help: 'paises.datos', base: !ov, reset: undoOf(S.overrides, id), body: html`
     <div class="row">${field('value', t('pc.ov.value'), inputNum(ov ? ov.value : x?.value), 'text')}${field('note', t('pc.ov.note'), ov?.note, 'long')}</div>`,
   save: ({value, note}) => {
     if (value === '') { toast(t('pc.ov.empty')); return false; }
@@ -213,7 +213,7 @@ on('click', 'ovEdit', el => {
 function openFerry(f) {
   const ports = p => p.type === 'puerto', end = (k, label) => field(k, label, null, 'opts', placeOptions(f?.[k] ?? null, ports));
   const own = f?.source === 'usuario';
-  openForm({title: f && !own ? `${place(f.from)?.name} ⇄ ${place(f.to)?.name}` : f ? t('pc.f.edit') : t('pc.f.add'), help: 'paises.ferris', done: commitData, reset: f && !own && undoOf(S.edit.ferries, f.id), body: html`
+  openForm({title: f && !own ? `${place(f.from)?.name} ⇄ ${place(f.to)?.name}` : f ? t('pc.f.edit') : t('pc.f.add'), help: 'paises.ferris', done: commitData, base: f && !own, reset: f && !own && undoOf(S.edit.ferries, f.id), body: html`
     ${f ? '' : html`<div class="row">${end('from', t('pc.f.from'))}${end('to', t('pc.f.to'))}</div>`}
     <div class="row">${field('operators', t('pc.f.operators'), f?.operators, 'long')}${field('price_camper_from_eur', t('pc.f.price'), f?.price_camper_from_eur)}${field('ref_len', t('pc.f.refLen'), f?.ref_len)}
       ${field('price_high_eur', t('pc.f.priceHigh'), f?.price_high_eur)}${field('high_max_len', t('pc.f.highLen'), f?.high_max_len)}${field('hours', t('pc.f.hours'), f?.hours)}
@@ -235,7 +235,7 @@ on('click', 'ferryDel', el => {
 /** La ventana de un paso fronterizo: la misma para añadirlo al país c (sin b) y para «✎ Editar». */
 function openBorder(b, c) {
   const own = b?.source === 'usuario';
-  openForm({title: b && !own ? b.name : b ? t('pc.b.edit') : t('pc.b.add'), help: 'paises.fronteras', done: commitData, reset: b && !own && undoOf(S.edit.borders, b.id), body: html`
+  openForm({title: b && !own ? b.name : b ? t('pc.b.edit') : t('pc.b.add'), help: 'paises.fronteras', done: commitData, base: b && !own, reset: b && !own && undoOf(S.edit.borders, b.id), body: html`
     ${b && !own ? '' : html`<div class="row">${b ? '' : field('b', t('pc.b.neighbour'), '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', t('pc.b.name'), b?.name || '', 'long')}</div>`}
     <div class="row">${field('status', t('fuel.sup.state'), b?.status || 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), b?.notes || '', 'area')}</div>`,
   save: o => {
@@ -266,7 +266,10 @@ const FUEL_AT = {si: true, escaso: 'escaso', no: false};
 on('click', 'placeEdit', el => {
   const p = place(el.dataset.id), custom = S.customPlaces.find(x => x.id === p?.id);
   if (!p) return;
-  openForm({title: p.name, help: 'paises.lugares', done: commitData, reset: !custom && undoOf(S.edit.places, p.id), body: html`
+  const undo = !custom && undoOf(S.edit.places, p.id);
+  // al volver a su sitio, los km calculados desde donde lo habías puesto ya no valen
+  const reset = undo && (() => { undo(); applyUserEdits(); const o = place(p.id); if (o?.lat !== p.lat || o?.lon !== p.lon) forgetRoutes(p.id); });
+  openForm({title: p.name, help: 'paises.lugares', done: commitData, base: !custom, reset, body: html`
     <div class="row">${field('name', t('u.name'), p.name, 'long')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
       ${field('type', t('veh.type'), p.type, 'select', PLACE_TYPES.map(k => [k, PLACE_TYPE(k)]))}
       ${field('fuel', t('er.fuel'), p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', t('pc.pl.fuelYes')], ['escaso', t('pc.pl.fuelScarce')], ['no', t('pc.pl.fuelNo')]])}</div>`,
@@ -340,7 +343,7 @@ on('click', 'cDel', el => {
 on('click', 'safetySeen', el => { S.safetySeen[el.dataset.c] = DB.safety[el.dataset.c].updated; return commit(); });
 on('click', 'safetyEdit', el => {
   const {id: c} = el.dataset, x = DB.safety?.[c];
-  openForm({title: `${t('pc.safety')}: ${cname(c)}`, help: 'paises.seguridad', done: commitData, reset: undoOf(S.edit.safety, c), body: html`
+  openForm({title: `${t('pc.safety')}: ${cname(c)}`, help: 'paises.seguridad', done: commitData, base: true, reset: undoOf(S.edit.safety, c), body: html`
     <div class="row">${field('worst', t('pc.s.worst'), x?.worst, 'select', Object.entries(LEVELS))}${field('updated', t('pc.s.date'), x?.updated, 'date')}${field('summary', t('pc.s.summary'), x?.summary, 'area')}</div>`,
   save: v => {
     S.edit.safety[c] = {...v, status: 'usuario'};

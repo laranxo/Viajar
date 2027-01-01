@@ -6,7 +6,7 @@ import {askForum} from '../forum.js';
 import {S, startOf, DB, scn, journal} from '../model.js';
 import {currencies} from '../countries.js';
 import {compute} from '../calc.js';
-import {maintOdo} from '../tripnow.js';
+import {maintOdo, odoNow} from '../tripnow.js';
 import {options, field, actionBar, routeCountryOptions, rowBtns} from '../components.js';
 import {openForm} from '../formui.js';
 import {on, commit} from '../events.js';
@@ -109,18 +109,22 @@ function openLog(x, isNew = false) {
     <div class="row">${field('title', t('maint.log.title'), x.title || '', 'long')}${field('place', t('maint.log.place'), x.place || '', 'text')}</div>
     <div class="row">${field('fix', t('maint.log.fix'), x.fix || '', 'text')}${field('parts', t('maint.log.parts'), x.parts || '', 'text')}</div>
     <div class="row">${field('shop', t('maint.log.shop'), x.shop || '', 'text')}${field('cost', t('maint.log.cost'), x.cost)}
-      ${field('cur', t('hoy.cur'), x.cur || L.cur, 'select', currencies().map(c => [c, c]))}</div>
+      ${field('cur', t('hoy.cur'), x.cur || L.cur, 'select', [...new Set([...currencies(), x.cur || L.cur])].map(c => [c, c]))}</div>
     <div class="row">${field('note', t('j.th.note'), x.note || '', 'long')}</div>
     ${linked ? html`<p class="small muted">${t('maint.log.inExpenses')}</p>` : html`<div class="row"><label class="btn"><input type="checkbox" data-k="toExpense" ${isNew || !x.cost ? 'checked' : ''}> ${t('maint.log.toExpense')}</label>
       ${field('country', t('hoy.country'), null, 'opts', routeCountryOptions(L.country))}</div>`}`,
   save: f => saveLog(x, f, isNew)});
 }
-/** La tarea de un apunte «Hecho»: su última vez pasa a la del apunte, si es la más reciente o la que había puesto él (was). */
+/**
+ * La tarea de un apunte «Hecho»: su última vez pasa a la del apunte, si es la más reciente o la que había puesto él. was: la
+ * fecha y los km de antes, al corregirlo; si no cambian, la tarea se queda como está (puede que la hayas corregido tú).
+ */
 function touchTask(x, was) {
   const k = x.task && task(x.task);
   if (!k || !x.date) return;
+  if (was && was.date === x.date && (was.km ?? null) === (x.km ?? null)) return;
   const mine = was && k.lastDate === was.date && (k.lastKm ?? null) === (was.km ?? null);
-  if (mine || !k.lastDate || x.date >= k.lastDate) { k.lastDate = x.date; if (x.km != null || mine) k.lastKm = x.km; }
+  if (mine || !k.lastDate || (was ? x.date > k.lastDate : x.date >= k.lastDate)) { k.lastDate = x.date; if (x.km != null || mine) k.lastKm = x.km; }
 }
 async function saveLog(x, {toExpense, country, ...f}, isNew) {
   const m = S.vehicle.maint, old = isNew ? null : (m.log || []).find(y => y.id === x.id), e = S.expenses.find(g => g.id === x.expense);
@@ -132,7 +136,9 @@ async function saveLog(x, {toExpense, country, ...f}, isNew) {
   if (!old) (m.log ||= []).push(y);
   if (y.expense && !e) delete y.expense; // su gasto se borró en Gastos
   touchTask(y, was);
-  if (isNew && f.km > (+m.odo || 0)) maintOdo(f.km, f.date); // un solo cuentakilómetros en toda la app
+  // un solo cuentakilómetros en toda la app; un arreglo de antes de la última lectura no dice cuánto marca hoy
+  const seen = [m.odoDate, odoNow()?.date].filter(Boolean).sort().at(-1) || today();
+  if (isNew && f.km > (+m.odo || 0) && f.date >= seen) maintOdo(f.km, f.date, askFix(f.km));
   const notes = [LOG_ICON[f.kind], f.title, f.fix, f.shop].filter(Boolean).join(' · ');
   // enlazado: el coste (y el día, si era el mismo) cambia también en Gastos
   if (e && (e.amount !== f.cost || e.cur !== f.cur || was.date !== f.date)) await editExpense(e, {date: e.date === was.date ? f.date : e.date, country: e.country, cat: e.cat, amount: f.cost, cur: f.cur, notes: e.notes, pay: e.pay});
@@ -158,9 +164,11 @@ function openTask(x = {}) {
 
 const task = id => S.vehicle.maint.tasks.find(x => x.id === id);
 const num = v => v === '' ? null : +v;
+/** Pregunta si se corrige también el día del diario que tenía un cuentakilómetros mayor. */
+const askFix = odo => d => confirm(t('maint.odoFixAsk', {date: fdate(d.date), was: fmt(d.odo), odo: fmt(odo)}));
 on('change', 'mOdo', el => { 
   const odo = num(el.value);
-  maintOdo(odo, today(), d => confirm(t('maint.odoFixAsk', {date: fdate(d.date), was: fmt(d.odo), odo: fmt(odo)})));
+  maintOdo(odo, today(), askFix(odo));
   return commit();
 });
 on('change', 'mPlan', el => { applyPlan(S.vehicle.maint, el.value); toast(t('maint.planSet')); return commit(); });

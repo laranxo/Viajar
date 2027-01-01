@@ -7,7 +7,8 @@ import {t} from './i18n.js';
 import {S} from './model.js';
 import {hq} from './helpitems.js';
 import {localizeHtml} from './units.js';
-import {readFields} from './components.js';
+import {readFields, dirty} from './components.js';
+import {closeMax} from './maxi.js';
 import {on, commit} from './events.js';
 import {$, toast, sureReset} from './util.js';
 
@@ -20,12 +21,14 @@ const box = () => $('#formWin'); // i18n: no (selector)
  * - save(campos, form): guarda en el estado. Devuelve false para seguir en la ventana (falta algo; ya lo ha dicho ella),
  *   o el aviso que se enseña en vez de «Guardado».
  * - reset(): «Volver al original», que pregunta antes; solo si hay algo que deshacer.
+ * - base: corrige un dato de la base de la app: guardar sin haber tocado nada no lo convierte en tuyo.
  * - done: cómo se guarda y repinta (commit; commitData si cambia la base).
  */
 export function openForm(o) {
   W = {...o, back: globalThis.document?.activeElement};
   const el = box();
   if (!el) return;
+  closeMax(); // una tabla a pantalla completa (⛶) taparía la ventana
   el.innerHTML = localizeHtml(html`<form class="help-box" data-sub="winSave" novalidate tabindex="-1">
     <button type="button" class="panel-x" data-act="winCancel" aria-label="${t('u.close')}" title="${t('u.close')}">✕</button>
     <h3 id="formWinT">${o.title} ${o.help ? hq(o.help) : ''}</h3>
@@ -52,24 +55,38 @@ function refocus(b) {
   (b?.isConnected ? b : again())?.focus?.({preventScroll: true});
 }
 
+/**
+ * Lo escrito y sin guardar en los formularios de la pantalla de debajo («El día», «Apuntar gasto»), para devolverlo a su
+ * sitio después de repintar: corregir un apunte no borra la nota que tenías a medias.
+ */
+function keepTyped() {
+  const sel = '#main form :is(input,select,textarea)[id]'; // i18n: no (selector)
+  const was = [...globalThis.document?.querySelectorAll?.(sel) || []].filter(x => x.type !== 'file' && dirty(x)).map(x => [x.id, x.value, x.checked]);
+  return () => { for (const [id, value, checked] of was) { const x = document.getElementById(id); if (x && !dirty(x)) Object.assign(x, x.type === 'checkbox' ? {checked} : {value}); } };
+}
+/** Guarda o repinta como pida la ventana w, sin perder lo que hubiera a medias debajo. */
+async function finish(w) { const back = keepTyped(), ok = await (w.done || commit)(); back(); return ok; }
+
 /** Guarda lo escrito y cierra; el segundo toque no lo apunta dos veces (el cambio del día puede tardar unos segundos). */
 export async function saveForm(form) {
   const w = W; if (!w || w.busy) return;
-  const pri = form?.querySelector('.win-btns .pri'); // i18n: no (selector)
-  w.busy = true; if (pri) pri.disabled = true;
+  if (w.base && form && ![...form.querySelectorAll('[data-k]')].some(dirty)) return closeForm();
+  // mientras espera al cambio del día no se cierra: «Cancelar» no podría deshacer lo que ya se está guardando
+  const btns = [...form?.querySelectorAll('.win-btns button,.panel-x') || []], lock = on => btns.forEach(b => { b.disabled = on; }); // i18n: no (selector)
+  w.busy = true; lock(true);
   let r;
-  try { r = await w.save(form ? readFields(form) : {}, form); } finally { w.busy = false; if (pri) pri.disabled = false; }
+  try { r = await w.save(form ? readFields(form) : {}, form); } finally { w.busy = false; lock(false); }
   if (r === false) return;
   toast(typeof r === 'string' ? r : t('ws.saved'));
-  const ok = await (w.done || commit)();
+  const ok = await finish(w);
   if (W === w) closeForm(); // después de repintar: el foco vuelve al botón nuevo
   return ok;
 }
 on('submit', 'winSave', saveForm);
-on('click', 'winCancel', closeForm);
+on('click', 'winCancel', () => { if (!W?.busy) closeForm(); });
 on('click', 'winReset', async () => {
-  const w = W; if (!w || !sureReset()) return;
-  w.reset(); await (w.done || commit)();
+  const w = W; if (!w || w.busy || !sureReset()) return;
+  w.reset(); await finish(w);
   if (W === w) closeForm();
 });
 
@@ -78,7 +95,7 @@ export function initForm() {
   addEventListener('keydown', e => {
     const el = box();
     if (!W || !el || $('#helpPanel')) return; // i18n: no (selector)
-    if (e.key === 'Escape') return closeForm(); // i18n: no (tecla)
+    if (e.key === 'Escape') return W.busy || closeForm(); // i18n: no (tecla)
     if (e.key !== 'Tab') return; // i18n: no (tecla)
     const all = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea,summary')].filter(x => x.offsetParent); // i18n: no (selector)
     const last = e.shiftKey ? all[0] : all.at(-1), at = document.activeElement;
