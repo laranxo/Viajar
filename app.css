@@ -334,6 +334,11 @@ details.grp{margin:0;border-bottom:1px solid var(--line)}details.grp>summary{pad
 .fxq div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line)}.fxq span{color:var(--mut)}
 details.filt>summary{font-weight:400}
 .hoy-top{grid-template-columns:1.4fr 1fr 1fr!important;align-items:stretch}.hoy-top>div:first-child input{width:100%}.hoy-top .kpi b{font-size:1.125rem}
+:is(#qf,main) .chips.four{grid-template-columns:1fr 1fr} /* las 4 partidas que más usas */
+.chk{display:flex;align-items:center;gap:8px;min-height:44px}
+.exps{padding:4px 12px}.exps>.exp{border-bottom:1px solid var(--line)}.exps>.exp:last-child{border-bottom:0}
+.exp>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.exp-c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp>summary>b{font-weight:600;text-align:right}.exp[open]>summary .exp-c{white-space:normal;font-weight:600}.exp.inc>summary>b{color:var(--ok)}.exp>.btns{margin-bottom:10px}
 .hoy-list{list-style:none;margin:0;padding:0}
 .hoy-list li{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .hoy-list li:last-child{border-bottom:0}
@@ -845,7 +850,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
   #qf .qamt :is(input,select){width:100%;min-width:0;min-height:44px}
   #qf .qamt #q_amt{font-size:1.25rem}
   #qf .qamt>.calc-in{min-height:44px;min-width:44px;font-size:1.25rem}
-  #qf .chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #qf .chips:not(.four){grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   #qf .chips .chip{min-height:44px;padding:2px 3px;font-size:0.8125rem;letter-spacing:-.2px;border-radius:10px;hyphens:auto}
 }
 @media(max-width:399px){#qf .qamt:has(#q_date){flex-wrap:wrap}#qf .qamt>div:has(#q_date){flex:1 1 100%}}

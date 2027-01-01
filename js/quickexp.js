@@ -15,40 +15,47 @@ import {peopleOf, lastPayer} from './split.js';
 import {compress} from './photos.js';
 import {options, countryOptions, fullOptions, NUM_INPUT} from './components.js';
 import {on, commit} from './events.js';
-import {$, fmt, today, toast, here, toNum} from './util.js';
+import {$, fmt, fdate, today, toast, here, toNum} from './util.js';
 
 /** Foto del próximo ticket (se guarda con el apunte) y pantalla donde se eligió: la de Hoy no pasa a un apunte de Gastos. */
 let photo = null, photoAt = '';
 const screenHash = () => globalThis.location?.hash || '';
 const myPhoto = () => photoAt === screenHash() ? photo : null;
 
+/** Partidas a la vista; el resto, en «Más» (Manu 2027-01-01). Sin apuntes aún, las más corrientes de un viaje. */
+const TOP_CATS = 4, COMMON = ['vida', FUEL_CAT, 'generales', 'peajes']; // i18n: no (identificadores)
+const rank = c => (COMMON.indexOf(c.k) + 1) || COMMON.length + 1;
 /** Partidas de gasto, las que más usas primero. */
 function catsByUse(st) {
   const n = {};
   S.expenses.forEach(e => { if (e.kind !== 'ingreso') n[e.cat] = (n[e.cat] || 0) + 1; });
-  return Object.entries(expenseCats(st, {pick: true})).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
+  return Object.entries(expenseCats(st, {pick: true})).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || rank(a) - rank(b) || a.i - b.i);
 }
+
+/** Botón de una partida: apunta al tocarlo; el de combustible abre antes sus litros. */
+const catChip = c => c.k === FUEL_CAT
+  ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
+  : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`;
+/** Con qué fecha (en Gastos) y quién paga se va a apuntar, que se cambian en «Más»: a la vista, para no apuntarlo mal. */
+const defText = (date, dated, by) => [dated ? t('hoy.def.date', {date: fdate(date)}) : '', by ? t('hoy.def.by', {by}) : ''].filter(Boolean).join(' · ');
 
 /**
  * Formulario de apuntar. J: diario; date: fecha del apunte (en Hoy, la del día que miras); country y cur: los de
  * partida; last: lastUsed(); odo: cuentakilómetros de referencia (placeholder); city: sitio del día.
  * dated: con la fecha, el cuentakilómetros y la noche (Gastos). corner: «?» en la esquina; more: el «?» de «Más».
- * cats: «✎ Partidas» bajo los botones de partida (no entre ellos: no es una partida); Gastos lo tiene aparte.
+ * A la vista, importe, moneda y las 4 partidas que más usas; lo demás, en «Más». cats: «✎ Partidas» bajo las demás partidas; Gastos lo tiene aparte.
  */
 export function quickForm({J, date, country, cur, last = {}, odo = '', city = '', dated = false, corner = '', more, cats = true}) {
-  const st = S.settings, people = peopleOf(J);
+  const st = S.settings, people = peopleOf(J), cs = catsByUse(st);
   return html`<form id="qf" class="card" data-sub="quick" data-date="${date}">${corner}<button hidden disabled aria-hidden="true"></button>
     <div class="row qamt">
-      ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" value="${date}" required></div>` : ''}
       <div><label for="q_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="q_amt" required data-in="conv" data-conv="amt"></div>
       <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
       <button type="button" class="calc-in" data-act="calcFrom" aria-label="${t('hoy.calcBtn')}" title="${t('hoy.calcBtn')}">🧮</button>
     </div>
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span></div>
-    ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
-    <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
-    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
-      <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label></div>
+    ${dated || people.length > 1 ? html`<p class="small muted" id="q_def">${defText(date, dated, people.length > 1 && lastPayer(entriesOf(J.id), people))}</p>` : ''}
+    <label class="chk small"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label>
     <p class="small muted">${t('hoy.tapCat')}</p>
     <div id="q_fuel" class="fuelbox" hidden>
       <p class="small">${t('hoy.fuelHint')}</p>
@@ -60,11 +67,15 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
       </div>
       <button class="pri" name="cat" value="${FUEL_CAT}">⛽ ${t('hoy.fuelSave')}</button>
     </div>
-    <div class="chips">${catsByUse(st).map(c => c.k === FUEL_CAT
-      ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
-      : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}</div>
+    <div class="chips four">${cs.slice(0, TOP_CATS).map(catChip)}</div>
+    <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary>
+    <div class="chips">${cs.slice(TOP_CATS).map(catChip)}</div>
     ${cats ? html`<div class="row tight">${catsLink()}</div>` : ''}
-    <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary><div class="row">
+    ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
+    <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
+    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden></div>
+    <div class="row">
+      ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" data-ch="quickDef" value="${date}" required></div>` : ''}
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
@@ -77,6 +88,8 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     </details>
   </form>`;
 }
+
+on('change', 'quickDef', () => { const d = $('#q_date'); $('#q_def').textContent = defText(d?.value, !!d, $('#q_by')?.value); });
 
 // sin repintar: se perdería lo ya escrito (importe, nota, la fecha de Gastos…); solo se marca el botón con ✓
 on('change', 'hoyPhoto', async el => {
@@ -107,7 +120,7 @@ on('submit', 'quick', async (form, e) => {
 /** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
 export function payerFields(pre, people, entries) {
   if (people.length < 2) return '';
-  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
+  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by" data-ch="quickDef">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
     <div><label for="${pre}_for">${t('split.for')}</label><select id="${pre}_for">${options([['', t('split.all')], ...people.map(p => [p, t('split.only', {name: p})])])}</select></div>`;
 }
 /** Pagador y destinatario leídos del formulario. */

@@ -79,6 +79,8 @@ export default async () => {
     const fuel = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.filter(e => e.cat === 'combustible'));
     const before = (await fuel()).length;
     assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
+    assert.equal(await page.locator('#qf > .chips .chip').count(), 4, 'las 4 partidas que más usas, a la vista');
+    assert.ok(await page.locator('#qf details.fx .chip:not(.inc)').count() > 3, 'las demás, en «Más»');
     assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
     await page.fill('#q_amt', '120'); await page.check('#q_loc');
     await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
