@@ -2,7 +2,7 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
-import {S, scn} from '../model.js';
+import {S, scn, startOf} from '../model.js';
 import {cname} from '../countries.js';
 import {compute, stayLimits} from '../calc.js';
 import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, monthScore, RISK_ICON, RISK_NAME} from '../climate.js';
@@ -69,14 +69,14 @@ on('click', 'icsGet', () => {
   download(`${APP_NAME.toLowerCase().replace(/\s+/g, '-')}-${today()}.ics`, toIcs(ev), 'text/calendar');
   toast(t('cal.icsDone', {n: ev.length}));
 });
-on('click', 'bestStart', el => { S.settings.start = el.dataset.d; return commit(); });
+on('click', 'bestStart', el => { scn().start = el.dataset.d; return commit(); });
 
 /** Pinta Calendario: fecha de salida, entradas y salidas por país con sus límites, clima, mejor época y temporadas. */
 export function view() {
   const R = compute(scn()), nat = S.settings.nationality;
   return html`<h1>${t('cal.title')}</h1>
   <div>${titled('calendario.fechas', R.cal.length ? t('fold.a.range', {from: fdate(R.cal[0].from, 'dm'), to: fdate(R.cal.at(-1).to, 'dm')}) : '')}
-  <div class="card row"><div><label for="start">${t('cal.start')}</label><input type="date" id="start" data-s="start" data-ch="setting" value="${S.settings.start}"></div>${hq('calendario.salida', true)}</div>
+  <div class="card row"><div><label for="start">${t('cal.start')}</label><input type="date" id="start" data-ch="tripStart" value="${startOf()}"></div>${hq('calendario.salida', true)}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('cal.country')}</th><th>${t('cal.in')}</th><th>${t('cal.out')}</th><th class="n">${t('cal.days')}</th><th>${t('cal.visa')}</th><th>${t('cal.vehicle')}</th></tr></thead><tbody>
   ${R.cal.map(x => { const L = stayLimits(x.c, nat, R.days, [x], R.cal);
     return html`<tr><td>${cname(x.c)}</td><td>${fdate(x.from)}</td><td>${fdate(x.to)}</td><td class="n">${x.n}</td>

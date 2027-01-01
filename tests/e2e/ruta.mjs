@@ -1,10 +1,10 @@
 // Pruebas de pantalla: Ruta y Mapa (una sola ruta, editar en el mapa), partidas, sugerencias, flechas y mapa con dos dedos.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {ENGINE, URL0, assert, baseRoute, browser, errors, go, keepOpen, ok, page, pick} from './comun.mjs';
+import {ENGINE, URL0, assert, baseRoute, browser, errors, go, keepOpen, ok, page, pick, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
-  await ok('«＋ Nueva ruta»: desde Escenarios, con mis paradas (de dónde sales, a dónde vas), y desde una ya hecha; la de antes no se toca', async () => {
+  await ok('«＋ Nueva ruta»: vacía, copia y una ya hecha, en la misma pantalla; hasta «Crear ruta» no se guarda nada y la de antes no se toca', async () => {
     const S = () => page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); return {n: M.S.scenarios.length, name: M.scn().name, base: M.scn().base, ids: R.stopsOf(M.scn()), all: M.S.scenarios.map(x => x.id + R.stopsOf(x))}; });
     await keepOpen(false); // plegado como lo ve el usuario
     const was = await page.evaluate(async () => (await import('./js/model.js')).S.active);
@@ -18,26 +18,53 @@ export default async () => {
     await add('Algeciras');
     assert.match(await page.textContent('label[for=sq]'), /¿A dónde vas\?/);
     await add('Marrakech');
+    // las de en medio: una más, en su sitio; cambiar la llegada y volver
+    await page.click('#nrForm [data-act=nrSlot][data-k=mid]'); await page.waitForFunction(() => document.activeElement?.id === 'sq');
+    await add('Fez'); assert.equal(await page.locator('#nrForm .nr-mid .nr-stop').count(), 1);
+    await pick('#nrForm [data-act=stopDel]'); assert.equal(await page.locator('#nrForm .nr-mid').count(), 0);
+    assert.equal(await page.inputValue('#nrName'), 'Algeciras → Marrakech');
+    assert.deepEqual((await S()).all, before.all, 'hasta «Crear ruta», nada');
+    // un borrador a medias espera al salir y volver
+    await go('calendario'); await go('ruta'); await page.waitForSelector('#nrForm');
+    await page.fill('#nrStart', '2031-02-03'); await page.dispatchEvent('#nrStart', 'change');
+    // escribir y tocar «Crear ruta» sin salir antes del campo: con un solo toque basta
+    await page.click('#nrName'); await page.keyboard.press('End'); await page.keyboard.type(' 2');
+    await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
     const now = await S();
-    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech', ['ALG', 'RAK']]);
+    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech 2', ['ALG', 'RAK']]);
     assert.deepEqual(now.all.slice(0, -1), before.all, 'las demás, igual');
-    assert.ok(await page.isVisible('.stoplist .stop'), '«Paradas» sigue desplegado');
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
-    // la lista de rutas ya hechas se abre y se cierra sin perder el sitio (teclado y lector)
-    await page.click('main [data-act=newRoute]'); await page.click('[data-act=newRouteList]');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'newrBase');
-    await page.click('[data-act=newRouteList]');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'newRouteList');
-    await page.click('[data-act=newRouteClose]');
-    // copiar la actual: la tarjeta se cierra y se sigue en la copia
-    await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.waitForSelector('#newr', {state: 'detached'});
-    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech', ['ALG', 'RAK']]);
+    await go('calendario'); assert.equal(await page.inputValue('#start'), '2031-02-03'); await go('ruta');
+    // copiar la actual, desde Escenarios: la misma pantalla; cancelar no deja nada
+    await go('escenarios'); await page.click('main [data-act=scnDup]'); await page.waitForSelector('#nrForm');
+    await page.waitForFunction(() => document.activeElement?.id === 'nrName');
+    assert.equal(await page.inputValue('#nrName'), 'Copia de Algeciras → Marrakech 2');
+    await page.click('[data-act=nrCancel]'); assert.equal((await S()).n, now.n);
+    await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
+    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech 2', ['ALG', 'RAK']]);
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = M.S.scenarios.at(-1).id; await M.save(); });
     await baseRoute('R_TN'); await page.waitForTimeout(300);
     assert.equal((await S()).base, 'R_TN');
     await page.evaluate(async id => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = id; await M.save(); }, was);
     await keepOpen(true);
     await go('panel'); // la prueba siguiente cambia la ruta en memoria y va a Ruta: si ya estuviera abierta, WebKit recargaría y la perdería
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('«Mis rutas»: se abre en Ruta, tocar una la pone en uso en toda la app y la lista se cierra', async () => {
+    const active = () => page.evaluate(async () => { const M = await import('./js/model.js'); return {id: M.S.active, sel: document.querySelector('#scnSel').value}; });
+    await go('ruta');
+    const was = (await active()).id;
+    await page.click('main [data-act=myRoutes]'); await page.waitForSelector('#mine');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-current')), 'true');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar');
+    const b = page.locator('#mine [data-act=scnUse]').first(), id = await b.getAttribute('data-id');
+    await b.click(); await page.waitForSelector('#mine', {state: 'detached'});
+    assert.notEqual(id, was); assert.deepEqual(await active(), {id, sel: id});
+    await page.click('main [data-act=myRoutes]'); await page.click(`#mine [data-id="${was}"]`); await page.waitForSelector('#mine', {state: 'detached'});
+    assert.equal((await active()).id, was);
+    await page.click('main [data-act=myRoutes]'); await page.click('#mine a[href="#escenarios"]'); await page.waitForSelector('table.cmp', {state: 'attached'});
+    await go('panel');
     assert.deepEqual(errors, []);
   });
 
@@ -87,6 +114,23 @@ export default async () => {
     await restore();
   });
 
+  await ok('Mapa: la ficha de un punto tiene lo mismo en todas partes, con «⋯» dentro de la ficha, y lo guarda en «Mis sitios»', async () => {
+    await go('ruta'); await go('mapa'); await page.waitForTimeout(1200);
+    const l = page.locator('#lmap'); await l.evaluate(e => e.scrollIntoView({block: 'center'}));
+    const m = await l.boundingBox(); await page.mouse.click(m.x + m.width / 2, m.y + 60); await page.waitForTimeout(300);
+    // la ficha de un punto: lo demás en «⋯», que se abre dentro de la ficha y entero a la vista, sin salirse del mapa
+    await page.click('.leaflet-popup .pt-acts summary'); await page.waitForTimeout(500);
+    const cut = await page.evaluate(() => { const M = document.querySelector('#lmap').getBoundingClientRect(), P = document.querySelector('.leaflet-popup').getBoundingClientRect();
+      return [...document.querySelectorAll('.leaflet-popup .pt-acts button, .leaflet-popup .pt-acts a')].map(b => b.getBoundingClientRect())
+        .filter(r => r.top < M.top || r.left < Math.max(0, P.left) || r.right > Math.min(innerWidth, P.right) || r.height < 20).length; });
+    assert.equal(cut, 0, 'todos los botones caben');
+    await page.click('.leaflet-popup [data-act=siteFav]');
+    await until(async () => Object.keys((await import('./js/model.js')).S.siteFavs).some(k => k.startsWith('PT_')));
+    // se quita y se guarda: si no, al recargar volvería justo donde toca la prueba siguiente. Se acaba en Mapa: ir dos veces
+    // seguidas a la misma pantalla recarga la página en WebKit y se perdería la ruta que prepara sin guardar
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); for (const k of Object.keys(S.siteFavs)) if (k.startsWith('PT_')) delete S.siteFavs[k]; await save(); });
+  });
+
   await ok('Mapa: tocar para salir o llegar, arrastrar paradas y el «+» de un tramo, mover con el centro y pantalla completa', async () => {
     await page.route('https://nominatim.openstreetmap.org/**', r => r.abort());
     const ids = () => page.evaluate(async () => (await import('./js/route.js')).stopsOf((await import('./js/model.js')).scn()));
@@ -124,7 +168,7 @@ export default async () => {
     assert.equal(L.length, 4); assert.notEqual(L[k], before, `la parada ${k + 1} se ha movido`);
     // mover con el centro: la parada 1 al centro del mapa
     const s1 = page.locator('.stopnum', {hasText: /^1$/}); await s1.click(); await page.waitForTimeout(200);
-    await page.click('.leaflet-popup [data-act=moveStart]'); await page.waitForTimeout(800);
+    await pick('.leaflet-popup [data-act=moveStart]'); await page.waitForTimeout(800);
     assert.ok(await page.locator('.xhair').isVisible(), 'sale la cruz');
     await page.click('[data-act=moveHere]');
     assert.notEqual((await changed(L))[0], L[0], 'la salida está ahora en el centro');
@@ -220,7 +264,7 @@ export default async () => {
     assert.equal(await page.locator('#helpPanel').count(), 0, 'se cierra al enviar');
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.sugerencia')), null, 'borrador borrado');
     await go('paises');
-    assert.ok(await page.locator('main .src [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
+    assert.ok(await page.locator('main .dat [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
     // Traducción: pide el texto que se ve y el mensaje dice idioma y qué texto es (clave de locales/)
     await go('calendario'); await page.click('#helpBtn');
     await page.click('#helpPanel [data-fb]'); await page.waitForTimeout(200);

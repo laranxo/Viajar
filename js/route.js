@@ -3,7 +3,7 @@
 // (km, peaje, ferri, tipo de vía, noches y visita en la llegada, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
 import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
-import {haversine, KM_LAT, kmLon} from './util.js';
+import {haversine, KM_LAT, kmLon, uid} from './util.js';
 
 /** Tramo nuevo entre dos lugares: «Ferri» si hay una línea de ferri entre ellos. */
 export const newLeg = (a, b, terrain = 'convencional') => ({a, b, terrain: findFerry(a, b) ? 'ferry' : terrain === 'ferry' ? 'convencional' : terrain, km: null, toll: null, ferryEur: null});
@@ -43,12 +43,12 @@ const dist = (a, b) => { const A = place(a), B = place(b); return A && B ? haver
 
 /**
  * Dónde meter una parada para que alargue lo menos posible: índice en la lista (0 = nueva salida, n = nueva llegada).
- * No parte un tramo en ferri.
+ * No parte un tramo en ferri. inside: solo entre la salida y la llegada.
  */
-export function bestIndex(ids, id, legs = []) {
+export function bestIndex(ids, id, legs = [], inside = false) {
   if (!ids.length) return 0;
-  let best = ids.length, cost = dist(ids.at(-1), id);
-  if (dist(id, ids[0]) < cost) { best = 0; cost = dist(id, ids[0]); }
+  let best = inside ? ids.length - 1 : ids.length, cost = inside ? Infinity : dist(ids.at(-1), id);
+  if (!inside && dist(id, ids[0]) < cost) { best = 0; cost = dist(id, ids[0]); }
   for (let i = 1; i < ids.length; i++) {
     if (legs[i - 1]?.terrain === 'ferry') continue;
     const c = dist(ids[i - 1], id) + dist(id, ids[i]) - dist(ids[i - 1], ids[i]);
@@ -57,9 +57,9 @@ export function bestIndex(ids, id, legs = []) {
   return best;
 }
 
-/** where: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
+/** where: 'best', 'mid' (donde menos alargue, sin cambiar la salida ni la llegada), 'start', 'end' o el índice de la parada delante de la que va. */
 export function insertStop(ids, id, where = 'end', legs = []) {
-  const i = where === 'start' ? 0 : where === 'end' ? ids.length : where === 'best' ? bestIndex(ids, id, legs) : Math.max(0, Math.min(ids.length, +where));
+  const i = where === 'start' ? 0 : where === 'end' ? ids.length : where === 'best' || where === 'mid' ? bestIndex(ids, id, legs, where === 'mid') : Math.max(0, Math.min(ids.length, +where));
   return [...ids.slice(0, i), id, ...ids.slice(i)];
 }
 /** Quita la parada i. */
@@ -139,6 +139,9 @@ const undoStack = [], redoStack = [];
 const MAX_UNDO = 30;
 const snap = sc => ({id: sc.id, legs: structuredClone(sc.legs || []), origin: sc.origin ?? null});
 
+/** ¿Está ese lugar en algo que se puede deshacer o rehacer? (borrarlo dejaría la ruta rota al deshacer). */
+export const inHistory = id => [...undoStack, ...redoStack].some(x => x.origin === id || x.legs.some(l => l.a === id || l.b === id));
+
 /** Cambia las paradas del escenario con fn(paradas, tramos) → paradas nuevas, guardando lo anterior para deshacer. */
 export function editStops(sc, fn) {
   const before = snap(sc), ids = fn(stopsOf(sc), sc.legs || []);
@@ -161,10 +164,11 @@ export function nameRoute(sc) {
  * Pone otra ruta en el sitio de la de un escenario: una ruta base o, sin r, una vacía. No queda nada de la de antes (notas,
  * motor, «evitar»…), que se guarda entera para Deshacer.
  */
-export function applyRoute(sc, r = null) {
-  const old = {...snap(sc), all: structuredClone(sc)}, next = {...newScenario(r), id: sc.id};
-  remember(old);
-  become(sc, r ? next : autoRoute(next));
+export const applyRoute = (sc, r = null) => replaceRoute(sc, r ? newScenario(r) : autoRoute(newScenario(null)));
+/** Lo mismo con una ruta ya montada (la de «Nueva ruta»). */
+export function replaceRoute(sc, next) {
+  remember({...snap(sc), all: structuredClone(sc)});
+  become(sc, {...next, id: sc.id, trip: uid()}); // mismo id, otro viaje (model.tripKey)
 }
 /** El escenario sc (el mismo objeto) pasa a tener justo los datos de x. */
 function become(sc, x) { for (const k of Object.keys(sc)) delete sc[k]; Object.assign(sc, structuredClone(x)); }
@@ -193,5 +197,7 @@ export const canUndo = sc => undoStack.some(x => x.id === sc.id);
 export const canRedo = sc => redoStack.some(x => x.id === sc.id);
 /** true si Deshacer o Rehacer devuelven una ruta con tramos a este escenario. */
 export const hadLegs = sc => [...undoStack, ...redoStack].some(x => x.id === sc.id && x.legs.length > 0);
+/** Olvida los cambios de una ruta que ya no está (el borrador de «Nueva ruta»). */
+export const forgetEdits = sc => { for (const st of [undoStack, redoStack]) st.splice(0, st.length, ...st.filter(x => x.id !== sc.id)); };
 /** Para las pruebas. */
 export const clearHistory = () => { undoStack.length = 0; redoStack.length = 0; };

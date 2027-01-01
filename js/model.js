@@ -291,6 +291,10 @@ export const val = id => { const d = datum(id); return d && d.status !== 'pendie
 export const allPlaces = () => DB.places.concat(S.customPlaces);
 /** Lugar por su id (de la base o tuyo), o undefined. */
 export const place = id => allPlaces().find(p => p.id === id);
+/** Fecha de salida de una ruta: la suya o, si nunca se la has puesto, la que había para todas (hasta la v2.368.0 solo había una). */
+export const startOf = (sc = scn()) => sc?.start ?? S.settings.start;
+/** Fecha con la que empieza una ruta nueva: la de la ruta en uso, si no ha pasado; si no, hoy. */
+export const nextStart = () => { const d = startOf(), now = today(); return d > now ? d : now; };
 /** Países de las paradas de un escenario (con repeticiones). */
 export const routeCountries = sc => sc?.legs.flatMap(l => [place(l.a)?.country, place(l.b)?.country]) || [];
 /**
@@ -316,6 +320,8 @@ export const ownName = n => DEFAULT_JOURNAL.includes(n) ? '' : n;
 export const jName = j => j?.name || t('j.default');
 /** Escenario activo (o el primero, si el activo ya no existe). */
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
+/** Con qué viaje se apunta algo: la ruta en uso o, si se cambió entera por otra en el mismo escenario (applyRoute), su marca propia. */
+export const tripKey = (sc = scn()) => sc?.trip || sc?.id || null;
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */
 export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
 

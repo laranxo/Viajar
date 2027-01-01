@@ -11,6 +11,32 @@ export default async () => {
     assert.match(await page.textContent('main'), /Próxima gasolinera segura|No hay más gasolineras/);
   });
 
+  await ok('En ruta: «Ahora» abierta con 4 respuestas, Dormir, Sitios y Emergencia abren su bloque y el resto va en «Más»', async () => {
+    await keepOpen(false); await go('panel'); await go('enruta');
+    try {
+      const rows = await page.$$eval('.now .now-r', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
+      assert.equal(rows.length, 4); assert.match(rows[0], /Siguiente parada .+ km/); assert.match(rows[1], /Combustible .+/); assert.match(rows[2], /Próxima frontera .+/); // i18n: no
+      assert.match(rows[3], /Tiempo hoy .+/); assert.ok(await page.isVisible('.now-r'), 'abierta al entrar');
+      assert.ok(!await page.isVisible('#tr_i') && !await page.isVisible('#er-sites'), 'lo demás, plegado en «Más»');
+      for (const [id, inside] of [['er-ret', '.sos-n a[href^="tel:"]'], ['er-land', '[data-act=landHere]'], ['er-sites', 'details.filt']]) { // i18n: no
+        await page.click(`.now-go [data-id=${id}]`); await page.waitForTimeout(100);
+        assert.ok(await page.isVisible(inside), id);
+        const top = await page.evaluate(i => document.getElementById(i).getBoundingClientRect().top, id);
+        assert.ok(top >= 0 && top < 700, `${id} a la vista (${top})`);
+      }
+      await page.click('.now-r[data-id=er-fuel]'); assert.ok(await page.isVisible('#er-fuel'));
+      // el tiempo de hoy, no el del primer día de una previsión vieja
+      await page.evaluate(async () => { const M = await import('./js/model.js'), {compute} = await import('./js/calc.js'), {nextStops} = await import('./js/readyui.js'), {whereNow, tripSaved} = await import('./js/tripnow.js'), {today} = await import('./js/util.js');
+        const R = compute(M.scn()), day = (d, max) => ({d, max, min: 7, code: 0, rain: 0, wind: 5, gust: 9});
+        M.S.live.meteo = {at: new Date().toISOString(), points: nextStops(R, whereNow(R, tripSaved()).i).map(p => ({name: p.name, days: [day('2020-01-01', 41), day(today(), 23)]}))};
+        (await import('./js/events.js')).render(); });
+      assert.match(await page.innerText('.now-r[data-id=er-wx]'), /23°\/7°/);
+      await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.live.meteo = null; M.S.settings.hiddenBlocks = ['enruta.sitios']; (await import('./js/events.js')).render(); });
+      assert.equal(await page.locator('.now-go button').count(), 2, 'sin el botón de un bloque oculto');
+      await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.settings.hiddenBlocks = []; await M.save(); });
+    } finally { await keepOpen(true); await go('panel'); }
+  });
+
   await ok('Preparar sin conexión: lista que se comprueba sola, descargar lo que falta y copia', async () => {
     await go('enruta');
     await page.waitForFunction(() => document.querySelector('#ready li'), null, {timeout: 10000});
@@ -470,7 +496,7 @@ export default async () => {
     await page.waitForSelector('.leaflet-popup img.mark-ph');
     S = 20; await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
     const ph = L.pts[0].photo;
-    S = 21; page.once('dialog', d => d.accept()); await page.click('.leaflet-popup [data-act=markDel]');
+    S = 21; page.once('dialog', d => d.accept()); await pick('.leaflet-popup [data-act=markDel]');
     S = 22; await until(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
     assert.equal(await page.evaluate(async id => (await import('./js/photos.js')).getPhoto(id), ph), null, 'la foto se borra con el punto');
     // dejarlo como estaba
@@ -526,10 +552,10 @@ export default async () => {
     await pick('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /No hay avisos en ese texto/);
     await page.click('#helpPanel [data-help=close]');
-    // en el mapa: su icono y su ficha, con «Ya no está»
+    // en el mapa: su icono y su ficha, con «Borrar el aviso»
     S = 7; await page.waitForSelector('.leaflet-container .ga-ic');
     await page.locator('.leaflet-container .ga-ic').first().dispatchEvent('click');
-    await page.waitForSelector('.leaflet-popup [data-act=gaDel]');
+    await page.waitForSelector('.leaflet-popup [data-act=gaDel]', {state: 'attached'});
     assert.match(await page.textContent('.leaflet-popup'), /Cola larga[\s\S]*Una hora <b>de espera<\/b>/);
     // Navegar con voz: el dato «Avisos del grupo» lo lista y, a menos de 2 km, vibra, lo escribe y lo dice
     S = 8; await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.voice = true; await save(); });
@@ -545,7 +571,7 @@ export default async () => {
     S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
     await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
     // quitar desde la lista
-    S = 12; await goStub('mapa'); await pick('.ga-list [data-act=gaDel]');
+    S = 12; await goStub('mapa'); page.once('dialog', d => d.accept()); await pick('.ga-list [data-act=gaDel]');
     await until(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
   } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta

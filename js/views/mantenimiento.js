@@ -3,15 +3,16 @@ import {html, th} from '../html.js';
 import {getLang, t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn, journal} from '../model.js';
-import {currencies, ccur} from '../countries.js';
+import {S, startOf, DB, scn, journal} from '../model.js';
+import {currencies} from '../countries.js';
 import {compute} from '../calc.js';
+import {maintOdo} from '../tripnow.js';
 import {options, field, readFields, actionBar, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug} from '../util.js';
 import {cash} from '../money.js';
 import {PLANS, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
-import {entriesOf, daysOf, lastUsed} from '../journal.js';
+import {entriesOf, daysOf, suggested} from '../journal.js';
 import {addExpense} from '../expenses.js';
 import {xlsx} from '../xlsx.js';
 import {vtype} from '../vehicles.js';
@@ -45,7 +46,7 @@ const noPlan = (V, iveco) => html`<h2 id="tareas">${t('maint.tasks')} ${hq('mant
 export function view() {
   const V = S.vehicle, m = V.maint, iveco = brandOf(V, DB.brands)?.id === 'iveco'; // el plan del manual es de un Iveco Eurocargo 4x4
   const R = compute(scn()), end = R.cal.at(-1)?.to;
-  const due = m.tasks.length && m.odo != null && m.odo !== '' ? tripDue(m, R.legs, S.settings.start, end) : [];
+  const due = m.tasks.length && m.odo != null && m.odo !== '' ? tripDue(m, R.legs, startOf(), end) : [];
   const rows = m.tasks.map(task => ({task: shownTask(task), s: taskStatus(task, m)}));
   const order = {vencido: 0, pronto: 1, ok: 2, sindato: 3};
   rows.sort((a, b) => order[a.s.st] - order[b.s.st] || (a.s.left ?? 1e9) - (b.s.left ?? 1e9));
@@ -55,7 +56,7 @@ export function view() {
   ${m.tasks.length && (m.odo == null || m.odo === '') ? html`<div class="warn">${t('maint.needOdo')}</div>` : ''}
   <div>${titled('mantenimiento.km')}
   <div class="card mgrid">
-    <div><label for="m_odo">${t('maint.odo')}</label><input id="m_odo" type="number" inputmode="numeric" data-ch="mOdo" value="${m.odo ?? ''}"></div>
+    <div><label for="m_odo">${t('hoy.odo')}</label><input id="m_odo" type="number" inputmode="numeric" data-ch="mOdo" value="${m.odo ?? ''}"></div>
     ${m.tasks.some(x => x.svc) ? html`<div><label for="m_plan">${t('maint.plan')}</label><select id="m_plan" data-ch="mPlan">${options(Object.entries(PLANS).map(([k, p]) => [k, p.name]), m.plan)}</select></div>
     <div><label for="m_s">${t('maint.sulphur')}</label><select id="m_s" data-ch="mSulphur">${options([['0', t('u.no')], ['1', t('maint.sulphur.yes')]], m.sulphur ? '1' : '0')}</select></div>` : ''}
   </div></div>
@@ -102,7 +103,7 @@ function logView(m) {
 
 /** Formulario de un apunte del historial (nuevo: también «Apuntar el coste en Gastos»). */
 function logForm(x, isNew = false) {
-  const L = lastUsed(entriesOf(journal().id), daysOf(journal().id));
+  const L = suggested(entriesOf(journal().id), daysOf(journal().id));
   const linked = x.expense ? 'disabled' : ''; // el coste ya está en Gastos: se cambia allí (un solo sitio)
   return html`<div class="card" id="mLogForm" data-id="${isNew ? '' : x.id}">
     <div class="row">${field('kind', t('maint.log.kind'), x.kind, 'select', LOG_KINDS.map(k => [k, `${LOG_ICON[k]} ${kind(k)}`]))}
@@ -110,7 +111,7 @@ function logForm(x, isNew = false) {
     <div class="row">${field('title', t('maint.log.title'), x.title || '', 'text')}${field('place', t('maint.log.place'), x.place || '', 'text')}</div>
     <div class="row">${field('fix', t('maint.log.fix'), x.fix || '', 'text')}${field('parts', t('maint.log.parts'), x.parts || '', 'text')}</div>
     <div class="row">${field('shop', t('maint.log.shop'), x.shop || '', 'text')}${field('cost', t('maint.log.cost'), x.cost, 'number', [], linked)}
-      ${field('cur', t('hoy.cur'), x.cur || L.cur || ccur(L.country), 'select', currencies().map(c => [c, c]), linked)}</div>
+      ${field('cur', t('hoy.cur'), x.cur || L.cur, 'select', currencies().map(c => [c, c]), linked)}</div>
     ${field('note', t('j.th.note'), x.note || '', 'text')}
     ${!x.expense ? html`<div class="row"><label class="btn"><input type="checkbox" id="mLogExp" checked> ${t('maint.log.toExpense')}</label>
       <div><label for="mLogC">${t('hoy.country')}</label><select id="mLogC">${countryOptions(L.country)}</select></div></div>` : html`<p class="small muted">${t('maint.log.inExpenses')}</p>`}
@@ -120,7 +121,11 @@ function logForm(x, isNew = false) {
 
 const task = id => S.vehicle.maint.tasks.find(x => x.id === id);
 const num = v => v === '' ? null : +v;
-on('change', 'mOdo', el => { const m = S.vehicle.maint; m.odo = num(el.value); m.odoDate = today(); return commit(); });
+on('change', 'mOdo', el => { 
+  const odo = num(el.value);
+  maintOdo(odo, today(), d => confirm(t('maint.odoFixAsk', {date: fdate(d.date), was: fmt(d.odo), odo: fmt(odo)})));
+  return commit();
+});
 on('change', 'mPlan', el => { applyPlan(S.vehicle.maint, el.value); toast(t('maint.planSet')); return commit(); });
 on('change', 'mSulphur', el => { S.vehicle.maint.sulphur = el.value === '1'; return commit(); });
 on('change', 'mTask', el => { const x = task(el.dataset.id), k = el.dataset.k; x[k] = ['lastKm', 'every', 'months'].includes(k) ? num(el.value) : el.value; return commit(); });

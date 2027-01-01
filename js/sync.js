@@ -18,7 +18,7 @@ export const TYPE = 'xeito-sync';
 const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId', 'ice', 'osmNotes']); // osmNotes: la cola de avisos a OSM sale de un solo móvil
 /** Clave del almacén con los envíos guardados (es de cada perfil). */
 export const SENT = 'sync:sent';
-const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'regions', 'mapBase', 'mapLayers', 'mapLayersAll', 'mapFull', 'driveMap', 'drvBgSeen', 'odo', 'power', 'powerSlow',
+const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'regions', 'mapBase', 'mapLayers', 'mapLayersAll', 'skiKinds', 'mapFull', 'driveMap', 'drvBgSeen', 'odo', 'power', 'powerSlow',
   'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted', 'voice', 'goal']);
 /** Envíos de este móvil que se guardan para usarlos de base (los más recientes). */
 const KEEP_SENT = 5;
@@ -31,6 +31,8 @@ const isRecords = a => Array.isArray(a) && a.length > 0 && a.every(x => isObj(x)
 const canon = x => JSON.stringify(x, (k, v) => isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a > b) - (a < b))) : v);
 const same = (a, b) => canon(a) === canon(b);
 const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
+/** La misma ruta de ejemplo de los dos móviles, aunque solo en uno le hayas puesto fecha de salida. */
+const twins = (a, b) => sameButId({...a, start: 0}, {...b, start: 0}) && (a.start == null || b.start == null || a.start === b.start);
 
 // Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos de papeles)
 const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files']]; // photoAt: dónde se hizo cada foto del día
@@ -148,8 +150,8 @@ function mergeRecords(m, s, b, n, hasBase, dedupe) {
     if (base) { if (!same(y, base)) { out.push(y); n.changed++; } continue; } // lo borré yo; si el otro lo cambió, vuelve
     // el escenario o vehículo de ejemplo que aquí está igual con otro id: se queda uno solo, con el id del otro,
     // para que los dos móviles lo tengan con el mismo id
-    const twin = dedupe ? out.findIndex(x => !Sx.has(x.id) && !B.has(x.id) && sameButId(x, y)) : -1;
-    if (twin >= 0) { n.ids[out[twin].id] = y.id; out[twin] = y; continue; }
+    const twin = dedupe ? out.findIndex(x => !Sx.has(x.id) && !B.has(x.id) && twins(x, y)) : -1;
+    if (twin >= 0) { const {id, start} = out[twin]; n.ids[id] = y.id; out[twin] = start != null ? {...y, start} : y; continue; }
     out.push(y); n.added++;
   }
   return out;
@@ -185,10 +187,15 @@ export function mergeSync(st, pkg, sent = {}) {
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
   for (const sc of state.scenarios || []) if (sc.autoName && !sc.name) sc.name = names.get(sc.id) || ''; // el que se ve; cambia solo con las paradas
+  // un lugar que el otro borró pero que aquí se usa en una ruta o un ferri se queda: sin él, esos tramos no se calculan
+  const places = new Set((state.customPlaces || []).map(p => p.id));
+  const used = new Set([...(state.scenarios || []).flatMap(sc => [sc.origin, ...(sc.legs || []).flatMap(l => [l.a, l.b])]), ...(state.customFerries || []).flatMap(f => [f.from, f.to])]);
+  for (const p of st.customPlaces || []) if (used.has(p.id) && !places.has(p.id)) { state.customPlaces.push(p); n.removed--; }
   // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil
   const id = x => n.ids[x] ?? x;
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);
-  state.journals = (state.journals || []).map(j => j.scenario ? {...j, scenario: id(j.scenario)} : j);
+  state.journals ||= [];
+  for (const k of ['journals', 'expenses', 'days']) if (Array.isArray(state[k])) state[k] = state[k].map(x => x.scenario ? {...x, scenario: id(x.scenario)} : x);
   // fotos y archivos: los de este móvil; los de otro no llegan (un envío manipulado podría nombrar fotos de aquí y
   // borrarlas al borrar el día o el documento)
   for (const [k, f] of LOCAL_FILES) {

@@ -44,6 +44,9 @@ COSTE = {"wiki_bh": ("confirmado", "media", "Visado por internet de dos semanas 
          "novika_ru": ("contradictorio", "baja", RU_COSTE)}
 # Días que da Wikipedia donde cambian según el pasaporte (el resto, los de REGLAS)
 DIAS = {("TN", "DE"): 120, ("LY", "GB"): 90, ("AL", "US"): 365}
+# Exenciones temporales ya prorrogadas que Wikipedia aún da por acabadas: (fuente, estado, consulta) según el pasaporte
+PRORROGA = {"BY": lambda n: n != "US" and ("mfa_by", "confirmado", "2027-01-01"),
+            "MN": lambda n: n not in ("DE", "US") and ("fcdo_mn_visa" if n == "GB" else "vn_mn", "estimado", "2027-01-01")}
 ID_UE = "DNI o pasaporte"
 # Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
 DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
@@ -123,12 +126,13 @@ def reglas(c, n):
         return ("No, hasta 30 días (pasaporte); el Pamir (GBAO) pide un permiso aparte", 0, "TJS", None, 30, "")
     if c == "TM":
         return ("Sí: de tránsito (5 días) con carta de invitación, o de turista con agencia", 20, "USD", "adv_tm", 5, "Más 14 USD de migración al llegar.")
-    if c == "MN":  # exención temporal de 2026 para la UE y el Reino Unido; Estados Unidos, 90 días de siempre
+    if c == "MN":  # exención temporal para la UE y el Reino Unido; Alemania (30 días) y Estados Unidos (90), sin fecha de fin
         if n == "US":
             return ("No, hasta 90 días (pasaporte); registro a partir de 30", 0, "MNT", None, 90, "")
-        if n == "DE":  # Alemania tiene su propia exención, sin fecha de fin
+        if n == "DE":
             return ("No, hasta 30 días (pasaporte)", 0, "MNT", None, 30, "")
-        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2028", 0, "MNT", "vn_mn", 30, "")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2027", 0, "MNT", None, 30,
+                "Dato dudoso: el Gobierno británico da como fin el 31-12-2027 y VisasNews, que cita la resolución 498 de Mongolia, el 31-12-2028. Sirve la fecha más corta.")
     if c == "IR":
         if n in ("GB", "US"):
             return ("Sí, y solo con un guía autorizado todo el viaje", None, "EUR", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
@@ -204,7 +208,7 @@ def reglas(c, n):
     if c == "BY":
         if n == "US":
             return ("Sí: visado electrónico por internet, 30 días", None, "USD", None, 30, "Comprueba por qué pasos de frontera vale antes de ir en tu vehículo.")
-        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2027", 0, "BYN", "vn_by", 30, "Registro en los 5 primeros días laborables. Como mucho 90 días al año.")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2027", 0, "BYN", None, 30, "Registro en los 5 primeros días laborables. Máximo, 90 días al año.")
     if c == "UA":
         return ("No, hasta 90 días en 180 (pasaporte)", 0, "UAH", None, 90, "")
     if c == "JP":
@@ -231,9 +235,8 @@ def add(g):
             txt, eur, cur, src, days, note = reglas(c, n)
             libre = n in UE_NATS and c in LIBRE_UE
             base = "ue_libre" if libre else wiki
-            prorroga = src in ("vn_mn", "vn_by")  # exención ampliada: la fecha de fin sale de VisasNews, no de Wikipedia
-            d(c, "visados", "visado", "Visado", txt, "", "", src if prorroga else base, "confirmado", "alta" if libre else "media", note, nat=n,
-              on=REV if prorroga else ON)
+            src_v, status, on = PRORROGA.get(c, lambda n: None)(n) or (base, "confirmado", ON)
+            d(c, "visados", "visado", "Visado", txt, "", "", src_v, status, "alta" if libre else "media", note, nat=n, on=on)
             if src in COSTE:
                 st, rel, nt = COSTE[src]
                 d(c, "visados", "coste", "Coste del visado", eur, "", cur, src, st, rel, nt, nat=n, on=REV)
@@ -241,7 +244,7 @@ def add(g):
                 g["P"](c, "visados", "coste", "Coste del visado", "", cur, "Sin precio con fuente.", nat=n)
             else:
                 d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n,
-                  on=REV if src in ("maec_eg", "vn_mn", "vn_by", "wego_pk") else ON)
+                  on=REV if src in ("maec_eg", "wego_pk") else ON)
             if days:
                 days = DIAS.get((c, n), days)
                 tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español

@@ -90,6 +90,8 @@ export const go = async hash => { await page.goto(URL0 + '#' + hash); await star
 /** Lo mismo en una página aparte (browser.newPage), antes de abrirla: al entrar en cada pantalla todo sale plegado. */
 export const openFolds = pg => pg.addInitScript(() => { if (window === top && location.protocol === 'http:') new MutationObserver(() => {
   if (sessionStorage.e2eFolds !== 'no') document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click());
+  // y «Más» de apuntar un gasto y de «El día»
+  if (sessionStorage.e2eFolds !== 'no') document.querySelectorAll('#qf details.fx, #hf details.fx').forEach(d => { d.open = true; });
 }).observe(document, {childList: true, subtree: true}); });
 await openFolds(page);
 // sin medir los tirones del mapa (js/power.js): en el servidor de pruebas pinta a ratos lento y lo pasaría a Ligero
@@ -117,7 +119,11 @@ export async function pick(sel, pg = page) {
 }
 /** «＋ Nueva ruta» desde una ruta ya hecha, en la pantalla Ruta. */
 export async function baseRoute(id) {
-  await page.click('main [data-act=newRoute]'); await page.click('[data-act=newRouteList]'); await page.selectOption('#newrBase', id); await page.click('[data-act=newRouteBase]');
+  await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=newRouteBase]'); await page.selectOption('#newrBase', id); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
+}
+/** «Copiar la actual» en Escenarios y «Crear ruta». */
+export async function copyRoute() {
+  await page.click('main [data-act=scnDup]'); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
 }
 /** Elige archivos como una persona: toca el botón del campo id y los da en el selector. mid(): qué pasa con el selector abierto. */
 export async function chooseFile(id, files, mid = () => {}) {

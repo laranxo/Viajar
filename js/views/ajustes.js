@@ -118,6 +118,7 @@ export function view() {
   return html`<h1>${t('set.title')}</h1>
   <div class="card set-find"><input id="set_q" type="search" aria-label="${t('set.find')}" placeholder="🔍 ${t('set.findEg')}">${hq('ajustes.buscar', true)}
     <div class="row set-jump">${groups.map(([id]) => html`<button class="sm" data-act="setJump" data-g="${id}">${t(`set.grp.${id}`)}</button>`)}</div></div>
+  <div class="btns"><a class="btn pri" href="#guardar">📤 ${t('nav.tab.guardar')}</a></div>
   <p id="set_none" class="muted" hidden>${t('ay.none')}</p>
   ${groups.map(([id, parts]) => html`<section class="set-grp" id="g-${id}"><p class="grp-t" role="heading" aria-level="2">${t(`set.grp.${id}`)}</p>
     ${parts.map(blk)}</section>`)}

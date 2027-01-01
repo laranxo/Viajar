@@ -58,6 +58,21 @@ export function lastOdo(days) {
 }
 
 /**
+ * Los días con las lecturas sueltas ({odo, date}: las que pones en Mantenimiento sin apuntar el día) como unos más. Solo
+ * cuentan las que casan con los días: ni menos que uno anterior ni más que uno posterior. Un día de esa fecha con su
+ * cuentakilómetros manda; sin él, toma el de la lectura. Los días guardados no se tocan (devuelve copias).
+ */
+export function withReadings(days, list = []) {
+  let out = days;
+  for (const r of list) {
+    const odo = +r?.odo; if (!(odo > 0) || !r.date) continue;
+    const ok = out.every(d => !(+d.odo > 0) || (d.date < r.date ? +d.odo <= odo : d.date > r.date && +d.odo >= odo));
+    if (ok) out = out.some(d => d.date === r.date) ? out.map(d => d.date === r.date ? {...d, odo} : d) : [...out, {date: r.date, odo}];
+  }
+  return out;
+}
+
+/**
  * Cuentakilómetros al salir: el último apuntado antes del día de salida o, si no hay, el primero del viaje.
  * Es la referencia por defecto mientras no eliges a mano dónde estás.
  */

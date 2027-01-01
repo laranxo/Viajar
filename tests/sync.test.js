@@ -48,6 +48,15 @@ test('la primera vez solo se añade lo que falta: nada se borra ni se cambia, y 
   assert.deepEqual(A.st.scenarios.map(x => x.id), B.st.scenarios.map(x => x.id));
 });
 
+test('la fecha de salida puesta en un móvil no duplica la ruta de ejemplo del otro, y se conserva', () => {
+  for (const mine of [true, false]) {
+    const A = phone('Ana'), B = phone('Bea'), n = B.st.scenarios.length;
+    (mine ? B : A).st.scenarios[0].start = '2030-06-01';
+    send(A, B);
+    assert.deepEqual([B.st.scenarios.length, B.st.scenarios[0].start], [n, '2030-06-01']);
+  }
+});
+
 test('ida y vuelta: cada uno ve las altas, cambios y borrados del otro, y conserva lo suyo', () => {
   const A = phone('Ana'), B = phone('Bea');
   A.st.expenses.push(exp('x1'), exp('x2'), exp('x3'));
@@ -242,4 +251,14 @@ test('el nombre y los días que salen solos no tapan los que escribió el otro',
   assert.deepEqual([at(b).days, at(b).name, at(b).autoDays], [{ES: 3, MA: 9}, 'Mi viaje', undefined]);
   send(b, a);
   assert.deepEqual([at(a).days, at(a).name], [{ES: 3, MA: 9}, 'Mi viaje']);
+});
+
+test('un lugar tuyo que el otro borró se queda si aquí lo usa una ruta; si no, se borra', () => {
+  const A = phone('Ana'), B = phone('Bea'), P = id => ({id, name: id, country: 'ES', lat: 40, lon: 0, type: 'usuario', region: ''});
+  A.st.customPlaces.push(P('U_1'), P('U_2'));
+  send(A, B); send(B, A);
+  A.st.customPlaces = [];
+  B.st.scenarios[0].legs.push({a: 'U_1', b: 'RAK', terrain: 'convencional'});
+  send(A, B);
+  assert.deepEqual(B.st.customPlaces.map(p => p.id), ['U_1']);
 });

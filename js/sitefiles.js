@@ -78,13 +78,13 @@ export function cleanLimits(items, route) {
 }
 
 /** JSON de unos bytes comprimidos con gzip (o sin comprimir, si el servidor ya los abrió). */
-async function parseGz(b) {
+export async function parseGz(b) {
   const head = new Uint8Array(b, 0, Math.min(2, b.byteLength));
   if (head[0] !== 0x1f || head[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(b));
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); // i18n: no
 }
 /** Bytes de una dirección. Lanza un error si no se puede. */
-async function getBytes(url, key) {
+export async function getBytes(url, key) {
   // «no-cache»: si no ha cambiado, el navegador usa su copia; si ha cambiado, no mezcla un archivo viejo con la lista nueva
   const r = await net(key, url, {cache: 'no-cache'}); // i18n: no
   if (!r.ok) throw new Error('HTTP ' + r.status);

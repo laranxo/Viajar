@@ -186,6 +186,7 @@ estado antiguo real.
 | | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
 | | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
 | IndexedDB, almacén `kv` | `pois:lista`, `pois:casillas` y `pois:<grupo>/<archivo>.json.gz` | Países guardados en Mapa › «Sitios sin conexión», tal como se publican (comprimidos); comunes a todos los perfiles | `sitefiles.js` |
+| IndexedDB, almacén `kv` | `pistas:lista` y `pistas:<estación>` | Estaciones de esquí guardadas, tal como se publican (comprimidas); comunes a todos los perfiles | `pistes.js` |
 | localStorage | `xo.<clave>` | Respaldo de todo lo anterior solo si el navegador no tiene IndexedDB (si lo tiene pero no abre, se rechaza: nunca se guarda aparte) | `store.js` |
 | | `xo.mapas` | Mapas que faltan a los que ya se dijo que no, por viaje (cada móvil tiene los suyos) | `mapask.js` |
 | | `xo.ventana` | Marca de este almacenamiento en el nombre de los candados de ventana (solo compiten las ventanas con los mismos datos) | `onewin.js` |
@@ -247,6 +248,7 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
 | API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
 | Hugging Face (`Laranxo/viajar-sitios`) | Sitios útiles, gasolineras, talleres, límites y vados de OpenStreetMap por país, de la copia mundial de cada mes; se pueden guardar países enteros | `sitefiles.js`, `osmnet.js`, `offsitesui.js` |
+| Hugging Face (`Laranxo/viajar-pistas`) | Pistas de esquí y remontes, un archivo por estación, de OpenSkiData (OpenStreetMap) | `pistes.js`, `pistesui.js` |
 | Overpass (dos servidores públicos) | Solo si fallan los archivos por país, sitios útiles, gasolineras, talleres y restricciones; tipo de camino en bici o a pie; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
 | AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
 | Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
@@ -335,6 +337,7 @@ Al fusionar en `main` solo las repite si el código no es idéntico al de un PR 
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
 | `sitios.yml` | El día 5 de cada mes, a mano y de prueba en los PR | Lee la copia mundial de OpenStreetMap (almacén oficial en Amazon), saca los sitios útiles con `tools/sitios.sh` y sube un archivo por país y categoría al dataset de Hugging Face `Laranxo/viajar-sitios` (secreto `HF_TOKEN`) |
 | `sitios-publicados.yml` | Tras cada `sitios.yml`, a mano y en los PR que tocan `js/sitefiles.js` | Lee lo publicado con el código de la app (`tools/sitios_publicado.mjs`) en cinco zonas conocidas y comprueba que hay sitios y que la web puede pedirlos |
+| `pistas.yml` | El día 6 de cada mes, a mano y de prueba en los PR que lo tocan | Baja OpenSkiData, saca un archivo por estación con `tools/pistas.mjs` y lo sube al dataset de Hugging Face `Laranxo/viajar-pistas` (secreto `HF_TOKEN`) |
 | `fichas-hf.yml` | A mano o al cambiar `tools/mapas.json`, `tools/relieve.json`, `tools/hf_fichas.py` o `data/db.json` | Sube a Hugging Face la descripción (README) de los mapas y del relieve con la lista real de países y zonas |
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
 | `mapa-ligero.yml` | A mano o al cambiar `tools/mapa_ligero_osm.py` | Saca de OpenStreetMap (Overpass) el mapa ligero de los países sin carreteras en Natural Earth (Andorra) y lo sube a `data/offline/` en la misma rama |

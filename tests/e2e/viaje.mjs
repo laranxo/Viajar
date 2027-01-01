@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Consumo, Diario, Hoy, Países, GPX y KML, clima, recordatorios, Papeles y Panel.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {assert, go, ok, page, readFile, pick, until} from './comun.mjs';
+import {copyRoute, assert, go, ok, page, readFile, pick, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -22,6 +22,12 @@ export default async () => {
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
     await go('mantenimiento');
     assert.equal(await page.inputValue('#m_odo'), '100500');
+    // el cuentakilómetros es uno: puesto en Mantenimiento, sale en Hoy sin apuntar el día
+    await page.fill('#m_odo', '100700'); await page.dispatchEvent('#m_odo', 'change'); await page.waitForTimeout(300);
+    await go('hoy');
+    assert.equal(await page.inputValue('#h_odo'), '100700');
+    assert.equal(await page.textContent('label[for=h_odo]'), 'Cuentakilómetros');
+    await go('mantenimiento'); await page.fill('#m_odo', '100500'); await page.dispatchEvent('#m_odo', 'change'); await page.waitForTimeout(300);
   });
 
   await ok('diario: día con km, ingreso, gráfico configurable y Excel', async () => {
@@ -87,6 +93,7 @@ export default async () => {
     await page.click('main [data-fb=dato]:has-text("Mandarlos al autor")'); await page.waitForTimeout(300);
     assert.match(await page.textContent('#helpPanel'), new RegExp(id.replace(/\./g, '\\.') + '.*123 \\(lo pagué yo\\)'));
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    page.once('dialog', d => d.accept());
     await page.locator(`main [data-id="${id}"] [data-act=ovReset]`).evaluate(b => b.click()); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.overrides[id], id), undefined);
   });
@@ -94,7 +101,7 @@ export default async () => {
   await ok('borrar escenario (con confirmación, nunca el último) y borrar un diario con sus días (5.11)', async () => {
     await go('escenarios');
     const n0 = await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length);
-    await pick('[data-act=scnDup]'); await page.waitForTimeout(300);
+    await copyRoute();
     const dup = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {n: S.scenarios.length, id: S.scenarios.at(-1).id}; });
     assert.equal(dup.n, n0 + 1);
     await go('escenarios');

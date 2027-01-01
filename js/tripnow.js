@@ -1,14 +1,14 @@
 // En ruta con lo guardado: el tramo elegido y los litros apuntados de cada escenario (S.trip), el cuentakilómetros del
 // diario activo y, con ellos, dónde vas, cuánto combustible llevas y qué tienes por delante. Lo usan En ruta, Mapa ›
 // Navegar y el Panel. Sin DOM: lo que se pinta (franjas de viento, avisos, límites) sigue en views/enruta.js.
-import {S, scn, journal} from './model.js';
+import {S, startOf, scn, journal} from './model.js';
 import {compute, boughtInLeg} from './calc.js';
 import {checklist} from './formalities.js';
 import {tripDue} from './maint.js';
-import {daysOf, entriesOf, FUEL_CAT} from './journal.js';
+import {daysOf, entriesOf, bumpOdo, FUEL_CAT} from './journal.js';
 import {routeAhead} from './geo.js';
 import {hasEngine} from './vehicles.js';
-import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, litersBetween} from './trip.js';
+import {tripNow, kmBefore, position, lastOdo, startOdo, withReadings, fuelNow, litersBetween} from './trip.js';
 import {WIND_STEPS} from './meteo.js';
 
 /**
@@ -16,14 +16,71 @@ import {WIND_STEPS} from './meteo.js';
  * apuntaste (fuel) con el cuentakilómetros de ese momento (fuelOdo). Lo crea si no existe.
  */
 export const tripSaved = () => { const id = scn().id; S.trip ??= {}; return (S.trip[id] ??= {i: 0, fuel: null}); };
-/** Último cuentakilómetros del diario activo. */
-export const odoNow = () => lastOdo(daysOf(journal().id));
+/**
+ * Los días del diario J con las lecturas del cuentakilómetros puestas en Mantenimiento sin apuntar el día (J.readings:
+ * [{odo, date, vehicle}]), las del vehículo del diario (J.vehicle: el último que puso ahí su cuentakilómetros).
+ */
+export const odoDays = (J = journal()) => withReadings(daysOf(J.id), (J.readings || []).filter(r => r.vehicle === J.vehicle));
+/** Último cuentakilómetros del diario activo, se haya puesto en la pantalla que se haya puesto. */
+export const odoNow = () => lastOdo(odoDays());
+
+/** El mayor cuentakilómetros del diario sin contar los que valen was (el que se corrige): lo mínimo que puede ser el bueno. */
+const floorOdo = was => lastOdo(odoDays().filter(d => +d.odo !== was))?.odo || 0;
+/** Cambia por el corregido el cuentakilómetros de referencia de En ruta (al elegir tramo y al apuntar los litros). */
+function fixTrip(was, odo) {
+  for (const P of Object.values(S.trip || {})) for (const k of ['odo', 'fuelOdo']) if (+P[k] === was) P[k] = odo;
+}
+/**
+ * El cuentakilómetros del día date (Hoy), ya guardado: pone al día Mantenimiento. was: el que enseñaba ese día; si lo
+ * corriges a menos y era el de Mantenimiento, se corrige también allí (si no, el error se quedaría: allí solo sube).
+ */
+export function dayOdo(odo, date, was = null) {
+  if (!(+odo > 0)) return;
+  const m = S.vehicle.maint, J = journal();
+  J.vehicle = S.vehicle.id;
+  if (+was > +odo) {
+    if (m && +m.odo === +was) { m.odo = +odo; m.odoDate = date; }
+    J.readings = (J.readings || []).filter(r => +r.odo !== +was);
+    if (+odo >= floorOdo(+was)) fixTrip(+was, +odo); // por debajo de lo anterior, el error es este número: la referencia no se toca
+  }
+  bumpOdo(odo, date);
+}
+/** ¿Es del vehículo activo el cuentakilómetros del diario? Sin saberse (diarios de antes), si es el único o si coinciden. */
+function ownOdo(J, last) {
+  if (!daysOf(J.id).some(d => +d.odo > 0)) return true; // sin días con cuentakilómetros: aún no es de ninguno
+  const known = S.vehicles.some(v => v.id === J.vehicle);
+  return known ? J.vehicle === S.vehicle.id : S.vehicles.length === 1 || +S.vehicle.maint.odo === last;
+}
+/**
+ * El cuentakilómetros puesto en Mantenimiento (odo: número o null): vale también para Hoy y En ruta. Si hoy ya está
+ * apuntado, cambia su día; si no, queda como lectura del diario, sin crear un día que falsee las medias. Si corriges a
+ * menos uno que venía de un día anterior, pregunta con ask(día) si se corrige también ese. El diario de otro de tus
+ * vehículos no se toca, y tampoco con un número menor que lo ya recorrido (una errata).
+ */
+export function maintOdo(odo, date, ask = () => true) {
+  const m = S.vehicle.maint, J = journal(), days = daysOf(J.id), last = odoNow()?.odo || 0;
+  const own = ownOdo(J, last), was = +m.odo || (own ? last : 0), day = days.find(d => d.date === date);
+  m.odo = odo; m.odoDate = date;
+  if (!own || !(odo > 0)) return;
+  J.vehicle = S.vehicle.id;
+  let past = [];
+  if (odo < last) {
+    if (was !== last || odo < floorOdo(was)) return;
+    past = days.filter(d => +d.odo === was && d !== day);
+    if (past.length && !ask(past[0])) return;
+    for (const d of past) d.odo = odo;
+    J.readings = (J.readings || []).filter(r => +r.odo !== was);
+    fixTrip(was, odo);
+  }
+  if (day) day.odo = odo;
+  else if (!past.length) J.readings = [...(J.readings || []).filter(r => r.date !== date && r.vehicle === J.vehicle), {odo, date, vehicle: J.vehicle}];
+}
 
 /** Dónde estás: el tramo elegido más lo recorrido desde entonces según el cuentakilómetros. */
 export function whereNow(R, P = tripSaved()) {
   const now = odoNow();
   // sin tramo elegido con cuentakilómetros, se cuenta desde la salida
-  const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: startOdo(daysOf(journal().id), S.settings.start)?.odo};
+  const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: daysOf(journal().id).some(d => +d.odo > 0) ? startOdo(odoDays(), startOf())?.odo : undefined};
   return {...position(R.legs, from, now), now, from};
 }
 
@@ -41,7 +98,7 @@ export function tripNumbers(R = compute(scn())) {
   const km0 = kmBefore(R.legs, i), kmIn = W.km - km0;
   const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) + boughtInLeg(R, i, kmIn) - litersBetween(R.legs, km0, W.km, rate));
   const fuel = real ? real.liters : plan;
-  const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
+  const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, startOf(), R.cal.at(-1)?.to) : [];
   const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;
   const toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
   return {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine: hasEngine(V)}; // en bici no hay litros, autonomía ni gasolineras

@@ -10,24 +10,25 @@ import {feedbackLine} from './feedback.js';
 const KEYS = {
   app: ['secciones', 'pestanas', 'escenario', 'instalar', 'cabecera', 'sugerir', 'flechas', 'ampliar', 'hq', 'aviso', 'estados'],
   panel: ['momento', 'cifras', 'compartir', 'mapa', 'dinero', 'avisos'],
-  mapa: ['buscar', 'mapa', 'grupo', 'sitios', 'paradas', 'listo', 'otros', 'propio', 'zonas', 'fuera', 'gpx', 'roadbook'],
+  mapa: ['buscar', 'mapa', 'grupo', 'sitios', 'paradas', 'listo', 'otros', 'propio', 'zonas', 'fuera', 'gpx', 'esqui', 'roadbook'],
   ruta: ['nombre', 'ficha', 'paradas', 'relieve', 'restricciones', 'camino', 'etapas', 'dias'],
   calendario: ['salida', 'fechas', 'recordatorios', 'clima', 'epoca', 'temporadas'],
   escenarios: ['botones', 'tabla', 'variables'],
   hoy: ['dia', 'gasto', 'mas', 'eldia', 'fotos', 'parte', 'calc', 'lista', 'medias'],
-  enruta: ['viento', 'avisos', 'seguridad', 'donde', 'conduccion', 'cifras', 'siguiente', 'combustible', 'sitios', 'terreno', 'frontera', 'listo', 'regreso', 'mantenimiento', 'tiempo', 'clima'],
+  enruta: ['ahora', 'viento', 'avisos', 'seguridad', 'donde', 'conduccion', 'cifras', 'siguiente', 'combustible', 'sitios', 'terreno', 'frontera', 'listo', 'regreso', 'mantenimiento', 'tiempo', 'clima', 'mas'],
   diario: ['diario', 'cifras', 'graficos', 'paises', 'dias', 'recorrida', 'exportar', 'compartir'],
   fronteras: ['lista'],
   papeles: ['lista', 'margen', 'emergencia', 'mascotas', 'radio', 'equipaje'],
-  presupuesto: ['cifras', 'hipotesis', 'parametros', 'paises', 'garantias', 'avisos', 'fuentes'],
+  presupuesto: ['cifras', 'ajustar', 'parametros', 'hipotesis', 'paises', 'garantias', 'avisos', 'fuentes'],
   gastos: ['cifras', 'apuntar', 'mas', 'calc', 'partidas', 'real', 'repartir', 'apuntes', 'importar'],
-  vehiculo: ['activo', 'tipo', 'ident', 'medidas', 'consumo', 'agua', 'factores', 'convoy'],
+  vehiculo: ['activo', 'basico', 'mas', 'ident', 'tipo', 'medidas', 'consumo', 'agua', 'factores', 'convoy'],
   combustible: ['plan', 'repostajes', 'opciones', 'comparar', 'ahorro', 'detalle', 'autonomia', 'donde', 'agua', 'convoy', 'paises', 'real', 'fuentes'],
   mantenimiento: ['km', 'plan', 'viaje', 'tareas', 'historial', 'talleres'],
-  paises: ['pais', 'seguridad', 'datos', 'fronteras', 'ferris', 'lugares', 'nuevo'],
+  paises: ['pais', 'seguridad', 'entrar', 'conducir', 'dinero', 'datos', 'fronteras', 'ferris', 'propios', 'lugares', 'nuevo'],
   datos: ['estados', 'base', 'tipos', 'pendientes', 'viejos', 'historico', 'notas'],
   ajustes: ['buscar', 'apariencia', 'accesibilidad', 'menu', 'conduccion', 'calculos', 'partidas', 'servicios', 'conexiones', 'perfiles', 'sincronizar',
     'copia', 'privacidad', 'fotos', 'movil', 'regiones', 'instalar', 'apoyo', 'admin', 'acerca'],
+  guardar: ['copia', 'movil', 'enviar', 'abrir'],
   foro: ['foro', 'temas'],
   libro: ['portada', 'mapa', 'paises', 'dias', 'archivo'],
   cuaderno: ['portada', 'ruta', 'notas', 'etapas', 'paises', 'fronteras', 'avisos', 'dinero', 'papeles', 'fuentes'],
@@ -66,7 +67,7 @@ export const titled = (id, text) => { const q = hq(id); return html`<h2>${item(i
  * y, al abrirlo, lo de dentro. Los bloques de body bajan de h2 a h3 y siguen plegados, cada uno con su título.
  */
 export const group = (id, text, body) => html`<section class="grp-s">${titled(id, text)}
-  <div class="grp-in">${raw(String(body).replace(/<(\/?)h2\b/g, '<$1h3'))}</div></section>`;
+  <div class="grp-in">${raw(String(html`${body}`).replace(/<(\/?)h2\b/g, '<$1h3'))}</div></section>`;
 
 /**
  * Pega cada «?» a la última palabra que le precede (envueltos en un .nobr), para que nunca salte solo a la línea

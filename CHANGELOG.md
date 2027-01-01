@@ -8,6 +8,40 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.374.0 · 2027-01-01
+- Visado de Mongolia y Bielorrusia al día: las dos han prorrogado la entrada sin visado de hasta 30 días, al menos hasta el 31-12-2027. En Mongolia sale como dato dudoso, porque las fuentes no coinciden en la fecha final. (PR 311)
+
+## 2.373.0 · 2027-01-01
+- El cuentakilómetros es uno solo: puesto en Hoy, en un repostaje o en Mantenimiento, cambia en todas partes, también en En ruta. Si corriges uno mal escrito, se corrige en todas. (PR 310)
+- La misma ficha para cualquier punto del mapa y de las listas: «🎯 Ir aquí», «＋ Añadir a la ruta» y, en «⋯», guardarlo en «Mis sitios», avisar al grupo o abrirlo en tu app de mapas. Ahora también en gasolineras, fronteras, paradas y avisos del grupo. (PR 310)
+- Borrar se hace siempre igual: dice «Borrar» y pregunta antes, también al volver al dato original. Puedes borrar los ferris, pasos y lugares que añadiste. (PR 310)
+
+## 2.372.0 · 2027-01-01
+- Nueva pantalla «Guardar y compartir», arriba de Ajustes: guardar una copia, pasar a otro móvil, enviar el viaje a alguien y abrir un archivo. «Abrir un archivo» reconoce cuál es (copia, diario, viaje, GPX, gastos…) y te dice qué va a cambiar antes de hacerlo. (PR 309)
+- La ficha de cada país se lee en cuatro preguntas: seguridad, entrar, conducir y dinero. Cada una responde sin abrirla (días de visado y de aduana, precio del combustible, cambio) y lo tuyo está en «Mis datos propios». Toca un dato para corregirlo o avisar de un error; la fuente sigue siempre a la vista. (PR 309)
+
+## 2.371.0 · 2027-01-01
+- «＋ Nueva ruta» lleva siempre a la misma pantalla, elijas lo que elijas: nombre, salida y llegada, paradas de en medio, fecha y días. Solo cambia lo que viene relleno, y hasta «Crear ruta» no se guarda nada. (PR 308)
+- Cada ruta tiene su propia fecha de salida: cambiarla en una ya no cambia las demás. Las que tienes conservan la de ahora. (PR 308)
+
+## 2.370.0 · 2027-01-01
+- Capa nueva «Pistas de esquí» en Mapa › Mapas y pistas: guarda las estaciones que quieras, una a una, y verás sus pistas con nombre y color y sus remontes, también sin conexión. Salen las cercanas a tu ruta y puedes buscar cualquier otra por su nombre. (PR 305)
+- Eliges qué se ve: esquí alpino, remontes, esquí de fondo, y travesía y raquetas. (PR 305)
+
+## 2.369.0 · 2027-01-01
+- Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla, con «Editar» y «Borrar». (PR 306)
+- Presupuesto sin multiplicadores: lo probable, si va bien y si va mal arriba, una línea por partida (sin las de 0 €) y los márgenes en palabras, como «gastos de vida, 10 % menos». Las casillas están en «Ajustar», en dos grupos. (PR 306)
+- En ruta abre con «Ahora»: la siguiente parada, si llegas con el combustible, la próxima frontera y el tiempo de hoy, sin abrir nada. Debajo, «Dormir aquí», «Sitios cerca» y «Emergencia», y todo lo demás en «Más». En el plan de regreso, lo primero es el número de emergencias. (PR 306)
+- Vehículo empieza por lo imprescindible: 8 datos (tipo, combustible, largo, ancho, alto, MMA, consumo y depósitos). El resto está en «Más datos», y lo que aún lleva el valor típico de tu tipo de vehículo sale marcado como «típico». (PR 306)
+
+## 2.368.1 · 2027-01-01
+- Al cambiar de ruta, «Apuntar gasto», Gastos, el historial de Mantenimiento y la calculadora de cambio proponen el país de salida y la moneda de la ruta nueva, no los del viaje anterior. (PR 307)
+- Un gasto ya apuntado se puede corregir entero: en Gastos › Apuntes, «✎ Editar» cambia el importe, la moneda, el país, la partida, la fecha, el pago y la nota. (PR 307)
+- Al elegir el país de un gasto, los de tu ruta salen los primeros y se propone su moneda. (PR 307)
+
+## 2.368.0 · 2027-01-01
+- Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
+
 ## 2.367.0 · 2027-01-01
 - La ruta de esquí en Andorra es ahora para coche normal: cinco días, uno para ir y otro para volver, con parada en Pina de Ebro, y cuatro noches de hotel o apartamento en El Tarter. Si pones tu máximo de km al día, manda el tuyo. (PR 303)
 

@@ -545,7 +545,7 @@ SAFETY_REV = ["MA", "MR", "DZ", "TN", "LY", "EG", "BE", "IE", "LV", "RO", "GE", 
 for c in SAFETY_REV:
     safety[c]["consulted"] = REV
     if f"maec_{c.lower()}" in sources: sources[f"maec_{c.lower()}"]["consulted"] = REV
-for k in ("wob", "wob_2812", "wob_at", "vn_mn", "vn_by", "novika_ru", "polis_kz", "wego_pk"): sources[k]["consulted"] = REV
+for k in ("wob", "wob_2812", "wob_at", "novika_ru", "polis_kz", "wego_pk"): sources[k]["consulted"] = REV
 for x in data:  # Mónaco y San Marino copian el combustible de Francia e Italia
     if x["source"] == "wob": x["consulted"] = REV
 
@@ -650,7 +650,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2027-01-01.3","generated":REV,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Ucrania, Bielorrusia, Rusia, Chipre, Malta, microestados, Japón, Corea del Sur, China, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán, Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria, Yemen), el subcontinente indio (India, Nepal, Pakistán), el sudeste asiático (Tailandia, Malasia, Laos, Camboya, Vietnam, Indonesia) y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2027-01-01.4","generated":REV,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Ucrania, Bielorrusia, Rusia, Chipre, Malta, microestados, Japón, Corea del Sur, China, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán, Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria, Yemen), el subcontinente indio (India, Nepal, Pakistán), el sudeste asiático (Tailandia, Malasia, Laos, Camboya, Vietnam, Indonesia) y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}

@@ -72,6 +72,34 @@ export default async () => {
     assert.match(await page.textContent('main'), /Real\/día/);
   });
 
+  await ok('cambiar de ruta cambia la moneda propuesta en Hoy, Gastos y la calculadora (de Marruecos a la de esquí)', async () => {
+    const was = await page.evaluate(async () => { // un diario aparte con un gasto en Marruecos y las dos rutas
+      const {S, DB, save, newScenario} = await import('./js/model.js'), {newJournal} = await import('./js/journal.js'), {render} = await import('./js/events.js');
+      const old = {active: S.active, journalId: S.journalId}, J = newJournal('Moneda');
+      const ma = {...newScenario(), id: 'tMA', name: 'Prueba Marruecos'}, ski = {...newScenario(DB.routes.find(r => r.id === 'R_AD_SKI')), id: 'tSKI', name: 'Prueba esquí'};
+      S.scenarios.push(ma, ski); S.journals.push(J); S.journalId = J.id; S.active = ma.id;
+      S.expenses.push({id: 'tMAD', journal: J.id, kind: 'gasto', date: '2026-12-20', country: 'MA', cat: 'vida', amount: 50, cur: 'MAD', rate: 10.9, eur: 4.6, rateKind: 'propio', scenario: ma.id});
+      await save(); render(); return old; });
+    const seen = async () => { const o = {}; for (const v of ['hoy', 'gastos']) { await go(v); o[v] = [await page.inputValue('#q_cur'), await page.inputValue('#q_c'), await page.inputValue('#cx_from')]; } return o; };
+    try {
+      assert.deepEqual(await seen(), {hoy: ['MAD', 'MA', 'MAD'], gastos: ['MAD', 'MA', 'MAD']});
+      await page.selectOption('#scnSel', 'tSKI'); await until(() => document.querySelector('#q_cur')?.value === 'EUR');
+      assert.deepEqual(await seen(), {hoy: ['EUR', 'ES', 'EUR'], gastos: ['EUR', 'ES', 'EUR']});
+      // el gasto ya guardado conserva lo suyo; «Editar» está a la vista y, al cambiar el país, propone su moneda
+      await page.click('.exp[data-id=tMAD] summary'); await page.click('[data-act=expEdit][data-id=tMAD]');
+      assert.deepEqual([await page.inputValue('#e_amt'), await page.inputValue('#e_cur'), await page.inputValue('#e_c')], ['50', 'MAD', 'MA']);
+      await page.selectOption('#e_c', 'AD'); assert.equal(await page.inputValue('#e_cur'), 'EUR');
+      await page.fill('#e_amt', '12,5'); await page.fill('#e_n', 'Forfait');
+      if (process.env.SHOT) { await page.locator('#ef').scrollIntoViewIfNeeded(); await page.screenshot({path: process.env.SHOT}); }
+      await page.click('#ef button.pri'); await until(() => !document.querySelector('#ef'));
+      assert.match(await page.textContent('.exp[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
+    } finally {
+      await page.evaluate(async was => { const {S, save} = await import('./js/model.js'); const J = S.journals.find(j => j.name === 'Moneda');
+        S.expenses = S.expenses.filter(e => e.journal !== J?.id); S.journals = S.journals.filter(j => j !== J);
+        S.scenarios = S.scenarios.filter(s => !['tMA', 'tSKI'].includes(s.id)); Object.assign(S, was); await save(); }, was);
+    }
+  });
+
   await ok('Hoy: repostaje con litros, cuentakilómetros y 📍 a la vista (también en iPhone)', async () => {
     await go('hoy');
     await page.context().grantPermissions(['geolocation']).catch(() => {}); // WebKit no siempre lo admite: se simula abajo
@@ -79,6 +107,15 @@ export default async () => {
     const fuel = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.filter(e => e.cat === 'combustible'));
     const before = (await fuel()).length;
     assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
+    assert.equal(await page.locator('#qf > .chips .chip').count(), 4, 'las 4 partidas que más usas, a la vista');
+    assert.ok(await page.locator('#qf details.fx .chip:not(.inc)').count() > 3, 'las demás, en «Más»');
+    // lo que se va a guardar, a la vista aunque «Más» esté cerrado: país, y en Gastos la fecha; sin fecha, hoy
+    await page.selectOption('#h_c', 'PT'); assert.match(await page.textContent('#h_cn'), /Portugal/);
+    await go('gastos'); await page.fill('#q_date', '2026-01-05'); await page.selectOption('#q_c', 'PT');
+    await page.waitForFunction(() => /5 ene 2026 · Portugal/.test(document.querySelector('#q_def').textContent));
+    await page.fill('#q_date', ''); await page.fill('#q_amt', '7.25'); await page.locator('#qf > .chips .chip:not([data-fuel])').first().click(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(async () => { const {S, save} = await import('./js/model.js'), {today} = await import('./js/util.js'), e = S.expenses.pop(); await save(); return e.amount === 7.25 && e.country === 'PT' && e.date === today(); }), 'sin fecha no se bloquea: se apunta con la de hoy');
+    await go('hoy');
     assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
     await page.fill('#q_amt', '120'); await page.check('#q_loc');
     await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
@@ -616,8 +653,9 @@ export default async () => {
     await go('mapa');
     const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
     await page.setInputFiles('#ioIn', {name: 'fav.csv', mimeType: 'text/csv', buffer: Buffer.from(`Name,Category,Latitude,Longitude\nFuente Fav,Water,${A.lat},${A.lon + 0.005}`)});
-    await page.waitForTimeout(400);
-    await page.locator('main li:has-text("Fuente Fav") [data-act=siteFav]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    // buscar y pulsar en un solo paso (un repintado en medio perdía el toque) y esperar al resultado, no un tiempo fijo
+    await until(() => { const b = [...document.querySelectorAll('main li')].find(x => x.textContent.includes('Fuente Fav'))?.querySelector('[data-act=siteFav]'); b?.click(); return !!b; });
+    await until(() => /\(1\)/.test(document.querySelector('#missitios summary')?.textContent));
     assert.match(await page.textContent('#missitios summary'), /Mis sitios \(1\)/);
     await page.click('#missitios summary');
     await page.fill('#missitios [data-ch=siteFavNote]', 'grifo detrás'); await page.dispatchEvent('#missitios [data-ch=siteFavNote]', 'change'); await page.waitForTimeout(300);
@@ -626,6 +664,7 @@ export default async () => {
     await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
     await page.$eval('#missitios', d => { d.open = true; }); // sigue abierta tras repintar
+    page.once('dialog', d => d.accept()); // con nota: pregunta
     await pick('#missitios [data-act=siteFav]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');

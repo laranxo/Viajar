@@ -17,10 +17,10 @@ import {fillPhotos} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
-import {actionBar, cols2} from '../components.js';
+import {actionBar, cols2, dangerItem} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {landButton} from '../landui.js';
-import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint} from '../stopsui.js';
+import {addStopForm, routeBar, stopsList, legSummary, legFields, movePoint, insertPoint} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
 import {quickIndexes, savedMaps, ownBaseLayer, reliefLayer} from '../basemap.js';
@@ -30,7 +30,7 @@ import {GROUP_KINDS} from '../groupalerts.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
-import {$, esc, fmt, fdate, toast, geoUrl, sure} from '../util.js';
+import {$, esc, fmt, fdate, toast, sure} from '../util.js';
 import {eur, pumpPrice} from '../money.js';
 import {loadPrices, pricesAlong, priceKind, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
@@ -44,13 +44,16 @@ import {pointAt} from '../rbedit.js';
 import {has as hasPro} from '../apoyo.js';
 import {rbEditing, rbEditor, rbButtons, rbStaleNote, rbGenPanel} from '../rbeditui.js';
 import {prepare} from '../follow.js';
-import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
-import {goLink, goalNow, goalName} from '../goalui.js';
+import {groupCard, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
+import {goalNow, goalName} from '../goalui.js';
+import {pointBtns} from '../pointui.js';
 import {fitDraw} from '../fitui.js';
 import {tripContext, refreshAhead} from './enruta.js';
-import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
+import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, SKI_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
 import {fillOffSites} from '../offsitesui.js';
+import {fillPistes, drawPistes, showStation} from '../pistesui.js';
+import {loadStations} from '../pistes.js';
 import {fillReady} from '../readyui.js';
 
 let map = null;
@@ -66,6 +69,8 @@ const isFull = () => !!S.settings.mapFull;
 let drawMe = null, follow = true, centered = false, wasNav = false, keep = false;
 /** Acercamiento con el que Navegar se centra en ti la primera vez: se ve la calle. */
 const NAV_ZOOM = 14;
+/** Acercamiento de «Ver» una estación de esquí: cabe casi entera y se distinguen las pistas. */
+const SKI_ZOOM = 13;
 /** Tu posición en Navegar: un punto o, si te mueves, una flecha que gira con el rumbo (las dos en el mismo dibujo). */
 const ME_ICON = '<i><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11"/><path d="M17 3 30 30 17 23 4 30Z"/></svg></i>'; // i18n: no (dibujo)
 /** Pestañas de la hoja del mapa a pantalla completa (nombre: map.tab.<id>). */
@@ -153,11 +158,13 @@ function sitesCard() {
 }
 
 /* ---------- Leaflet ---------- */
-const popupPlace = (p, add = true) => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}`
-  + `<br><a href="${geoUrl(p)}">${esc(t('map.openApp'))}</a> · ${goLink(p)}` +
-  (add ? '<br>' + addButton(p) : '');
+/** Ventana de un lugar: qué es, lo que se añada (more: HTML) y los botones de cualquier punto (o: opciones de pointBtns). */
+const popupPlace = (p, o, more = '') => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}`
+  + more + pointBtns(p, o);
 const toLatLng = coords => coords.map(([lon, lat]) => [lat, lon]);
 const dot = (L, lat, lon, color, r = 5, op = .95) => L.circleMarker([lat, lon], {radius: r, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: op, opacity: Math.min(1, op + .05)});
+/** Hueco sobre una ficha del mapa: que su ✕ no quede debajo del botón de las capas (arriba a la derecha). */
+const POPUP_TOP = 62;
 /** Opacidad de los sitios con dato viejo en el mapa. */
 const OLD_OPACITY = .35;
 const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forEach(c => c.p.forEach(poly => {
@@ -177,10 +184,11 @@ function buildLayers(L) {
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${fdate(p.consulted)})</span>`.toString()
-      + gaAtSite(p) + '<br>' + gaLink({...p, name: '⛽ ' + p.name}))));
+      + gaAtSite(p) + pointBtns({...p, name: '⛽ ' + p.name}))));
   pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
-    .bindTooltip(esc(t('map.priceTip', {name: p.name, v: pumpPrice(p), date: fdate(p.date)}) + ' · '
-      + (PRICE_SRC[p.src]?.short || PRICE_SRC[p.src]?.name || '') + (priceKind(p.c) === 'unofficial' ? ` · ${t('fuel.src.tag')}` : '')))));
+    .bindPopup(`⛽ ${esc(t('map.priceTip', {name: p.name, v: pumpPrice(p), date: fdate(p.date)}) + ' · '
+      + (PRICE_SRC[p.src]?.short || PRICE_SRC[p.src]?.name || '') + (priceKind(p.c) === 'unofficial' ? ` · ${t('fuel.src.tag')}` : ''))}`
+      + gaAtSite(p) + pointBtns({...p, name: '⛽ ' + p.name}))));
   const sc = scn(), drawn = new Set(legsToDraw(R.legs));
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry', line = o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]];
@@ -199,10 +207,11 @@ function buildLayers(L) {
   stopsOf(sc).forEach((id, i) => at.set(id, [...at.get(id) || [], i]));
   at.forEach((ii, id) => {
     const p = place(id); if (!p) return;
-    const del = ii.map(i => `<span data-s="${i}"><button class="sm" data-act="stopDel">${esc(ii.length > 1 ? t('stops.delN', {n: i + 1}) : t('stops.del'))}</button></span>`).join(' ');
+    const extra = [html`<button class="sm" data-act="moveStart">✥ ${t('stops.moveCenter')}</button>`,
+      ...ii.map(i => html`<span data-s="${i}">${dangerItem('stopDel', ii.length > 1 ? t('stops.delN', {n: i + 1}) : t('stops.del'))}</span>`)];
     const label = ii.map(i => i + 1).join('·');
     route.addLayer(L.marker([p.lat, p.lon], {draggable: true, zIndexOffset: 500, icon: L.divIcon({className: 'stopnum', html: label, iconSize: [Math.max(24, 10 + 7 * label.length), 24]})})
-      .bindPopup(`<div data-s="${ii[0]}" data-all="${ii.join(',')}">${popupPlace(p, false)}<br><button class="sm" data-act="moveStart">${esc(t('stops.moveCenter'))}</button> ${del}</div>`)
+      .bindPopup(`<div data-s="${ii[0]}" data-all="${ii.join(',')}">${popupPlace(p, {stop: true, extra})}</div>`)
       .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return movePoint(ii, lat, lng); })); // i18n: no (evento de Leaflet)
   });
   allPlaces().forEach(p => places.addLayer(dot(L, p.lat, p.lon, p.type === 'puerto' ? COLORS.ferry : p.type === 'frontera' ? COLORS.open : COLORS.city, p.type === 'frontera' ? 6 : 5).bindPopup(popupPlace(p))));
@@ -213,7 +222,8 @@ function buildLayers(L) {
   });
   DB.borders.forEach(b => {
     const p = allPlaces().find(x => x.type === 'frontera' && (x.country === b.a || x.country === b.b) && b.name.toLowerCase().includes(x.name.split(' ')[0].toLowerCase()));
-    if (p) borders.addLayer(L.circleMarker([p.lat, p.lon], {radius: 10, color: b.status === 'abierta' ? COLORS.open : COLORS.closed, weight: 3, fillOpacity: 0}).bindPopup(`<b>${esc(b.name)}</b>: ${esc(b.status)}<br>${esc(b.notes)}`));
+    if (p) borders.addLayer(L.circleMarker([p.lat, p.lon], {radius: 10, color: b.status === 'abierta' ? COLORS.open : COLORS.closed, weight: 3, fillOpacity: 0})
+      .bindPopup(`<b>${esc(b.name)}</b>: ${esc(b.status)}<br>${esc(b.notes)}` + pointBtns({...p, name: b.name})));
   });
   const prices = {};
   Object.keys(DB.countries).forEach(c => { const pl = allPlaces().find(p => p.country === c && p.region !== 'sahara'); if (pl) { const d = fuelEur(pl); if (d.flag !== 'supuesto') prices[c] = d.eur; } });
@@ -227,7 +237,8 @@ function buildLayers(L) {
     fitDraw(L, user, ly, toLatLng); // 🚦 trozos dudosos y no aptos para tu vehículo, encima
     if (ly.recOn) recDraw = {L, group: user, lines, color, id: ly.id}; // la que se graba crece con cada lectura (gpsMark)
     ly.pts.forEach(p => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
-      .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}) + markExtra(p, S.layers.indexOf(ly)))));
+      .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'},
+        {extra: p.at ? [dangerItem('markDel', t('mark.del'), `data-i="${S.layers.indexOf(ly)}" data-at="${+p.at}"`)] : []}, markExtra(p)))));
   });
   drawGoal(L, user);
   return g;
@@ -242,9 +253,8 @@ function drawGoal(L, group) {
     .bindTooltip(esc(goalName(gl))));
 }
 
-/** Lo de un punto marcado en Navegar: su foto, su nota de voz y quitarlo. */
-const markExtra = (p, i) => p.at ? `${p.photo ? `<br><img class="mark-ph" data-ph="${esc(p.photo)}" alt="">` : ''}${p.audio ? `<br><audio controls data-au="${esc(p.audio)}"></audio>` : ''}`
-  + `<br><button class="sm" data-act="markDel" data-i="${i}" data-at="${+p.at}">${esc(t('mark.del'))}</button>` : '';
+/** Lo de un punto marcado en Navegar: su foto y su nota de voz. */
+const markExtra = p => p.at ? `${p.photo ? `<br><img class="mark-ph" data-ph="${esc(p.photo)}" alt="">` : ''}${p.audio ? `<br><audio controls data-au="${esc(p.audio)}"></audio>` : ''}` : '';
 /** La pista que se graba: lo necesario para alargar su última línea con cada lectura sin rehacer el mapa. */
 let recDraw = null;
 
@@ -286,15 +296,15 @@ export async function after() {
   if (!el) return;
   if (full) liftCorners();
   // solo cambió la hoja, o Navegar sigue (otro tramo, avisos nuevos): el mismo mapa en su sitio nuevo, sin rehacer sus capas
-  if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillReady(); fillZones(); fillMaps(); fillOffSites(); } return; }
-  fillReady(); fillZones(); fillOffSites(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
+  if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillReady(); fillZones(); fillMaps(); fillOffSites(); fillPistes(); } return; }
+  fillReady(); fillZones(); fillOffSites(); fillPistes(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
   // librerías solo al abrir Mapa (A-15), a la vez que lo demás; el índice de mapas sin esperar a la red
   const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
   const P = pw = powerOpts();
-  const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, P.relief ? reliefLayer(L, rel, RELIEF_LAYER) : null]);
+  const [mine, own, shade, ski] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, P.relief ? reliefLayer(L, rel, RELIEF_LAYER) : null, loadStations()]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; stopPaint(); map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
   recDraw = null;
@@ -328,11 +338,15 @@ export async function after() {
   }
   bases[chosen].addTo(map);
   // capas que no existían cuando guardaste tu elección: se ven si van por defecto
-  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER && n !== GROUP_LAYER);
+  const known = S.settings.mapLayersAll || LAYERS.filter(n => ![SITES_LAYER, GROUP_LAYER, SKI_LAYER].includes(n));
   const layers = buildLayers(L);
+  drawPistes(L, layers[SKI_LAYER], ski);
   if (shade) layers[RELIEF_LAYER].addLayer(shade);
   const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
-  Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
+  // las pistas de esquí, debajo de todo lo demás: la última que se pone tapa a las otras y se lleva los toques
+  const order = [SKI_LAYER, ...LAYERS.filter(n => n !== SKI_LAYER)];
+  order.forEach(n => { if (visible.includes(n)) layers[n].addTo(map); });
+  map.on('overlayadd', e => { if (e.layer === layers[SKI_LAYER]) order.slice(1).filter(n => map.hasLayer(layers[n])).forEach(n => layers[n].eachLayer(l => l.bringToFront?.())); }); // i18n: no (evento)
   // el control de capas enseña los nombres en el idioma actual; lo guardado son los identificadores
   const named = (o, name) => Object.fromEntries(Object.entries(o).map(([id, l]) => [name(id), l]));
   const lc = L.control.layers(named(bases, baseName), named(layers, layerName)).addTo(map);
@@ -344,6 +358,13 @@ export async function after() {
   L.control.scale({metric: !imperial(S.settings), imperial: imperial(S.settings)}).addTo(map);
   map.on('popupopen tooltipopen', e => localizeDom((e.popup || e.tooltip).getElement(), S.settings)); // i18n: no (eventos) · millas, galones…
   // fotos y voz de los puntos marcados
+  L.Popup.mergeOptions({autoPanPaddingTopLeft: [5, POPUP_TOP]});
+  // al abrir el «⋯» de una ficha, crece hacia arriba: si se sale del mapa, se baja lo justo
+  map.on('popupopen', e => e.popup.getElement()?.addEventListener('toggle', ev => { // i18n: no (eventos)
+    if (!ev.target.open || !map) return;
+    const over = map.getContainer().getBoundingClientRect().top + POPUP_TOP - e.popup.getElement().getBoundingClientRect().top;
+    if (over > 0) map.panBy([0, -over]);
+  }, true));
   map.on('popupopen', e => { const el = e.popup.getElement(); if (el?.querySelector('[data-ph],[data-au]')) fillPhotos(el); }); // i18n: no (evento)
   map.on('baselayerchange', e => { S.settings.mapBase = Object.keys(bases).find(id => bases[id] === e.layer) || null; save(); });
   map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); S.settings.mapLayersAll = LAYERS; save(); }); // i18n: no (eventos)
@@ -361,9 +382,7 @@ export async function after() {
   // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
   map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`
-      + ` · ${goLink({lat, lon})}<br>${landButton({lat, lon})}`
-      + `<br>${gaLink({lat, lon})}`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b>${pointBtns({lat, lon}, {ends: true})}${landButton({lat, lon})}`).openOn(map);
   });
   // pantalla completa; en Navegar, ◎ vuelve a seguir tu posición
   const button = (act, text, label) => L.Control.extend({onAdd: () => { const b = L.DomUtil.create('button', 'leaflet-bar mapfull-btn'); b.type = 'button'; b.dataset.act = act; // i18n: no (clase CSS)
@@ -439,7 +458,7 @@ function drawGps(f) {
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {
   const m = L.marker([p.lat, p.lon], {draggable: true, autoPan: true, zIndexOffset: 1000, icon: new L.Icon.Default({className: 'placefix'})}).addTo(map); // encima de su número de parada
-  m.bindPopup(popupPlace(p) + `<br><span class="small">${esc(t('map.dragPlace'))}</span>`).openPopup();
+  m.bindPopup(popupPlace(p, {}, `<br><span class="small">${esc(t('map.dragPlace'))}</span>`)).openPopup();
   m.on('dragend', () => { // i18n: no (evento de Leaflet)
     const {lat, lng} = m.getLatLng();
     movePlace(p.id, +lat.toFixed(5), +lng.toFixed(5));
@@ -478,6 +497,15 @@ on('click', 'rbPrint', el => {
 });
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });
 on('click', 'mapTab', el => { const k = el.dataset.k; sheetOpen = !(sheetOpen && tab === k); tab = k; keep = true; render(); }); // la pestaña abierta, otra vez: se pliega
+// «Ver» una estación guardada (js/pistesui.js): el mapa en ella, sin la hoja encima
+on('click', 'skiSee', async el => {
+  const c = [+el.dataset.lat, +el.dataset.lon], go = () => map?.setView(c, SKI_ZOOM, {animate: false});
+  if (!map) return;
+  // con la capa apagada o sin nada elegido de lo que tiene, el mapa saldría vacío
+  if (showStation(el.dataset.kinds.split(','))) { lastView = {c, z: SKI_ZOOM}; go(); await commit(); }
+  go();
+  if (isFull()) { sheetOpen = false; keep = true; render(); } else $('#lmap').scrollIntoView({block: 'center'});
+});
 on('click', 'navFollow', () => { follow = true; centered = false; if (fresh()) drawMe?.(fix); });
 on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.split(',').map(Number); map?.closePopup(); render(); });
 on('click', 'moveCancel', () => { moving = null; render(); });

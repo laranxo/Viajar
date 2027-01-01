@@ -4,11 +4,12 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
-import {ccur, startCountry} from '../countries.js';
-import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
+import {ccur, cname} from '../countries.js';
+import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, suggested, tripMark, daily, averages, planLifePerDay, dayReport} from '../journal.js';
 import {expenseCats, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
+import {odoDays, dayOdo} from '../tripnow.js';
 import {quickForm} from '../quickexp.js';
 import {calcCard} from '../fxcalc.js';
 import {compressDay, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
@@ -19,7 +20,7 @@ import {readExif, placeByTime} from '../exif.js';
 import {storageSpace} from '../restore.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
-import {kpi, options, countryOptions} from '../components.js';
+import {kpi, options, routeCountryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -31,38 +32,45 @@ let date = null, spot = null;
 
 /** Pinta Hoy: apuntar un gasto o repostaje, el día (km, noche, nota), parte, calculadora y lo apuntado hoy. */
 export function view() {
-  const J = journal(), st = S.settings, d0 = date ||= today(), sc = journalScn(J);
-  const E = entriesOf(J.id), D = daysOf(J.id), last = lastUsed(E, D);
-  const day = daysWithKm(D).find(d => d.date === d0), prev = daysWithKm(D).filter(d => d.date < d0 && d.odo).at(-1);
-  // sin nada apuntado: el país de salida de la ruta del viaje (no uno fijo)
-  const country = day?.country || last.country || startCountry(sc), cur = last.country === country && last.cur ? last.cur : ccur(country);
+  const J = journal(), st = S.settings, d0 = date ||= today();
+  const E = entriesOf(J.id), D = daysOf(J.id), last = suggested(E, D, undefined, d0);
+  const day = daysWithKm(D).find(d => d.date === d0);
+  // un día pasado, su país; hoy, lo que propone la ruta en uso (aunque el día se guardara antes de cambiar de ruta)
+  const country = d0 !== today() && day?.country || last.country, cur = last.country === country ? last.cur : ccur(country);
   const list = E.filter(e => e.date === d0), ex = list.filter(e => e.kind !== 'ingreso');
   const isToday = d0 === today();
+  // el cuentakilómetros puesto en Mantenimiento cuenta igual que el de un día (odoDays)
+  const K = daysWithKm(odoDays(J)), kday = K.find(d => d.date === d0), kprev = K.filter(d => d.date < d0 && d.odo).at(-1);
+  // los km del día, desde el último día apuntado: los mismos que dará Diario
+  const logged = D.filter(d => d.date < d0 && d.odo).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const km = logged && kday?.odo > logged.odo ? kday.odo - logged.odo : null;
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
   ${outingAsk()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>
     ${kpi(eur(sum(ex.map(e => e.eur))), t('hoy.spent', {n: ex.length}))}
-    ${kpi(day?.km != null ? fmt(day.km) + ' km' : '—', t('hoy.driven'))}
+    ${kpi(km != null ? fmt(km) + ' km' : '—', t('hoy.driven'))}
     ${hq('hoy.dia', true)}
   </div>
 
   <h2>${t('hoy.add')} ${hq('hoy.gasto')}</h2>
-  ${quickForm({J, date: d0, country, cur, last, odo: day?.odo || prev?.odo || '', city: day?.place?.name || '', more: 'hoy.mas'})}
+  ${quickForm({J, date: d0, country, cur, last, odo: kday?.odo || kprev?.odo || '', city: day?.place?.name || '', more: 'hoy.mas'})}
   ${calcCard(country, 'hoy.calc')}
 
   <h2>${t('hoy.theDay')} ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
-    <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${day?.odo || ''}" placeholder="${prev?.odo ? t('hoy.odoPrev', {n: prev.odo}) : ''}"></div>
-    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c">${countryOptions(country)}</select></div>
+    <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo"
+      value="${kday?.odo || ''}" placeholder="${kprev?.odo ? t('hoy.odoPrev', {n: kprev.odo}) : ''}"></div>
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
+    <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
+    <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, day?.country || country)}</summary><div class="row">
+    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c" data-ch="dayCountry">${routeCountryOptions(day?.country || country)}</select></div>
     <div><label for="h_name">${t('hoy.site')}</label><input id="h_name" value="${day?.place?.name || ''}" placeholder="${t('hoy.siteEg')}"></div>
     <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? t('hoy.loc.saved') : t('hoy.loc.take')}</button></div>
     <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><textarea id="h_n" rows="3" maxlength="${NOTE_MAX}">${day?.notes || ''}</textarea></div>
     ${dayPhotos(day)}
-    <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div>
-  </div></form>
+    </div></details></form>
 
   <h2>${isToday ? t('hoy.listToday', {n: list.length}) : t('hoy.listDay', {n: list.length})} ${hq('hoy.lista')}</h2>
   ${list.length ? html`<div class="card"><ul class="hoy-list">${list.map(e => html`<li class="${e.kind === 'ingreso' ? 'inc' : ''}">
@@ -73,6 +81,13 @@ export function view() {
   ${pace(J, E, D, d0, st)}
   <div class="btns"><a class="btn" href="#gastos">${t('hoy.allExp')}</a><a class="btn" href="#diario">${t('hoy.diary')}</a></div>`;
 }
+
+/** ¿Está abierto «Más» de «El día»? Se mira en la pantalla de ahora: al repintar (una foto, la ubicación) sigue como estaba. */
+const moreOpen = () => $('#hf details.fx')?.open; // i18n: no (selector)
+/** Lo que se guardará con «Más» cerrado, en su título: el país y, si ya los hay, el sitio, la nota y las fotos. */
+const dayHas = (day, country) => { const n = day?.photos?.length;
+  return html` <b>· <span id="h_cn">${cname(country)}</span>${[day?.place?.name, day?.notes && '📝', n && `📷 ${n}`].filter(Boolean).map(x => ` · ${x}`)}</b>`; };
+on('change', 'dayCountry', el => { $('#h_cn').textContent = cname(el.value); });
 
 /** Largo máximo del texto del día: da para una página del diario (D-06) sin hacer pesado el estado. */
 export const NOTE_MAX = 4000;
@@ -170,28 +185,24 @@ on('click', 'hoySpot', async el => {
   if (!spot) toast(t('hoy.locFail'));
   render();
 });
-/** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe) y lo devuelve. */
+/** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe), con su cuentakilómetros en toda la app, y lo devuelve. */
 function formDay() {
-  const d = saveDay(S.days, {journal: journal().id, date, odo: +$('#h_odo').value || null, country: $('#h_c').value,
+  const odo = +$('#h_odo').value || null, was = odoDays().find(d => d.date === date)?.odo;
+  const d = saveDay(S.days, {journal: journal().id, scenario: tripMark(date), date, odo, country: $('#h_c').value,
     place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}});
   d.notes = $('#h_n').value.trim().slice(0, NOTE_MAX); // el cuadro manda: también se puede dejar vacío
   spot = null;
+  dayOdo(odo, date, was);
   return d;
 }
-/** Guarda «El día» con lo que hay en el formulario. Devuelve el cuentakilómetros puesto (o null). */
-function storeDay() {
-  const odo = +$('#h_odo').value || null;
-  formDay();
-  bumpOdo(odo, date);
-  return odo;
-}
 on('submit', 'hoyDay', () => {
-  toast(storeDay() ? t('hoy.savedOdo') : t('hoy.savedNoOdo'));
+  toast(+$('#h_odo').value ? t('hoy.savedOdo') : t('hoy.savedNoOdo'));
+  formDay();
   return commit();
 });
 // «Guardar y enviar parte»: guarda el día y lo manda por WhatsApp, SMS… (lo elige el viajero en su móvil)
 on('click', 'hoyReport', async () => {
-  storeDay();
+  formDay();
   await commit();
   const J = journal(), day = daysWithKm(daysOf(J.id)).find(d => d.date === date);
   const r = await shareText(dayReport(day, J), t('hoy.report'));

@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
 import {t, has, dbText, locale} from './i18n.js';
-import {DB, S, allPlaces, doubt} from './model.js';
+import {DB, S, allPlaces, doubt, scn, routeCountries} from './model.js';
 import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
@@ -37,7 +37,7 @@ export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st
 /** Fiabilidad de una fuente (alta, media, baja) en el idioma actual; si no es una de esas, tal cual. */
 export const rel = r => (r && has(`rel.${r}`) ? t(`rel.${r}`) : r) || '—';
 /** «875,00 MAD (≈ 81,02 €)» (js/money.js) en sus dos partes: la cifra y, si la lleva, la equivalencia en tu moneda. */
-const splitRef = v => typeof v === 'string' ? v.split(/ (?=\(≈ )/) : [v];
+export const splitRef = v => typeof v === 'string' ? v.split(/ (?=\(≈ )/) : [v];
 /** Importe en una tabla: la equivalencia en tu moneda, en su propia línea, y ninguna de las dos cifras partida. */
 export const amount = value => {
   const [main, ref] = splitRef(value);
@@ -77,7 +77,7 @@ export const dangerItem = (act, label, attrs = '') => html`<button class="sm dan
  */
 export function fitMenu(e) {
   const d = e.target;
-  if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
+  if (!d.matches?.('details.smenu') || !d.open || d.closest('.leaflet-popup')) return; // i18n: no (selector) · en una ficha del mapa se abre dentro de ella
   const m = d.querySelector('.menu'); // i18n: no (selector)
   if (getComputedStyle(m).position === 'fixed') return; // en Navegar, hoja abajo: ya cabe (app.css)
   m.style.translate = ''; d.classList.remove('up');
@@ -167,15 +167,21 @@ export const placeOptions = (sel, filter = () => true) => options(allPlaces().fi
 /** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
 export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countries).concat(extra).map(c => [c, cname(c)]), sel);
 
+/** Las mismas, con los países de la ruta en uso los primeros: para apuntar o corregir un gasto sin buscar en toda la lista. */
+export function routeCountryOptions(sel) {
+  const route = [...new Set(routeCountries(scn()))].filter(c => DB.countries[c]);
+  return options([...new Set([...route, ...Object.keys(DB.countries), ...sel ? [sel] : []])].map(c => [c, cname(c)]), sel);
+}
+
 /** Atributos de un campo de números: texto con teclado decimal (un type=number pierde «12,5» en muchos móviles), leído con toNum (C-02, C-03). */
 export const NUM_INPUT = raw('type="text" inputmode="decimal" autocomplete="off" data-num'); // i18n: no
 
 /**
  * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]); long: texto a todo el
  * ancho de la fila (nombres, direcciones); url: dirección web; area: texto de varias líneas (notas), los dos también a todo el ancho.
- * attrs: atributos extra ya preparados, p. ej. data-ch.
+ * attrs: atributos extra ya preparados, p. ej. data-ch. note: marca corta junto a la etiqueta («típico»).
  */
-export function field(key, label, value, type = 'number', opts = [], attrs = '') {
+export function field(key, label, value, type = 'number', opts = [], attrs = '', note = '') {
   const id = 'f_' + uid();
   const input = type === 'select'
     ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${options(opts, value)}</select>`
@@ -184,7 +190,7 @@ export function field(key, label, value, type = 'number', opts = [], attrs = '')
       : type === 'area'
         ? html`<textarea id="${id}" data-k="${key}" rows="3" ${raw(attrs)}>${value ?? ''}</textarea>`
         : html`<input id="${id}" data-k="${key}" type="${type === 'long' ? 'text' : type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
-  return html`<div${['long', 'area', 'url'].includes(type) ? raw(' class="wide-field"') : ''}><label for="${id}">${label}</label>${input}</div>`;
+  return html`<div${['long', 'area', 'url'].includes(type) ? raw(' class="wide-field"') : ''}><label for="${id}">${label}${note ? html` <span class="typ">${note}</span>` : ''}</label>${input}</div>`;
 }
 /**
  * Botones de elegir uno (.seg) con su título encima, como un campo: así cada grupo se distingue del de al lado.

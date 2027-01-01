@@ -67,7 +67,8 @@ aquí** en su grupo.
 | `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |
 | `js/odo.js` | Cuentakilómetros parcial con − y +, cronómetro y brújula hacia el siguiente punto del modo conducción (fase 4 de Navegar; sin conexión). |
 | `js/goal.js` | Ir hacia un punto por rumbo y distancia, y qué hacer al salirte de una pista (volver por lo más corto o seguir hasta su siguiente punto); sin conexión ni DOM. |
-| `js/goalui.js` | «🎯 Ir aquí» en las fichas del mapa, el destino guardado en este móvil y su camino por carretera (OSRM u ORS, con conexión). |
+| `js/pointui.js` | La ficha de cualquier punto del mapa, igual en todas partes: 🎯 Ir aquí, ＋ Añadir a la ruta y, en «⋯», ☆, 📢, 📍 y lo propio. |
+| `js/goalui.js` | El destino de «🎯 Ir aquí»: el guardado en este móvil y su camino por carretera (OSRM u ORS, con conexión). |
 | `js/fit.js` | ¿Puede ir tu vehículo por una pista? Apto, dudoso, no apto o sin dato por trozos, con smoothness, tracktype, ancho y los límites de OSM (sin conexión ni DOM). |
 | `js/fitui.js` | «🚦 ¿Apta para mi vehículo?» en Mapas y pistas, los trozos en ámbar y rojo en el mapa y el siguiente en Navegar. |
 | `js/power.js` | Potencia del móvil para el mapa: Ligero, Normal o Completo (automático por núcleos, memoria, ahorro de datos, batería y tirones al pintar; se puede forzar en Ajustes). |
@@ -150,6 +151,8 @@ aquí** en su grupo.
 | `js/osmnet.js` | Sitios por la ruta, gasolineras, tiendas y talleres y restricciones, de los archivos por país (`sitefiles.js`) o, si fallan, de Overpass; y, solo de Overpass, tipo de camino y «¿Puedo dormir aquí?». |
 | `js/offsitesui.js` | Mapa › «Sitios sin conexión»: guardar y quitar países enteros (sitios, gasolineras y talleres). |
 | `js/sitefiles.js` | Archivos de sitios, gasolineras, talleres y límites por país y categoría en Hugging Face (`Laranxo/viajar-sitios`, workflow Sitios): cuáles pisa la ruta, descarga y limpieza; y los países guardados enteros (IndexedDB, `pois:`). |
+| `js/pistes.js` | Pistas de esquí y remontes por estación en Hugging Face (`Laranxo/viajar-pistas`, workflow Pistas): lista de estaciones, cuáles están cerca, buscarlas, guardarlas (IndexedDB, `pistas:`) y leerlas. |
+| `js/pistesui.js` | Mapa › «Pistas de esquí»: qué tipos se ven, guardar y quitar estaciones, y dibujarlas en su capa. |
 | `js/pumpprices.js` | Precio de cada gasolinera de España (del Ministerio), Francia, Italia, Eslovenia, Islandia y Reino Unido (archivos de Hugging Face) (D-11): los guarda en IndexedDB y da la más barata cerca de un punto, las de la ruta y las baratas de la carretera donde puede parar el plan (`roadStops`). |
 | `js/weathernet.js` | Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC, EFFIS). |
 | `js/basemap.js` | Mapa propio y relieve en PMTiles desde Hugging Face, por rangos o descargados. |
@@ -171,7 +174,8 @@ aquí** en su grupo.
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
 | `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
-| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): vacía, copia de la actual o una ya hecha; la usa también el primer uso. |
+| `js/routeformui.js` | Pantalla «Nueva ruta», igual para los tres botones: borrador con nombre, salida y llegada, paradas, fecha y días, y «Crear ruta». |
+| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): los tres botones (vacía, copia de la actual o una ya hecha); la usa también el primer uso. «Mis rutas» (Ruta): las guardadas, con sus km y días, para cambiar de una a otra. |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15) y evita que Leaflet repinte un mapa ya quitado. |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |
@@ -179,6 +183,7 @@ aquí** en su grupo.
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
 | `js/routezones.js` | Qué zonas de los mapas detallados pisa la ruta (`routeZoneTest`). |
 | `js/metered.js` | Pregunta antes de una descarga grande con datos móviles o ahorro de datos (`okBig`). |
+| `js/openfile.js` | Qué es un archivo por lo que lleva dentro (`inspect`) y qué trae, sin cambiar nada; lo usa Guardar y compartir. |
 | `js/readyui.js` | El bloque «Preparar sin conexión» de Mapa y En ruta: rellena la lista y baja lo que falta, diciendo por dónde va. |
 | `js/ready.js` | «Preparar sin conexión» (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
 | `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
@@ -220,6 +225,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
 | `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
 | `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
+| `js/views/guardar.js` | (Ajustes, sin pestaña: botón arriba de Ajustes) Guardar y compartir: copia, otro móvil, enviar el viaje y abrir cualquier archivo. |
 | `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
 | `js/quickexp.js` | Formulario rápido de apuntar gasto o ingreso (`quickForm`), el mismo en Hoy y en Gastos (en Gastos con fecha, km y noche). |

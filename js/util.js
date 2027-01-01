@@ -136,6 +136,8 @@ export const parseValue = v => {
  * what: su nombre, si lo tiene; sin él, «¿Borrarlo?». Devuelve true si se confirma.
  */
 export const sure = what => confirm(what ? t('u.delAsk', {what}) : t('u.delAskThis'));
+/** Pregunta antes de tirar tus cambios y volver al dato de la base («Volver al original»). */
+export const sureReset = () => confirm(t('u.resetAsk'));
 
 let toastTimer;
 /** Aviso breve abajo, de dos líneas como mucho (Manu 2026-12-22). fb = {kind, about, label}: añade un botón que abre «Sugerir o avisar» (feedback.js) y dura más. */
