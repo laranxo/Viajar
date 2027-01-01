@@ -160,7 +160,7 @@ de `js/valid.js` y no guarda nada absurdo. Cualquier fallo de un manejador, sín
 |---|---|
 | `v` | Versión de la forma del estado (`STATE_VERSION` en `migrate.js`). |
 | `vehicles`, `vehicleId` | Vehículos y el activo (`S.vehicle` es un *getter*). |
-| `scenarios`, `active` | Escenarios (ruta como tramos `legs`, días por país) y el activo (`scn()`). |
+| `scenarios`, `active` | Rutas (tramos `legs`, días por país, fecha) y la activa (`scn()`). Cada una lleva lo suyo: `budget`, `nights`, `vehicle` y su diario (`journals[].scenario`). La activa se cambia solo con `useRoute()`; el vehículo, con `useVehicle()`. |
 | `settings` | Ajustes: moneda, valores por defecto, hipótesis del presupuesto, pantallas y bloques ocultos, plegados… |
 | `journals`, `journalId`, `days`, `expenses` | Diarios de viaje, días registrados y apuntes de gastos e ingresos. |
 | `overrides`, `edit`, `custom*` | Correcciones y añadidos del usuario sobre la base (nunca se escribe en `db.json`). |

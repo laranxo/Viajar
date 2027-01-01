@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Datos de enero al día: precio del gasóleo y de la gasolina en la Unión Europea, Marruecos, Mauritania, Túnez y Egipto, visados y su coste, ferris a Marruecos, Túnez y Argelia, y 12 fichas de seguridad del Ministerio de Asuntos Exteriores. (PR 313)
 - Aviso rojo si tu ruta pasa por Guerguerat: Exteriores no recomienda ir por tierra de Marruecos a Mauritania. (PR 313)
 
+## 2.375.0 · 2027-01-01
+- Cada ruta es ahora un viaje entero: lleva su diario, sus gastos, su presupuesto («Dinero disponible» y cómo duermes) y su vehículo. Al elegir otra, cambia todo; al volver, sigue como estaba. (PR 312)
+- Lo que ya tenías apuntado no se mueve solo: la app te pregunta una vez de qué ruta es, en Hoy, Gastos y Diario. Si no son de ninguna, los dejas aparte. (PR 312)
+- En «✎ Editar» de un gasto puedes pasarlo a otra ruta. (PR 312)
+
 ## 2.374.0 · 2027-01-01
 - Visado de Mongolia y Bielorrusia al día: las dos han prorrogado la entrada sin visado de hasta 30 días, al menos hasta el 31-12-2027. En Mongolia sale como dato dudoso, porque las fuentes no coinciden en la fecha final. (PR 311)
 

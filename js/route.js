@@ -1,7 +1,7 @@
 // La ruta de un escenario como lista de paradas. Se guarda como tramos seguidos (legs[i].b === legs[i + 1].a), que es lo
 // que usan los cálculos; aquí se editan las paradas y se rehacen los tramos conservando los datos de los que no cambian
 // (km, peaje, ferri, tipo de vía, noches y visita en la llegada, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
-import {place, newScenario} from './model.js';
+import {place, newScenario, scn, keepJournals, settleTrip} from './model.js';
 import {findFerry} from './geo.js';
 import {haversine, KM_LAT, kmLon, uid} from './util.js';
 
@@ -168,7 +168,9 @@ export const applyRoute = (sc, r = null) => replaceRoute(sc, r ? newScenario(r) 
 /** Lo mismo con una ruta ya montada (la de «Nueva ruta»). */
 export function replaceRoute(sc, next) {
   remember({...snap(sc), all: structuredClone(sc)});
+  keepJournals(sc);
   become(sc, {...next, id: sc.id, trip: uid()}); // mismo id, otro viaje (model.tripKey)
+  if (sc === scn()) settleTrip(true); // con su diario, vacío; Deshacer vuelve al de antes
 }
 /** El escenario sc (el mismo objeto) pasa a tener justo los datos de x. */
 function become(sc, x) { for (const k of Object.keys(sc)) delete sc[k]; Object.assign(sc, structuredClone(x)); }
@@ -181,7 +183,7 @@ const swap = (from, to, sc) => {
   if (i < 0) return false;
   const [s] = from.splice(i, 1);
   to.push(s.all ? {...snap(sc), all: structuredClone(sc)} : snap(sc));
-  if (s.all) { become(sc, s.all); return true; } // se había cambiado la ruta entera: vuelve con su nombre, días y notas
+  if (s.all) { keepJournals(sc, true); become(sc, s.all); if (sc === scn()) settleTrip(true); return true; } // se había cambiado la ruta entera: vuelve con su nombre, días y notas
   Object.assign(sc, {legs: s.legs, origin: s.origin});
   nameRoute(sc);
   delete sc.fit;

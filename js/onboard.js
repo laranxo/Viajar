@@ -3,7 +3,7 @@
 // o vacía). Al final, «¿Quieres un tutorial?». El aviso entero sigue en Ajustes › Acerca de y el de privacidad en Ajustes.
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, save} from './model.js';
+import {S, DB, scn, save, useRoute, useVehicle} from './model.js';
 import {typedVehicle} from './defaults.js';
 import {VTYPES, isFoot, travelProfile} from './vehicles.js';
 import {VEHICLE} from './valid.js';
@@ -61,7 +61,7 @@ on('click', 'obVeh', el => {
   // el de ejemplo se queda para comparar; el paso 2 solo sale recién instalada (isNew), así que uno que no es de
   // ejemplo es el que creaste aquí: cambiar de tipo lo cambia a él
   if (!S.vehicle.example) Object.assign(S.vehicle, v, {id: S.vehicle.id});
-  else { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; }
+  else { v.id = uid(); S.vehicles.push(v); useVehicle(v.id); }
   return commit();
 });
 on('change', 'obSize', el => setNum(el, VEHICLE[el.dataset.k] || {}, v => { S.vehicle[el.dataset.k] = v; }));
@@ -74,7 +74,7 @@ on('change', 'obRoute', el => {
   const r = DB.routes.find(x => x.id === el.value);
   if (!r) return;
   const had = S.scenarios.find(x => x.base === r.id);
-  if (had) { S.active = had.id; return commit(); }
+  if (had) { useRoute(had.id); return commit(); }
   applyRoute(scn(), r);
   return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
 });

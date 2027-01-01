@@ -175,6 +175,7 @@ aquí** en su grupo.
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
 | `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
 | `js/routeformui.js` | Pantalla «Nueva ruta», igual para los tres botones: borrador con nombre, salida y llegada, paradas, fecha y días, y «Crear ruta». |
+| `js/tripui.js` | Cada ruta, un viaje: aviso al cambiar de ruta y pregunta «¿De qué ruta son estos apuntes?» para el diario de antes. |
 | `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): los tres botones (vacía, copia de la actual o una ya hecha); la usa también el primer uso. «Mis rutas» (Ruta): las guardadas, con sus km y días, para cambiar de una a otra. |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15) y evita que Leaflet repinte un mapa ya quitado. |

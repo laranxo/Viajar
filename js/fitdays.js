@@ -2,7 +2,7 @@
 // por país a noches en las paradas, para que las etapas duren lo mismo que los días por país (sin el aviso de Ruta).
 // Se rehace solo si cambian los km de los tramos (km reales), tus km al día o el vehículo; deja de hacerse en cuanto
 // cambias tú paradas, noches o días (unfit). Sin DOM: se prueba con node --test.
-import {S, startOf, DB, scn, place, newScenario} from './model.js';
+import {S, startOf, DB, scn, place, newScenario, withVehicle} from './model.js';
 import {compute} from './calc.js';
 import {legKm, findFerry} from './geo.js';
 import {stages, stageDays, fitNights, DRIVE_H} from './stages.js';
@@ -19,8 +19,8 @@ function routeKm(sc) {
   const own = new Set(r.legs.flatMap(l => l.slice(0, 2)));
   return sc.legs.every(l => own.has(l.a) && own.has(l.b)) ? r.kmDay : 0;
 }
-/** Máximo de km al día de las etapas de una ruta: los tuyos, los de su ruta base (la de esquí, en coche) o los del vehículo. */
-export const stageKm = (sc = scn()) => +S.settings.stageKm > 0 ? +S.settings.stageKm : routeKm(sc) || ownKm();
+/** Máximo de km al día de las etapas de una ruta: los tuyos, los de su ruta base (la de esquí, en coche) o los de su vehículo. */
+export const stageKm = (sc = scn()) => +S.settings.stageKm > 0 ? +S.settings.stageKm : withVehicle(sc, () => routeKm(sc) || ownKm());
 
 /**
  * Lo que decide el reparto: km al día, días de la ruta base, factor de km de la hipótesis y, de cada tramo, sus km,

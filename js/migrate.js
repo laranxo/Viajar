@@ -8,7 +8,7 @@ import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 9;
+export const STATE_VERSION = 10;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -103,7 +103,28 @@ const MIGRATIONS = {
    * 8 → 9: de serie, el combustible se calcula con las gasolineras más baratas cerca de la ruta (Manu, 2026-12-26). El 0
    * (media del país) que guardó la 2.357.0 era el valor de serie, no una elección, y el 15 ya no existe: se quitan.
    */
-  9(s) { if (s.settings && s.settings.fuelNear !== 5) delete s.settings.fuelNear; }
+  9(s) { if (s.settings && s.settings.fuelNear !== 5) delete s.settings.fuelNear; },
+  /**
+   * 9 → 10: cada ruta pasa a llevar su diario, presupuesto, noches y vehículo (model.js, useRoute). No se mueve ningún
+   * apunte: el diario sin ruta, o unido a una que ya borraste, espera a que digas de cuál es (looseJournal). Si el que está en
+   * uso ya era de la ruta en uso, el presupuesto y las noches, que eran para todas, pasan a ella; si era de otra («Comparar
+   * con»), también se pregunta, para que no desaparezca de la vista al abrir. Subir de versión guarda antes una
+   * copia entera (state:v9).
+   */
+  10(s) {
+    const js = Array.isArray(s.journals) ? s.journals.filter(Boolean) : [], of = new Map();
+    for (const J of js) {
+      const sc = J.scenario && Array.isArray(s.scenarios) ? s.scenarios.find(x => x?.id === J.scenario) : null;
+      J.scenario = sc ? sc.trip || sc.id : null;
+      if (sc) of.set(J.id, sc);
+    }
+    const sc = of.get(s.journalId), st = s.settings;
+    const log = [s.expenses, s.days].some(l => Array.isArray(l) && l.some(x => x?.journal === s.journalId));
+    if (sc && sc.id !== s.active) { if (log) js.find(J => J.id === s.journalId).scenario = null; return; }
+    if (!sc || !st) return;
+    if (st.budget != null) { sc.budget ??= st.budget; st.budget = null; }
+    if (st.nights) sc.nights ??= {...st.nights};
+  }
 };
 /** Resumen corto de un texto (FNV-1a de 32 bits, en base 36). */
 /** Huella corta (FNV-1a en base 36) de un texto: ids que salen iguales en dos móviles con los mismos datos. */

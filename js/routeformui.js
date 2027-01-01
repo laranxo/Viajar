@@ -4,7 +4,7 @@
 // Las paradas se buscan y se ordenan con lo mismo que en Ruta (js/stopsui.js, editOther).
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, place, startOf, nextStart, newScenario} from './model.js';
+import {S, DB, scn, place, startOf, nextStart, newScenario, useRoute, hasTrip} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
 import {hq} from './helpitems.js';
@@ -31,7 +31,7 @@ let D = null;
 export function openRouteForm(kind, r = DB.routes[0]) {
   closeRouteForm();
   const cur = scn();
-  const sc = kind === 'copy' ? Object.assign(structuredClone(cur), {id: uid(), name: t('scn.copy', {name: cur.name}), start: startOf(cur)})
+  const sc = kind === 'copy' ? Object.assign(structuredClone(cur), {id: uid(), name: t('scn.copy', {name: cur.name}), start: startOf(cur), trip: undefined, journal: undefined})
     : Object.assign(kind === 'base' ? newScenario(r) : autoRoute(newScenario(null)), {start: nextStart()});
   if (kind === 'copy') { delete sc.autoName; delete sc.trip; } // otro viaje (model.tripKey)
   const d = {sc, kind, st: S, slot: '', dirty: false, named: false, had: new Set(S.customPlaces.map(p => p.id))};
@@ -108,8 +108,8 @@ export const daysFields = (sc, R, ch = 'days') => html`<div class="row">${R.visi
     <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="${ch}" value="${sc.days[c] || 0}"></div>`)}</div>
   ${sc.autoDays ? html`<p class="small muted" id="daysAuto">${t('ruta.days.auto')}</p>` : ''}`;
 
-/** La ruta base que sigue tal cual entre las tuyas (among): ni sus paradas, noches y días (fit), ni su nombre, notas o motor han cambiado. */
-export const untouched = (r, among = S.scenarios) => r && among.find(x => x.base === r.id && x.fit != null && x.name === r.name && !x.notes && !x.engine && !x.avoid);
+/** La ruta base que sigue tal cual entre las tuyas (among): ni sus paradas, noches y días (fit), ni su nombre, notas o motor han cambiado, ni has viajado con ella. */
+export const untouched = (r, among = S.scenarios) => r && among.find(x => x.base === r.id && x.fit != null && x.name === r.name && !x.notes && !x.engine && !x.avoid && !hasTrip(x));
 
 /**
  * El borrador pasa a ser tu ruta en uso. Una ruta ya hecha que no has cambiado y que ya está sin tocar entre las tuyas
@@ -121,8 +121,8 @@ function create() {
   const same = untouched(r, [sc]) && untouched(r, free);
   const old = scn().name;
   let msg = t('newr.done', {name: sc.name});
-  if (same) { Object.assign(same, {start: sc.start, fit: ''}); S.active = same.id; }
-  else if (canAdd('escenarios', S.scenarios.length)) { S.scenarios.push(sc); S.active = sc.id; act('escenario-nuevo'); }
+  if (same) { Object.assign(same, {start: sc.start, fit: ''}); useRoute(same.id); }
+  else if (canAdd('escenarios', S.scenarios.length)) { S.scenarios.push(sc); useRoute(sc.id); act('escenario-nuevo'); }
   else if (confirm(t('newr.ask', {name: old}))) { replaceRoute(scn(), sc); msg = t('newr.replaced', {name: sc.name, old}); }
   else return '';
   closeRouteForm();

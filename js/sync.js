@@ -7,6 +7,7 @@
 //  - La primera vez no hay base: solo se añade lo que falta, nada se borra ni se cambia.
 // La base es la copia que este móvil mandó y el otro confirma haber juntado (ack), así que dos envíos que se
 // cruzan no se toman por borrados. Sin DOM: se prueba con node --test.
+import {tripKey} from './model.js';
 import {uid, today} from './util.js';
 import {t} from './i18n.js';
 import {migrate, versionOf, STATE_VERSION} from './migrate.js';
@@ -31,11 +32,13 @@ const isRecords = a => Array.isArray(a) && a.length > 0 && a.every(x => isObj(x)
 const canon = x => JSON.stringify(x, (k, v) => isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a > b) - (a < b))) : v);
 const same = (a, b) => canon(a) === canon(b);
 const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
-/** La misma ruta de ejemplo de los dos móviles, aunque solo en uno le hayas puesto fecha de salida. */
-const twins = (a, b) => sameButId({...a, start: 0}, {...b, start: 0}) && (a.start == null || b.start == null || a.start === b.start);
+/** La misma ruta de ejemplo de los dos móviles, aunque solo en uno le hayas puesto fecha de salida, o cada uno lleve su presupuesto y sus noches. */
+const OWN = {start: 0, budget: 0, nights: 0};
+const twins = (a, b) => sameButId({...a, ...OWN}, {...b, ...OWN}) && (a.start == null || b.start == null || a.start === b.start);
 
 // Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos de papeles)
-const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files']]; // photoAt: dónde se hizo cada foto del día
+// y lo que cada móvil elige para sí: el vehículo y el diario con los que lleva cada ruta
+const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files'], ['scenarios', 'vehicle'], ['scenarios', 'journal']]; // photoAt: dónde se hizo cada foto del día
 /** Lo que viaja de un estado: copia sin lo que es de cada móvil ni las fotos. */
 export function payload(st) {
   const o = {};
@@ -151,7 +154,11 @@ function mergeRecords(m, s, b, n, hasBase, dedupe) {
     // el escenario o vehículo de ejemplo que aquí está igual con otro id: se queda uno solo, con el id del otro,
     // para que los dos móviles lo tengan con el mismo id
     const twin = dedupe ? out.findIndex(x => !Sx.has(x.id) && !B.has(x.id) && twins(x, y)) : -1;
-    if (twin >= 0) { const {id, start} = out[twin]; n.ids[id] = y.id; out[twin] = start != null ? {...y, start} : y; continue; }
+    if (twin >= 0) {
+      const mine = out[twin], own = Object.keys(OWN).filter(k => mine[k] != null).map(k => [k, mine[k]]);
+      n.ids[mine.id] = y.id; out[twin] = {...y, ...Object.fromEntries(own)};
+      continue;
+    }
     out.push(y); n.added++;
   }
   return out;
@@ -165,6 +172,24 @@ function dropAuto(x) {
   for (const sc of Array.isArray(x?.scenarios) ? x.scenarios : []) {
     if (sc?.autoName) sc.name = '';
     if (sc?.autoDays) sc.days = {};
+  }
+}
+
+/**
+ * Cuando la misma ruta tenía un id en cada móvil, su diario automático (model.ensureJournal: 'j_' + ruta) también: se juntan
+ * en el del otro, con todos sus días y apuntes, y con las personas, pesos y cuentas saldadas de los dos.
+ */
+function joinJournals(state, ids) {
+  for (const [old, now] of Object.entries(ids)) {
+    const from = 'j_' + old, to = 'j_' + now, J = state.journals.find(j => j.id === from && j.scenario === now), T = state.journals.find(j => j.id === to); // i18n: no (prefijo de id)
+    if (!J || T && T.scenario !== now) continue; // lo pasaste a otra ruta: se queda como está
+    const union = k => [...T?.[k] || [], ...(J[k] || []).filter(x => !T?.[k]?.some(y => same(x, y)))];
+    const both = {...J, ...T, id: to, name: J.name || T?.name || '', people: union('people'), settled: union('settled'), readings: union('readings'), weights: {...T?.weights, ...J.weights}};
+    for (const k of ['people', 'settled', 'readings', 'weights']) if (!Object.keys(both[k]).length) delete both[k];
+    state.journals = state.journals.filter(j => j !== T).map(j => j === J ? both : j);
+    if (state.journalId === from) state.journalId = to;
+    for (const sc of state.scenarios) if (sc.journal === from) sc.journal = to;
+    for (const k of ['expenses', 'days']) if (Array.isArray(state[k])) state[k] = state[k].map(x => x.journal === from ? {...x, journal: to} : x);
   }
 }
 
@@ -187,6 +212,18 @@ export function mergeSync(st, pkg, sent = {}) {
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
   for (const sc of state.scenarios || []) if (sc.autoName && !sc.name) sc.name = names.get(sc.id) || ''; // el que se ve; cambia solo con las paradas
+  // una ruta que el otro borró sin saber que aquí habías apuntado algo nuevo en ella se queda
+  const ids = new Set([...theirs.expenses || [], ...theirs.days || []].map(x => x.id));
+  const news = new Set([...mine.expenses || [], ...mine.days || []].filter(x => !ids.has(x.id)).map(x => x.journal));
+  for (const sc of st.scenarios || []) {
+    if (state.scenarios.some(x => x.id === sc.id || x.id === n.ids[sc.id])) continue;
+    const J = mine.journals?.find(j => j.scenario === tripKey(sc) && news.has(j.id));
+    if (J) { state.scenarios.push(structuredClone(sc)); n.removed--; }
+  }
+  // ningún apunte se queda sin su diario: el que uno borró por vacío vuelve si el otro ya había apuntado en él
+  state.journals ||= [];
+  const logged = new Set([...state.expenses || [], ...state.days || []].map(x => x.journal));
+  for (const J of [mine, theirs, base].flatMap(x => x?.journals || [])) if (logged.has(J.id) && !state.journals.some(j => j.id === J.id)) state.journals.push(structuredClone(J));
   // un lugar que el otro borró pero que aquí se usa en una ruta o un ferri se queda: sin él, esos tramos no se calculan
   const places = new Set((state.customPlaces || []).map(p => p.id));
   const used = new Set([...(state.scenarios || []).flatMap(sc => [sc.origin, ...(sc.legs || []).flatMap(l => [l.a, l.b])]), ...(state.customFerries || []).flatMap(f => [f.from, f.to])]);
@@ -194,14 +231,15 @@ export function mergeSync(st, pkg, sent = {}) {
   // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil
   const id = x => n.ids[x] ?? x;
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);
-  state.journals ||= [];
   for (const k of ['journals', 'expenses', 'days']) if (Array.isArray(state[k])) state[k] = state[k].map(x => x.scenario ? {...x, scenario: id(x.scenario)} : x);
   // fotos y archivos: los de este móvil; los de otro no llegan (un envío manipulado podría nombrar fotos de aquí y
   // borrarlas al borrar el día o el documento)
   for (const [k, f] of LOCAL_FILES) {
-    const mineF = new Map((st[k] || []).filter(x => x[f] && Object.keys(x[f]).length).map(x => [x.id, x[f]])); // lista u objeto
+    const mineF = new Map((st[k] || []).filter(x => x[f] && Object.keys(x[f]).length).map(x => [id(x.id), x[f]])); // lista u objeto
     if (Array.isArray(state[k])) state[k] = state[k].map(({[f]: _, ...x}) => mineF.has(x.id) ? {...x, [f]: mineF.get(x.id)} : x);
   }
+  if (Array.isArray(state.scenarios)) state.scenarios = state.scenarios.map(x => x.vehicle ? {...x, vehicle: id(x.vehicle)} : x);
+  joinJournals(state, n.ids);
   if (Array.isArray(state.layers)) state.layers = localLayers(st.layers, state.layers);
   delete n.ids;
   const me = syncInfo(st);

@@ -2,7 +2,7 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans} from '../helpitems.js';
-import {S, startOf, scn, journal, jName, place, optIn} from '../model.js';
+import {S, startOf, scn, journal, jName, place, optIn, budgetOf} from '../model.js';
 import {cname} from '../countries.js';
 import {money, entriesOf, daysOf, summary, expensesOnly, planLifePerDay} from '../journal.js';
 import {screenOn} from '../nav.js';
@@ -112,7 +112,7 @@ function phaseCard(R, J, sc, entries) {
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
-  const budget = +S.settings.budget || 0, J = journal(), entries = entriesOf(J.id), M = money(entries, budget);
+  const budget = +budgetOf(sc) || 0, J = journal(), entries = entriesOf(J.id), M = money(entries, budget);
   return html`${noticeBox()}${backupReminder() || privacyNote()}${cols2(html`<h1>${sc.name}</h1>
   ${phaseCard(R, J, sc, entries)}
   ${carRouteNote(sc)}
