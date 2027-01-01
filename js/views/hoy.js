@@ -97,7 +97,7 @@ function placeAndPhotos(day) {
   return html`<div class="btns day-ph"><button type="button" data-act="hoySpot">${spotText(day)}</button>${add}${hq('hoy.fotos')}</div>
     ${ids.length ? html`<div class="wide-field"><span class="lbl">${t('hoy.photos', {n: ids.length, max: DAY_MAX})}</span>
     <div class="ph-row">${ids.map((id, i) => html`<span class="ph"><button type="button" class="ph-see" data-act="dayPhotoSee" data-id="${id}" aria-label="${t('hoy.photo.see', {n: i + 1})}"><img data-ph="${id}" alt=""></button><button type="button" class="sm" data-act="dayPhotoDel" data-id="${id}" aria-label="${t('hoy.photo.del', {n: i + 1})}">✕</button></span>`)}</div>
-    <span id="h_space" class="small bad" aria-live="polite"></span><span id="h_orig"></span></div>` : ''}`;
+    <span id="h_space" class="small muted" aria-live="polite"></span><span id="h_orig"></span></div>` : ''}`;
 }
 
 /** Medias del viaje frente al día que se mira: €, litros, km, l/100 km y cada partida (real y previsto). */
@@ -119,7 +119,7 @@ function pace(J, E, D, d0, st) {
 }
 
 /**
- * Miniaturas del día, el espacio solo si queda poco (siempre, en Ajustes › Fotos del diario) y, con los originales en una
+ * Miniaturas del día, el espacio solo si queda poco o hay originales dentro (siempre, en Ajustes › Fotos del diario) y, con los originales en una
  * carpeta, los que esperan en la app a pasar a ella (el navegador pide un toque para escribir).
  */
 export async function after() {
@@ -127,7 +127,7 @@ export async function after() {
   if (!$('#hf img[data-ph]')) return; // i18n: no (selector)
   const [sp, orig] = await Promise.all([storageSpace(), storedOriginals()]), el = $('#h_space'), box = $('#h_orig');
   const info = spaceText(sp, orig.length);
-  if (info?.low && el?.isConnected) el.textContent = info.text;
+  if (info && (info.low || orig.length) && el?.isConnected) { el.textContent = info.text; el.classList.toggle('bad', info.low); }
   if (box?.isConnected && origMode() === 'carpeta') box.innerHTML = moveBtn(orig.length);
 }
 

@@ -75,7 +75,11 @@ export default async () => {
     assert.match(await page.textContent('#q_def'), /Portugal/, 'la línea de lo que se guarda, al día');
     assert.equal(await page.inputValue('#h_name'), '', 'el sitio se puede dejar vacío');
     assert.ok(await page.isVisible('label[for=h_photo]') || await page.isVisible('.day-ph .ph-menu summary'), '«Añadir fotos», a la vista');
-    await page.fill('#h_name', 'Camping Dos'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    // un importe a medias no cambia de moneda al guardar el día en otro país
+    await page.fill('#q_amt', '55'); const cur = await page.inputValue('#q_cur'), other = cur === 'MAD' ? 'TR' : 'MA';
+    await page.selectOption('#h_c', other); await page.fill('#h_name', 'Camping Dos'); await page.click('#hf button.pri'); await page.waitForTimeout(400);
+    assert.deepEqual([await page.inputValue('#q_amt'), await page.inputValue('#q_cur'), await page.inputValue('#h_c')], ['55', cur, other]);
+    await page.selectOption('#h_c', 'ES'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
     await go('diario');
     assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
     await go('gastos');

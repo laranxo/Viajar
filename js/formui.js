@@ -61,7 +61,10 @@ function refocus(b) {
  */
 function keepTyped(form) {
   const sel = `#main ${form} :is(input,select,textarea)[id]`; // i18n: no (selector)
-  const was = [...globalThis.document?.querySelectorAll?.(sel) || []].filter(x => x.type !== 'file' && dirty(x)).map(x => [x.id, x.value, x.checked]);
+  const all = [...globalThis.document?.querySelectorAll?.(sel) || []].filter(x => x.type !== 'file');
+  // con algo escrito, sus listas (moneda, país) se quedan como se veían aunque lo guardado proponga ya otras: 55 € no pasan a 55 MAD
+  const typed = new Set(all.filter(dirty).map(x => x.form));
+  const was = all.filter(x => dirty(x) || x.options && typed.has(x.form)).map(x => [x.id, x.value, x.checked]);
   return () => { for (const [id, value, checked] of was) { const x = document.getElementById(id); if (x && !dirty(x)) Object.assign(x, x.type === 'checkbox' ? {checked} : {value}); } };
 }
 /** Guarda y repinta (o lo que haga done) sin perder lo que hubiera a medio escribir en la pantalla (o solo en el formulario form). */
