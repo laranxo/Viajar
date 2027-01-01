@@ -19,7 +19,7 @@ const KEYS = {
   diario: ['diario', 'cifras', 'graficos', 'paises', 'dias', 'recorrida', 'exportar', 'compartir'],
   fronteras: ['lista'],
   papeles: ['lista', 'margen', 'emergencia', 'mascotas', 'radio', 'equipaje'],
-  presupuesto: ['cifras', 'hipotesis', 'parametros', 'paises', 'garantias', 'avisos', 'fuentes'],
+  presupuesto: ['cifras', 'ajustar', 'parametros', 'hipotesis', 'paises', 'garantias', 'avisos', 'fuentes'],
   gastos: ['cifras', 'apuntar', 'mas', 'calc', 'partidas', 'real', 'repartir', 'apuntes', 'importar'],
   vehiculo: ['activo', 'tipo', 'ident', 'medidas', 'consumo', 'agua', 'factores', 'convoy'],
   combustible: ['plan', 'repostajes', 'opciones', 'comparar', 'ahorro', 'detalle', 'autonomia', 'donde', 'agua', 'convoy', 'paises', 'real', 'fuentes'],

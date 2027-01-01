@@ -332,9 +332,18 @@ export default async () => {
     assert.match(await toastNow(), /entre 0,1 y 10/);
     assert.equal(await page.inputValue('input[data-k=arena]'), '1,6');
     await go('presupuesto');
-    const fuel = page.locator('input[data-h=opt][data-k=fuel]');
+    const fuel = page.locator('input[data-ch=margin][data-h=opt][data-k=fuel]');
     await fuel.fill(''); await fuel.press('Tab'); await page.waitForTimeout(300);
-    assert.equal(await page.inputValue('input[data-h=opt][data-k=fuel]'), '0,95');
+    assert.equal(await fuel.inputValue(), '5', 'los 0,95 de serie, en palabras: 5 % menos');
+    const sign = page.locator('select[data-ch=marginSign][data-h=opt][data-k=fuel]'), saved = () => page.evaluate(async () => (await import('./js/model.js')).S.settings.hyp.opt.fuel);
+    assert.equal(await sign.inputValue(), '1');
+    await fuel.fill('12,5'); await fuel.press('Tab'); await page.waitForTimeout(300); assert.equal(await saved(), 0.875);
+    await sign.selectOption('0'); await page.waitForTimeout(300); assert.equal(await saved(), 1.125, 'un 12,5 % más');
+    await fuel.fill('95'); await fuel.press('Tab'); await page.waitForTimeout(300); await sign.selectOption('1'); await page.waitForTimeout(300);
+    assert.equal(await saved(), 0.1, 'nunca menos de 0,1');
+    await fuel.fill('5'); await fuel.press('Tab'); await page.waitForTimeout(300); assert.equal(await saved(), 0.95);
+    // una línea por partida y ninguna a 0 €
+    assert.ok(!(await page.$$eval('table.bud tbody tr', rs => rs.slice(0, -1).map(r => r.textContent.replace(/[^\d€]/g, '')))).some(x => /^0€$/.test(x)));
   });
 
   await ok('Países: España, Portugal, Francia y Andorra se pueden consultar', async () => {

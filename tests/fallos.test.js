@@ -108,12 +108,14 @@ test('4 · un factor de terreno vacío o 0 no hace gratis ese terreno', async ()
 test('4 · vaciar una hipótesis del Presupuesto no deja el combustible gratis', async () => {
   fresh();
   const before = compute(S.scenarios[0], 'opt').cost.combustible;
-  await handler('change', 'hyp')(input('', {h: 'opt', k: 'fuel', label: 'Precio combustible ×'}));
+  await handler('change', 'margin')(input('', {h: 'opt', k: 'fuel', label: 'Precio del combustible'}));
   assert.equal(S.settings.hyp.opt.fuel, 0.95);
   assert.equal(compute(S.scenarios[0], 'opt').cost.combustible, before);
-  assert.match(toasts.at(-1), /Precio combustible ×: no puede quedar vacío/);
-  // «Extra €» sí puede quedar vacío: es 0 €
-  await handler('change', 'hyp')(input('', {h: 'des', k: 'extra'}));
+  assert.match(toasts.at(-1), /Precio del combustible: no puede quedar vacío/);
+  // y el porcentaje va y vuelve sin cambiar el multiplicador guardado
+  for (const m of [0.1, 0.9, 0.95, 1, 1.15, 10]) { const {pct, less} = presupuesto.toPct(m); assert.equal(presupuesto.fromPct(pct, less), m); }
+  // el colchón sí puede quedar vacío: es 0 €
+  await handler('change', 'hypExtra')(input('', {h: 'des', k: 'extra'}));
   assert.equal(S.settings.hyp.des.extra, 0);
 });
 

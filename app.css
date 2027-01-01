@@ -254,8 +254,6 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
      inglés no cabe a la izquierda y se montaba sobre la cifra */
   /* importe con su equivalencia (amount): bajo la fecha y a todo el ancho, para que ninguna cifra se parta */
   .stack td.amt{grid-column:1/-1;order:-1}.stack tr:has(>.amt)>td:first-child{order:-2}.stack td.amt>small.ref{display:inline}
-  .stack.v3 tr{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .stack.v3 td{padding-inline-start:0}.stack.v3 td::before{float:none;display:block;width:auto;margin:0}
 }
 /* Ajustes › Estado de las conexiones: punto de color pequeño en la tabla y en el resumen del título; en el móvil, estado y fechas de cada servicio en una sola línea */
 .net .dot{display:inline-block;width:8px;height:8px;margin-inline-end:5px}
@@ -336,6 +334,9 @@ details.filt>summary{font-weight:400}
 .hoy-top{grid-template-columns:1.4fr 1fr 1fr!important;align-items:stretch}.hoy-top>div:first-child input{width:100%}.hoy-top .kpi b{font-size:1.125rem}
 :is(#qf,main) .chips.four{grid-template-columns:1fr 1fr} /* las 4 partidas que más usas */
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}
+.bud{width:100%}.bud td{vertical-align:baseline}.bud td.small{white-space:nowrap;padding-inline-start:2px}.bud th{hyphens:auto;white-space:normal}.bud td{padding-inline:6px}
+.card>h3::first-letter{text-transform:uppercase}
+.pct{display:flex;align-items:center;gap:6px;margin:6px 0}.pct>label{flex:1;margin:0}.pct>input{width:4.5em}.pct>select{width:auto}
 .exps{padding:4px 12px}.exps>.exp{border-bottom:1px solid var(--line)}.exps>.exp:last-child{border-bottom:0}
 .exp>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.exp-c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exp>summary>b{font-weight:600;text-align:right}.exp[open]>summary .exp-c{white-space:normal;font-weight:600}.exp.inc>summary>b{color:var(--ok)}.exp>.btns{margin-bottom:10px}
@@ -614,7 +615,7 @@ button[data-act=siteFav].on{color:var(--warn);font-weight:700}
 .maxable{position:relative}
 .maxb{position:absolute;top:4px;right:4px;z-index:5;width:30px;height:30px;min-height:0;padding:0;border-radius:8px;font-size:1rem;line-height:1;background:var(--card)!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:0 1px 4px rgb(0 0 0/.15);opacity:.9;cursor:pointer}
 .scroll.maxable>table th:last-child{padding-right:38px} /* que ⛶ no tape la última cabecera */
-@media(max-width:600px){.scroll.maxable:has(>table.stack)>.maxb{display:none}} /* en fichas no hace falta */
+@media(max-width:600px){.scroll.maxable:has(>table:is(.stack,.bud))>.maxb{display:none}} /* en fichas no hace falta */
 .max-on{position:fixed!important;inset:0;z-index:2500;margin:0!important;max-height:none!important;overflow:auto;background:var(--bg);border-radius:0;padding:calc(58px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .max-on>.maxb{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:40px;height:40px;font-size:1.25rem;opacity:1}
 .max-on>.scroll,.scroll.max-on{overflow:auto}

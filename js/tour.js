@@ -56,7 +56,7 @@ export const TUTORIALS = {
     ['presupuesto', '.kpis'],
     ['presupuesto', 'table'],
     ['presupuesto', 'select[data-ch=greenCard]'],
-    ['presupuesto', 'input[data-ch=hyp]']
+    ['presupuesto', 'input[data-ch=margin]']
   ]),
   gastos: tour('gastos', [
     ['gastos', '#q_amt'],
