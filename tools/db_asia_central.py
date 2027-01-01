@@ -26,6 +26,7 @@ SRC = {
  "adv_tm": ("Advantour – Tránsito por Turkmenistán con tu coche: visado, fronteras y tasas (act. 21-07-2025)", "https://www.advantour.com/turkmenistan/transit-by-car.htm", "E"),
  "kz_toll": ("Tengrinews – Cuánto cuestan los abonos de las carreteras de peaje de Kazajistán (04-02-2025)",
              "https://en.tengrinews.kz/kazakhstan_news/how-much-do-toll-road-passes-cost-in-kazakhstan-266599", "C"),
+ "polis_kz": ("Polisonline.kz – Seguro OGPO para entrar en Kazajistán con coche extranjero (tarifas de 2026)", "https://polisonline.kz/en/ogpo-v-kazahstan/", "C"),
  "kz_osgpo": ("Halyk Insurance – Seguro obligatorio para vehículos en entrada temporal en Kazajistán", "https://skhalyk.kz/en/categories/auto/temporary-entry", "B"),
  "tca_kg_ins": ("The Times of Central Asia – El seguro de automóvil en Asia central: multa de 13.000 KGS a extranjeros sin seguro en Kirguistán desde el 01-07-2025 (19-06-2025)",
                 "https://timesca.com/from-reform-to-roadblocks-the-uneven-evolution-of-motor-insurance-in-central-asia/", "C"),
@@ -150,9 +151,10 @@ def add(g):
             (TJ, "maec_tj", "El MAEC no habla del seguro del vehículo: pregunta en la frontera."),
             (TM, "adv_tm", "Seguro turcomano obligatorio, en la frontera con las demás tasas.")]:
         d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", False, "", "", src, "confirmado" if c != TJ else "estimado", "alta" if c != TJ else "baja", note)
-    for c, cur, note in [(KZ, "KZT", "Sin precio publicado: depende de los días (hasta 15, un mes, dos meses…); se calcula en la web de la aseguradora."),
-                         (UZ, "UZS", "Sin precio con fuente."), (KG, "KGS", "Sin precio con fuente."), (TJ, "TJS", "Sin precio con fuente.")]:
+    for c, cur, note in [(UZ, "UZS", "Sin precio con fuente."), (KG, "KGS", "Sin precio con fuente."), (TJ, "TJS", "Sin precio con fuente.")]:
         P(c, "seguros", "coste", "Seguro obligatorio del país", "", cur, note)
+    d(KZ, "seguros", "coste", "Seguro obligatorio del país", 15869, "/30 días", "KZT", "polis_kz", "estimado", "media",
+      "Turismo extranjero de menos de 7 años, de 16 días a un mes; hasta 15 días, 10.580 KZT. Más de 7 años, un 10 % más. Sin precio publicado para camión.", on="2027-01-01")
     d(TM, "seguros", "coste", "Seguro obligatorio turcomano (turismo, tránsito)", 35, "", "USD", "adv_tm", "estimado", "baja",
       "Pick-up o con remolque, 45 USD; moto, 15.")
 

@@ -16,7 +16,7 @@ from db_gb_alpes import PLI_FOOD as PLI_FOOD_ALP, PLI_HOTEL as PLI_HOTEL_ALP
 HOY = "2026-12-21"
 SRC = {
  # Comunes
- "wob_1412": ("Comisión Europea – Weekly Oil Bulletin, semana del 14-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/14-12-2026/", "A"),
+ "wob_2812": ("Comisión Europea – Weekly Oil Bulletin, semana del 28-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/28-12-2026/", "A"),
  "ecb_1812": ("Banco Central Europeo – Tipos de cambio de referencia del euro (18-12-2026)", "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", "A"),
  "pincamp_eu": ("PiNCAMP (ADAC) – Price Analysis 2026: media europea de 49 € la noche (no da cifra de este país)", "https://business.pincamp.com/news/pincamp-price-analysis-2026/", "C"),
  # Alemania
@@ -24,7 +24,7 @@ SRC = {
  "adac_maut_wm": ("ADAC – Lkw-Maut ab 3,5 Tonnen: sind auch Wohnmobile betroffen? (17-08-2026)", "https://www.adac.de/news/wohnmobil-lkw-maut-ab-3-5-tonnen/", "D"),
  "adac_plak": ("ADAC – Umweltplakette: So kommt Ihr Auto in die Umweltzone (13-10-2026)", "https://www.adac.de/verkehr/tanken-kraftstoff-antrieb/fahrverbote-umweltzonen/umweltplaketten/", "D"),
  # Bélgica
- "maec_be": ("MAEC – Recomendaciones de viaje Bélgica (vigentes a 14-12-2026, act. 14-07-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Belgica", "A"),
+ "maec_be": ("MAEC – Recomendaciones de viaje Bélgica (vigentes a 26-12-2026, act. 23-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Belgica", "A"),
  "viapass_wm": ("Viapass – Motorhomes and the kilometre charge (infografía)", "https://viapass.be/files/files/ressources/exceptions/Infographics-mobilhome-EN.pdf", "A"),
  "vs_be": ("Vansloth – Belgium by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/belgium/", "E"),
  # Países Bajos
@@ -40,7 +40,7 @@ SRC = {
  "mz_dk": ("Miljøzoner i Danmark – Regulation for vans (zonas de bajas emisiones)", "https://www.miljoezoner.dk/en/regulations-and-vehicles/regulation-for-vans/", "A"),
  "af_rdb": ("AFerry – Puttgarden–Rødby, precios medios por mes (consultado 21-12-2026)", "https://www.aferry.com/puttgarden-rodby/", "C"),
  # Irlanda
- "maec_ie": ("MAEC – Recomendaciones de viaje Irlanda (vigentes a 16-12-2026, act. 10-06-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Irlanda", "A"),
+ "maec_ie": ("MAEC – Recomendaciones de viaje Irlanda (vigentes a 31-12-2026, act. 30-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Irlanda", "A"),
  "tii_m50": ("TII (Transport Infrastructure Ireland) – M50 barrier free tolling, tarifas de 2026", "https://www.tii.ie/roads-tolling/tolling-information/toll-locations-and-charges/m50-barrier-free-tolling/", "A"),
  "vs_ie": ("Vansloth – Ireland by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/ireland/", "E"),
  "fh_bio_ros": ("Ferryhopper – Bilbao–Rosslare", "https://www.ferryhopper.com/en/ferry-routes/direct/bilbao-rosslare", "C"),
@@ -78,7 +78,7 @@ SRC = {
  "maec_sk": ("MAEC – Recomendaciones de viaje Eslovaquia (vigentes a 17-12-2026, act. 30-01-2024)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Eslovaquia", "A"),
  "maec_hu": ("MAEC – Recomendaciones de viaje Hungría (vigentes a 20-12-2026, act. 11-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Hungria", "A"),
  "maec_lt": ("MAEC – Recomendaciones de viaje Lituania (vigentes a 14-12-2026, act. 15-12-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Lituania", "A"),
- "maec_lv": ("MAEC – Recomendaciones de viaje Letonia (vigentes a 20-12-2026, act. 14-09-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Letonia", "A"),
+ "maec_lv": ("MAEC – Recomendaciones de viaje Letonia (vigentes a 01-01-2027, act. 23-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Letonia", "A"),
  "maec_ee": ("MAEC – Recomendaciones de viaje Estonia (vigentes a 18-12-2026, act. 07-05-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Estonia", "A"),
  "adac_pl": ("ADAC – Maut in Polen", "https://www.adac.de/reise-freizeit/maut-vignette/polen/", "D"),
  "a2_tarifa": ("Autostrada Wielkopolska – Change of toll rates for A2 motorway in Nowy Tomyśl–Konin section (desde el 11-03-2026)", "https://www.autostrada-a2.pl/en/news/change-of-toll-rates-for-a2-motorway-in-nowy-tomysl-konin-section-2/", "A"),
@@ -93,7 +93,7 @@ SRC = {
  "adac_ee": ("ADAC – Maut in Estland", "https://www.adac.de/reise-freizeit/maut-vignette/estland/", "D"),
  "fh_hel_tll": ("Ferryhopper – Ferry Helsinki–Tallinn (horarios y precios de 2027)", "https://www.ferryhopper.com/en/ferry-routes/direct/helsinki-tallinn", "C"),
  # Bloque 4: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino
- "maec_ro": ("MAEC – Recomendaciones de viaje Rumanía (vigentes a 21-12-2026, act. 01-09-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Rumania", "A"),
+ "maec_ro": ("MAEC – Recomendaciones de viaje Rumanía (vigentes a 31-12-2026, act. 23-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Rumania", "A"),
  "maec_md": ("MAEC – Recomendaciones de viaje Moldavia (vigentes a 16-12-2026, act. 24-06-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Moldavia", "A"),
  "maec_cy": ("MAEC – Recomendaciones de viaje Chipre (vigentes a 16-12-2026, act. 05-10-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Chipre", "A"),
  "maec_mt": ("MAEC – Recomendaciones de viaje Malta (vigentes a 21-12-2026, act. 25-11-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Malta", "A"),
@@ -142,10 +142,10 @@ COUNTRIES = {
  MC: {"name": "Mónaco", "cur": "EUR", "region": "resto_europa"},
  SM: {"name": "San Marino", "cur": "EUR", "region": "resto_europa"},
 }
-# Gasóleo y gasolina 95 (€/l con impuestos), Weekly Oil Bulletin del 14-12-2026
-FUEL = {DE: (2.080, 1.925), BE: (2.041, 1.703), NL: (2.048, 2.082), LU: (1.748, 1.591), DK: (1.879, 2.029), IE: (1.917, 1.730),
-        SE: (1.958, 1.613), FI: (2.268, 1.914), PL: (1.516, 1.303), CZ: (1.640, 1.541), SK: (1.761, 1.542), HU: (1.807, 1.574),
-        LT: (2.078, 1.669), LV: (1.856, 1.655), EE: (1.870, 1.636), RO: (1.848, 1.672), CY: (1.867, 1.475), MT: (1.210, 1.340)}
+# Gasóleo y gasolina 95 (€/l con impuestos), Weekly Oil Bulletin del 28-12-2026
+FUEL = {DE: (2.086, 1.919), BE: (1.978, 1.664), NL: (2.045, 2.092), LU: (1.745, 1.583), DK: (1.920, 2.043), IE: (1.838, 1.673),
+        SE: (2.002, 1.621), FI: (2.424, 2.083), PL: (1.527, 1.306), CZ: (1.604, 1.536), SK: (1.717, 1.543), HU: (1.789, 1.572),
+        LT: (2.026, 1.635), LV: (1.834, 1.650), EE: (1.830, 1.638), RO: (1.889, 1.672), CY: (1.777, 1.455), MT: (1.210, 1.340)}
 # Monedas propias: unidades por 1 EUR del BCE (18-12-2026)
 FX = {"DKK": 7.4756, "SEK": 11.2830, "NOK": 10.7000, "ISK": 136.40, "PLN": 4.4383, "CZK": 24.500, "HUF": 365.70, "RON": 5.3497, "MDL": 20.064}
 # Fuente del cambio si no es el BCE (que no publica el leu moldavo)
@@ -203,9 +203,9 @@ def basics(g, c):
         d(c, "economia", "divisas", "Dinero en frontera", "Declarar 10.000 € o más en efectivo al entrar o salir de la UE", "", "", "ue_cash", "confirmado", "alta",
           DIVISAS.get(c, "Entre países de la UE no hay que declarar (salvo normas nacionales)."))
         diesel, petrol = FUEL[c]
-        wk = "Precio medio nacional con impuestos, semana del 14-12-2026."
-        d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", diesel, "/l", "EUR", "wob_1412", "confirmado", "alta", wk)
-        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", petrol, "/l", "EUR", "wob_1412", "confirmado", "alta", wk)
+        wk = "Precio medio nacional con impuestos, semana del 28-12-2026."
+        d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", diesel, "/l", "EUR", "wob_2812", "confirmado", "alta", wk, on="2027-01-01")
+        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", petrol, "/l", "EUR", "wob_2812", "confirmado", "alta", wk, on="2027-01-01")
         d(c, "visados", "visado", "Visado", "No: ciudadano de la UE (DNI o pasaporte)", "", "", "ue_libre", "confirmado", "alta", "", nat="ES")
         d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "ue_libre", "confirmado", "alta", "", nat="ES")
         d(c, "aduanas", "importacion", "Importación temporal del vehículo", "No hace falta: vehículo matriculado en la UE", "", "", "ue_libre", "confirmado", "alta", "")
@@ -269,16 +269,16 @@ def add(g):
     g["safety"].update({
         DE: maec("maec_de", "2026-06-23", "bajo", "Zona sin problemas, con las precauciones habituales. Hurtos en grandes ciudades, en zonas turísticas y junto a las estaciones "
                  "de tren principales. Multas de tráfico estrictas, sobre todo por alcohol. Emergencias 112; policía 110."),
-        BE: maec("maec_be", "2026-07-14", "medio", "Alerta terrorista 3 de 4 (grave) desde octubre de 2023. Hurtos en transporte público, estaciones y zonas turísticas; "
-                 "tiroteos ligados al narcotráfico en Bruselas (Anderlecht, Molenbeek): evitar de noche las estaciones Norte, Central y Midi. Inundaciones en Lieja, Namur y Luxemburgo belga."),
+        BE: maec("maec_be", "2026-12-23", "medio", "Alerta terrorista 3 de 4 (grave) desde octubre de 2023. Hurtos en transporte público, estaciones y zonas turísticas; "
+                 "tiroteos ligados al narcotráfico en Bruselas (Anderlecht, Molenbeek, Saint-Gilles): evitar de noche las estaciones Norte, Central y Midi. Inundaciones en Lieja, Namur y Luxemburgo belga."),
         NL: maec("maec_nl", "2026-11-27", "bajo", "Alerta terrorista 4 de 5 (sustancial), con controles reforzados en estaciones, aeropuertos y fronteras. "
                  "Más robos de objetos y bicicletas en zonas turísticas. Drogas prohibidas fuera de lo tolerado: multas de hasta 33.000 €. Emergencias 112."),
         LU: maec("maec_lu", "2026-04-15", "bajo", "Seguridad como en el resto de la UE, sin zonas que evitar. Precaución en la Ville-Haute y en la estación de tren de la capital. "
                  "Emergencias 112; policía 113."),
         DK: maec("maec_dk", "2026-05-18", "medio", "País tranquilo; carteristas en zonas turísticas de Copenhague. Alerta por posibles atentados tras quemas de libros sagrados: "
                  "evitar aglomeraciones. Riesgo medio de noche en Nørrebro, Tingbjerg y Nordvest (Copenhague), Vollsmose (Odense) y Gellerupparken (Aarhus). Emergencias 112."),
-        IE: maec("maec_ie", "2026-06-10", "bajo", "País seguro, sin restricciones. Carteristas en zonas turísticas y robos en barrios de Dublín, Limerick y Cork; peleas nocturnas en "
-                 "Temple Bar y O'Connell Street. Estafas con alquileres. Se circula por la izquierda. Emergencias 112 o 999."),
+        IE: maec("maec_ie", "2026-12-30", "medio", "Sin restricciones. Riesgo medio: carteristas en zonas comerciales y, en Dublín de noche, peleas en Temple Bar, O'Connell Street, "
+                 "Parnell Square, Connolly Station y The Liberties; en Limerick, algunas zonas inseguras por el tráfico de drogas. Estafas con alquileres. Se circula por la izquierda. Emergencias 112 o 999."),
     })
 
     # ---------- Lugares ----------
@@ -565,7 +565,7 @@ def add_este(g):
                  "al Parlamento. Luces de cruce siempre fuera de poblado; alcohol cero. Emergencias 112."),
         LT: maec("maec_lt", "2025-12-15", "medio", "País seguro. Riesgo medio de noche junto a las estaciones de tren y autobús de Vilna y cerca del aeropuerto. "
                  "Emergencia desde el 09-12-2025 por globos de contrabando desde Bielorrusia: puede haber más controles en esa frontera. Al suroeste, Kaliningrado (Rusia). Emergencias 112."),
-        LV: maec("maec_lv", "2026-09-14", "medio", "País seguro. Riesgo medio de noche en las afueras de Riga y en el ocio nocturno del casco viejo (cobros abusivos y robos). "
+        LV: maec("maec_lv", "2026-12-23", "medio", "País seguro. Riesgo medio de noche en las afueras de Riga y en el ocio nocturno del casco viejo (cobros abusivos y robos). "
                  "Prohibidos los vehículos con matrícula bielorrusa y, por los pasos con Rusia y Bielorrusia, los de matrícula rusa. Emergencias 112."),
         EE: maec("maec_ee", "2026-05-07", "bajo", "Sin zonas de riesgo. Carteristas en el casco viejo de Tallin y lugares turísticos. Hacia Rusia, aduana muy estricta "
                  "(divisas y objetos de valor); mira el estado de los pasos en la web de la policía. Emergencias 112; policía 110."),
@@ -730,7 +730,8 @@ def add_sur(g):
 
     # ---------- Seguridad del MAEC ----------
     g["safety"].update({
-        RO: maec("maec_ro", "2026-09-01", "bajo", "País seguro. En Bucarest, evitar partes de Ferentari y Rahova y, de noche, los alrededores de la estación Gara de Nord. "
+        RO: maec("maec_ro", "2026-12-23", "bajo", "País seguro. Cerca de Ucrania caen a veces drones rusos: en el norte y el este de Tulcea, sigue las alertas RO-ALERT del móvil. "
+                 "En Bucarest, evitar partes de Ferentari y Rahova y, de noche, los alrededores de la estación Gara de Nord. "
                  "Carteristas; copias de tarjetas en hostelería; drogas en bebidas en el ocio nocturno. Muchos osos pardos: pregunta a SALVAMONT antes de ir al monte. Emergencias 112."),
         MD: maec("maec_md", "2025-06-24", "alto", "Evitar Transnistria (al este del río Dniéster): apenas hay ayuda consular. Carteristas en aglomeraciones; prohibido fotografiar "
                  "instalaciones militares o policiales; controles de policía frecuentes; evitar manifestaciones. Policía 902; ambulancia 903."),

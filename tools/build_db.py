@@ -6,7 +6,8 @@ import marcas  # buscador de concesionarios y asistencia 24 h por marca (tools/m
 import concesionarios  # concesionarios de otras marcas donde escasean (tools/concesionarios.py)
 from paises import EU, SCHENGEN, SCHENGEN_OPEN  # miembros de la UE y de Schengen (tools/paises.py)
 from equipo import EQUIPMENT  # equipo obligatorio por país (tools/equipo.py, D-16)
-HOY = "2026-12-12"
+HOY = "2026-12-12"  # fecha de consulta de lo que no dice otra
+REV = "2027-01-01"  # última revisión mensual: solo la llevan las fuentes de SRC_REV, las fichas de SAFETY_REV y los datos con on=REV
 OUT = sys.argv[1]
 
 SRC = {
@@ -59,17 +60,17 @@ SRC = {
  "oa_eg": ("Overlanding Association – Egypt Overland (2019)", "https://overlandingassociation.org/overland-wiki/egypt-overland/", "E"),
  "lm_ma": ("La Méridionale – Grille tarifaire Maroc (Marsella–Tánger Med), vigente desde 25-03-2026", "https://www.lameridionale.fr/sites/default/files/media/document/2026-03/2603_laMeridionale_grille_tarifaire-Maroc.pdf", "C"),
  "mhf_cost": ("MotorhomeFun – Morocco ferry costs (furgoneta de 7,2 m, ida y vuelta abierta)", "https://motorhomefun.co.uk/forum/threads/morocco-ferry-costs.298920", "E"),
- "af_tar": ("AFerry – Tarifa–Tánger Ville, precios medios (act. 12-12-2026)", "https://www.aferry.com/es-es/tarifa-tanger-ville/", "C"),
- "af_alm": ("AFerry – Almería–Nador, precios medios (act. 11-12-2026)", "https://www.aferry.com/es-es/almeria-nador/", "C"),
+ "af_tar": ("AFerry – Tarifa–Tánger Ville, precios medios (act. 01-01-2027)", "https://www.aferry.com/es-es/tarifa-tanger-ville/", "C"),
+ "af_alm": ("AFerry – Almería–Nador, precios medios (act. 29-12-2026)", "https://www.aferry.com/es-es/almeria-nador/", "C"),
  "af_mot": ("AFerry – Motril–Tánger Med (sin salidas publicadas, dic-2026)", "https://www.aferry.com/es-es/motril-tanger-med/", "C"),
  "af_bcn": ("AFerry – Barcelona–Tánger Med, precios medios (act. 10-12-2026)", "https://www.aferry.com/es-es/barcelona-tanger-med/", "C"),
- "af_goa": ("AFerry – Génova–Túnez, precios medios (act. 11-12-2026)", "https://www.aferry.com/fr-fr/genoa-tunis/", "C"),
+ "af_goa": ("AFerry – Génova–Túnez, precios medios (act. 30-12-2026)", "https://www.aferry.com/fr-fr/genoa-tunis/", "C"),
  "af_sal": ("AFerry – Salerno–Túnez, precios medios (act. 05-11-2026)", "https://www.aferry.com/it-it/salerno-tunis/", "C"),
- "af_mrs": ("AFerry – Marsella–Túnez, precios medios (act. dic-2026)", "https://www.aferry.com/fr-fr/marseille-tunis/", "C"),
- "af_alc": ("AFerry – Alicante–Orán, precios medios (act. 07-12-2026)", "https://www.aferry.com/fr-fr/alicante-oran/", "C"),
- "af_gtm": ("AFerry – Génova–Tánger Med, precios medios (act. 12-12-2026)", "https://www.aferry.com/it-it/genoa-tanger-med/", "C"),
- "af_civ": ("AFerry – Civitavecchia–Túnez, precios medios (act. 12-12-2026)", "https://www.aferry.com/it-it/civitavecchia-tunis/", "C"),
- "af_pmo": ("AFerry – Palermo–Túnez, precios medios (act. 12-12-2026)", "https://www.aferry.com/it-it/palermo-tunis/", "C"),
+ "af_mrs": ("AFerry – Marsella–Túnez, precios medios (act. 31-12-2026)", "https://www.aferry.com/fr-fr/marseille-tunis/", "C"),
+ "af_alc": ("AFerry – Alicante–Orán, precios medios (act. 26-12-2026)", "https://www.aferry.com/fr-fr/alicante-oran/", "C"),
+ "af_gtm": ("AFerry – Génova–Tánger Med, precios medios (act. 30-12-2026)", "https://www.aferry.com/it-it/genoa-tanger-med/", "C"),
+ "af_civ": ("AFerry – Civitavecchia–Túnez, precios medios (act. 29-12-2026)", "https://www.aferry.com/it-it/civitavecchia-tunis/", "C"),
+ "af_pmo": ("AFerry – Palermo–Túnez, precios medios (act. 22-12-2026)", "https://www.aferry.com/it-it/palermo-tunis/", "C"),
  "nb_dz": ("Numbeo – Cost of living in Algeria (act. abr-2025)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Algeria", "F"),
  "nb_ly": ("Numbeo – Cost of living in Libya (act. abr-2025)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Libya", "F"),
  "nb_eg": ("Numbeo – Cost of living in Egypt (act. abr-2025)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Egypt", "F"),
@@ -83,10 +84,19 @@ SRC = {
  "bdv_ly": ("buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)", "https://www.buch-dein-visum.de/en/libyen/visum/e-visum", "E"),
  "saiga_ly": ("Saiga Tours – Libyan land border crossings (act. 2026)", "https://www.saigatours.com/article/guide-to-libyan-land-border-crossings", "E"),
  "hubb_eg": ("Horizons Unlimited – Import fees into Egypt overland (dic-2011)", "https://horizonsunlimited.com/hubb/north-africa/import-fees-into-egypt-overland-60532", "E"),
+ "le360_ma": ("Le360 – Precios esperados en Casablanca desde el 01-01-2027 (Afriquia y Shell)", "https://fr.le360.ma/economie/carburants-des-prix-a-la-pompe-en-baisse-des-ce-vendredi-1er-janvier_PJXTRMGJDVAWHJKYOAFPNKGSGQ/", "C"),
+ "sm_mr": ("Sahara Medias – Precios por ciudad en Mauritania, decisión 05/2026 (02-06-2026)", "https://saharamedias.net/257527/", "C"),
+ "lem_tn": ("L'Économiste Maghrébin – Precios de los carburantes en Túnez (28-12-2026, datos del Ministerio a fin de octubre)", "https://www.leconomistemaghrebin.com/2026/12/28/tunisie-letat-perd-il-vraiment-de-largent-sur-les-carburants/", "C"),
+ "nat_eg": ("The National – Egypt raises fuel prices by about 10 % (10-12-2026)", "https://www.thenationalnews.com/news/mena/2026/12/10/egypt-raises-fuel-prices-by-about-10-in-second-increase-this-year/", "C"),
+ "maec_ma": ("MAEC – Recomendaciones de viaje Marruecos (act. 03-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Marruecos", "A"),
+ "maec_tn": ("MAEC – Recomendaciones de viaje Túnez (act. 22-04-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=T%c3%banez", "A"),
+ "maec_eg": ("MAEC – Recomendaciones de viaje Egipto (act. 19-10-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Egipto", "A"),
  "usuario": ("Dato del usuario (Manu)", "", "U"),
 }
 SRC_16 = {"eun_ly", "dgd_dz"}  # consultadas el 16-12-2026
-sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": "2026-12-16" if k in SRC_16 else HOY} for k, v in SRC.items()}
+SRC_REV = {"le360_ma", "sm_mr", "lem_tn", "nat_eg", "maec_ma", "maec_tn", "maec_eg", "gnv_cargo",
+           "af_tar", "af_alm", "af_goa", "af_mrs", "af_alc", "af_gtm", "af_civ", "af_pmo"}
+sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": REV if k in SRC_REV else "2026-12-16" if k in SRC_16 else HOY} for k, v in SRC.items()}
 
 countries = {
  "ES": {"name": "España", "cur": "EUR", "region": "europa"},
@@ -131,60 +141,62 @@ for c in ["ES","FR","IT"]:
     d(c, "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "usuario", "confirmado", "alta", "Euro.")
 
 # ---------- Gasóleo ----------
-d("MA","combustible","gasoleo","Gasóleo (precio por litro)",15.20,"/l","MAD","mwn_fuel","confirmado","alta",
-  "Afriquia tras la bajada del 01-12-2026 (antes 16,20). Varía entre distribuidoras y estaciones; Casablanca estaba en 16,30-16,55 antes de la bajada.")
+d("MA","combustible","gasoleo","Gasóleo (precio por litro)",14.95,"/l","MAD","le360_ma","estimado","media",
+  "Afriquia en Casablanca desde el 01-01-2027: precio esperado tras bajar 0,25 (antes 15,20); Shell, 14,96. Le Matin da una media de unos 14,74. Varía entre distribuidoras y estaciones.", on=REV)
 d("MA","combustible","factor_sahara","Factor de precio en el Sáhara Occidental (Laayoune, Dakhla)",0.70,"× precio nacional","", "so_ma","estimado","media",
   "Sahara Overland dice que allí el combustible es «alrededor de un 30 % más barato». Hay gasolinera en la misma frontera con Mauritania y la siguiente en Mauritania puede costar hasta el doble.")
-d("MA","combustible","gasolina","Gasolina (precio por litro)",14.09,"/l","MAD","mwn_fuel","confirmado","alta","Afriquia, 01-12-2026.")
-d("MR","combustible","gasoleo","Gasóleo (precio por litro)",51.12,"/l","MRU","le360_mr","contradictorio","baja",
-  "Precio oficial desde el 04-03-2026 (antes 46,8). En junio de 2026 se publicó otra subida del 5 % con cifras en ouguiyas antiguas (619,2 → 650,2, es decir 61,9 → 65,0 MRU) que no cuadran con este valor. Verificar al llegar. En el interior escasea; en bidones al borde de la carretera hasta 4 veces más caro (en Chami hasta 200 MRU/l).")
+d("MA","combustible","gasolina","Gasolina (precio por litro)",13.97,"/l","MAD","le360_ma","estimado","media","Afriquia en Casablanca, precio esperado desde el 01-01-2027 (antes 14,09).", on=REV)
+d("MR","combustible","gasoleo","Gasóleo (precio por litro)",62.13,"/l","MRU","sm_mr","contradictorio","baja",
+  "Precio máximo en Nuakchot desde junio de 2026 (Nuadibú 60,64; Atar 62,66; Zuerat 61,81). Mauriweb y El Wassat dan 61,02 para la misma decisión. No se ha encontrado un cambio posterior: verificar al llegar. En el interior escasea; en bidones al borde de la carretera hasta 4 veces más caro (en Chami hasta 200 MRU/l).", on=REV)
 d("MR","combustible","disponibilidad","Disponibilidad","Escasa fuera de las ciudades; llevar autonomía","", "", "so_mr","estimado","media","")
 d("DZ","combustible","gasoleo","Gasóleo (precio por litro)",31.0,"/l","DZD","tsa_fuel","confirmado","alta",
-  "Naftal desde el 01-01-2026 (antes 29,01). Gasóleo con mucho azufre (<2000 ppm).")
+  "Naftal desde el 01-01-2026 (antes 29,01). La ley de finanzas de 2027 permite revisarlo durante el año, sin subida anunciada a 31-12-2026 (Algérie360). Gasóleo con mucho azufre (<2000 ppm).")
 d("DZ","combustible","azufre","Azufre del gasóleo","< 2.000 ppm (no es gasóleo de bajo azufre)","", "", "hubb_dz","estimado","media",
   "Viajeros 2024-2025: un Euro 6 tuvo errores de NOx y de arranque; recomiendan aditivo, cambiar antes aceite y filtro de gasóleo, y avisan de que EGR, filtro de partículas y catalizador pueden fallar. La gasolina sin plomo se encuentra sin problema.", on="2026-12-13")
 d("DZ","combustible","tasa_salida","Tasa de combustible al salir hacia Túnez","desde 1.000 DZD","", "DZD","so_dz","estimado","media","Cobrada al salir de Argelia hacia Túnez.")
-d("TN","combustible","gasoleo","Gasóleo (precio por litro)",2.21,"/l","TND","gpp_tn","estimado","media",
-  "GlobalPetrolPrices a 12-01-2026. Sahara Overland (nov-2026) da 1,9 TND, posiblemente un precio anterior. Precio regulado por el Estado.")
+d("TN","combustible","gasoleo","Gasóleo sin azufre (precio por litro)",2.205,"/l","TND","lem_tn","confirmado","media",
+  "El gasóleo ordinario cuesta 1,985 TND. Precio regulado por el Estado.", on=REV)
 d("LY","combustible","gasoleo","Gasóleo (precio por litro)",0.15,"/l","LYD","gpp_ly","confirmado","media",
   "GlobalPetrolPrices 09-03-2026; Sahara Overland (nov-2026) da el mismo valor. Hay planes de reforma de subvenciones.")
-d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",20.55,"/l","EGP","df_eg","estimado","media",
-  "DailyFuels a 11-12-2026 (no cita la fuente oficial). Sahara Overland da 5,5 EGP, claramente desactualizado.")
+d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",22.50,"/l","EGP","nat_eg","confirmado","media",
+  "Precio oficial tras la subida del 10-12-2026 (antes 20,50).", on=REV)
 # Gasolina (motos, coches y furgonetas de gasolina). Las cifras de Tolls.eu cuadran con el gasóleo de arriba (DZ, TN, LY, EG).
 for c, v, cur, st, rel, n in [
     ("DZ", 46.8, "DZD", "estimado", "media", "Gasolina sin plomo de Naftal."),
-    ("TN", 2.52, "TND", "estimado", "media", "Precio regulado por el Estado."),
     ("LY", 0.15, "LYD", "estimado", "media", "Subvencionada; hay planes de reforma. Fuera de las ciudades puede faltar."),
-    ("EG", 24.0, "EGP", "estimado", "media", "Gasolina 92 aproximadamente; el Gobierno revisa los precios cada pocos meses."),
-    ("MR", 59.1, "MRU", "contradictorio", "baja", "Tolls.eu da 591, que solo cuadra en ouguiyas antiguas (591 MRO = 59,1 MRU); para el gasóleo da 56,4 MRU frente a los 51,12 del precio oficial de marzo. Sin fuente oficial reciente: verificar al llegar."),
 ]:
     d(c, "combustible", "gasolina", "Gasolina (precio por litro)", v, "/l", cur, "tolls_af", st, rel, "Media a 10-12-2026. " + n, on="2026-12-13")
+d("TN","combustible","gasolina","Gasolina (precio por litro)",2.525,"/l","TND","lem_tn","confirmado","media","Precio regulado por el Estado, sin cambios desde el 24-11-2022.", on=REV)
+d("EG","combustible","gasolina","Gasolina (precio por litro)",24.50,"/l","EGP","nat_eg","confirmado","media",
+  "Gasolina 92 tras la subida del 10-12-2026 (antes 22,25); la de 80, 22,75 y la de 95, 26,50.", on=REV)
+d("MR","combustible","gasolina","Gasolina (precio por litro)",65.02,"/l","MRU","sm_mr","contradictorio","baja",
+  "Precio máximo en Nuakchot desde junio de 2026 (Nuadibú 64,91; Atar 65,54; Zuerat 66,22). Mauriweb y El Wassat dan 64,01 para la misma decisión. Sin cambio posterior encontrado: verificar al llegar.", on=REV)
 # España, Portugal, Francia y Andorra: en tools/db_europa.py (Weekly Oil Bulletin de la UE, como el resto de países de la UE)
 
 # ---------- Visados (pasaporte español) ----------
-d("MA","visados","visado","Visado","No necesario; 90 días","", "", "so_ma","estimado","media",
-  "Sahara Overland: «en la mayoría de casos no se necesita» y 90 días de estancia. Confirmar en Exteriores (exteriores.gob.es, recomendaciones de viaje).", nat="ES")
-d("MA","visados","coste","Coste del visado",0,"","EUR","so_ma","estimado","media","",nat="ES")
-d("MA","visados","dias_max","Estancia máxima",90,"días","","so_ma","estimado","media","",nat="ES")
+d("MA","visados","visado","Visado","No necesario; 90 días","", "", "maec_ma","confirmado","alta",
+  "Hasta 90 días por semestre y 6 meses al año como máximo. Pasaporte con más de 6 meses de validez: el DNI no vale.", nat="ES", on=REV)
+d("MA","visados","coste","Coste del visado",0,"","EUR","maec_ma","confirmado","alta","",nat="ES", on=REV)
+d("MA","visados","dias_max","Estancia máxima",90,"días","","maec_ma","confirmado","alta","",nat="ES", on=REV)
 d("MR","visados","visado","Visado","Visado electrónico obligatorio (desde 2025); se paga en frontera","", "", "so_mr","confirmado","media",
   "Imprimir el e-visa. Aprobación en ~24 h si adjuntas hoteles de Nuadibú y Nuakchot; otros esperaron ~10 días por uno de 3 meses y entradas múltiples.",nat="ES")
 d("MR","visados","coste","Coste del visado",55,"","EUR","so_mr","confirmado","media","En efectivo en la frontera.",nat="ES")
 d("MR","visados","dias_max","Estancia máxima (visado de 3 meses)",90,"días","","so_mr","estimado","media","Depende de lo concedido.",nat="ES")
 d("DZ","visados","visado","Visado","Obligatorio: consulado con circuito reservado, o visado a la llegada con agencia","", "", "so_dz","estimado","media",
-  "No hay e-visa. Visado a la llegada (desde 2023) con preautorización de una agencia que te escolta. Sin agencia hace falta certificado de alojamiento. Precio del consulado en España: pendiente.",nat="ES")
-d("DZ","visados","coste","Coste del visado a la llegada (1 mes)",335,"","EUR","so_dz","estimado","media","Subió a 335 € en febrero de 2025; en efectivo. El precio en consulado español está pendiente de verificar.",nat="ES")
+  "No hay e-visa. Visado a la llegada (desde 2023) con preautorización de una agencia que te escolta. Sin agencia hace falta certificado de alojamiento. En el consulado, 95 € hasta 90 días (consulado de Barcelona y embajada, 01-01-2027); pídelo al menos 4 semanas antes (MAEC).",nat="ES")
+d("DZ","visados","coste","Coste del visado a la llegada (1 mes)",335,"","EUR","so_dz","estimado","media","Subió a 335 € en febrero de 2025; en efectivo. En el consulado en España cuesta 95 € hasta 90 días y 115 € para más.",nat="ES")
 d("DZ","visados","dias_max","Estancia máxima",30,"días","","so_dz","estimado","media","Visado a la llegada de un mes.",nat="ES")
-d("TN","visados","visado","Visado","No necesario para la UE; 90 días","", "", "so_tn","confirmado","media","En La Goulette pueden pedir reserva de hotel de la primera noche.",nat="ES")
-d("TN","visados","coste","Coste del visado",0,"","EUR","so_tn","confirmado","media","",nat="ES")
-d("TN","visados","dias_max","Estancia máxima",90,"días","","so_tn","confirmado","media","",nat="ES")
-d("LY","visados","visado","Visado","E-visa con invitación de agencia; circuito o escolta obligatorios","", "", "so_ly","estimado","media",
-  "Se puede recoger en Ras Ajdir. Tours o escoltas obligatorios.",nat="ES")
+d("TN","visados","visado","Visado","No necesario para la UE; 90 días","", "", "maec_tn","confirmado","alta","Si llegas por mar piden reserva de hotel pagada y billete de vuelta. Pasaporte con 3 meses de validez tras la salida: el DNI solo no vale.",nat="ES", on=REV)
+d("TN","visados","coste","Coste del visado",0,"","EUR","maec_tn","confirmado","alta","",nat="ES", on=REV)
+d("TN","visados","dias_max","Estancia máxima",90,"días","","maec_tn","confirmado","alta","",nat="ES", on=REV)
+d("LY","visados","visado","Visado","E-visa con invitación de agencia; circuito o escolta obligatorios","", "", "so_ly","contradictorio","baja",
+  "Dato dudoso: el MAEC (16-11-2026) dice que Libia no emite visados de turismo; Sahara Overland y Wikipedia dicen que hay e-visa de turista con agencia. Confírmalo con la agencia. Se puede recoger en Ras Ajdir.",nat="ES")
 d("LY","visados","coste","Coste del e-visa (una entrada)",63,"","USD","so_ly","estimado","media","Más el coste de la agencia (pendiente).",nat="ES")
 d("LY","visados","dias_max","Estancia máxima",90,"días","","bdv_ly","estimado","baja",
   "E-visa de una entrada: hasta 90 días dentro de 6 meses, sin prórroga (gestoría privada, 2026). En la práctica la invitación de la agencia fija las fechas: pide los días que necesitas.",nat="ES")
-d("EG","visados","visado","Visado","Visado a la llegada o e-visa","", "", "wego_eg","confirmado","media","Sahara Overland confirma que en frontera terrestre se sigue emitiendo.",nat="ES")
-d("EG","visados","coste","Coste del visado (una entrada)",30,"","USD","wego_eg","confirmado","media","Subió de 25 a 30 USD el 01-03-2026; efectivo.",nat="ES")
-d("EG","visados","dias_max","Estancia máxima",30,"días","","wego_eg","confirmado","media","Prorrogable en oficinas de inmigración (Overlanding Association, 2019).",nat="ES")
+d("EG","visados","visado","Visado","Visado a la llegada o e-visa","", "", "maec_eg","confirmado","alta","Se da en aeropuertos, puertos y fronteras terrestres; una sola entrada.",nat="ES", on=REV)
+d("EG","visados","coste","Coste del visado (una entrada)",36,"","USD","maec_eg","confirmado","alta","30 USD de visado y 6 de gastos de gestión.",nat="ES", on=REV)
+d("EG","visados","dias_max","Estancia máxima",30,"días","","maec_eg","confirmado","alta","Prorrogable en oficinas de inmigración (Overlanding Association, 2019).",nat="ES", on=REV)
 
 # ---------- Aduanas / importación temporal ----------
 d("MA","aduanas","importacion","Importación temporal del vehículo","180 días por año natural; sin prórroga","", "", "ovc_ma","estimado","media",
@@ -388,7 +400,7 @@ def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", s
             "price_high_eur":high[0] if high else None, "high_max_len":high[1] if high else None,
             "price_car_eur":car[0] if car else None, "car_source":cs["name"] if cs else "", "car_url":cs["url"] if cs else "",
             "high_basis":high[2] if high else "", "high_reliability":high[4] if high else "", "high_source":hs["name"] if hs else "", "high_url":hs["url"] if hs else "",
-            "source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],
+            "source":src,"source_name":s["name"],"url":s["url"],"consulted":REV if car and car[1] in SRC_REV else HOY,"source_type":s["type"],
             "reliability":rel,"status":status if (camper or high) else "pendiente","notes":notes}
 # Vehículo alto sin cotización publicada: en la tarifa oficial de La Méridionale (2026) un camping-car de más de 2,50 m
 # y hasta 10 m cuesta 2,65 veces un coche bajo de menos de 4,5 m, tanto en el mínimo (146/55) como en el máximo (1261/476).
@@ -405,17 +417,17 @@ ferries = [
    "Las agencias de Palmones/Algeciras venden billetes abiertos más baratos que la web.",
    basis="autocaravana de 7 m + 2 personas, un sentido (mitad de ida y vuelta abierta)", rel="media", ref_len=7,
    high=(135, 7.5, "furgoneta de 7,2 m: 270 € ida y vuelta abierta comprada en agencia (MotorhomeFun); en el Estrecho la altura no suele cambiar la tarifa de agencia", "mhf_cost", "baja")),
- f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"~77 semanales",None,"fh_es",XEITO_NOTE+"Barcos rápidos: comprobar que admiten 3,5 m de alto; si no, ir por Algeciras. Coche con conductor desde 149 € (máx. 303 € en punta), AFerry 12-12-2026.",car=(149,"af_tar")),
- f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE+"Coche con conductor 180-220 € (420 € en punta), AFerry 11-12-2026. Baleària anuncia ida y vuelta desde 120 € por pasajero en su oferta de caravanas.",car=(180,"af_alm")),
+ f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"~77 semanales",None,"fh_es",XEITO_NOTE+"Barcos rápidos: comprobar que admiten 3,5 m de alto; si no, ir por Algeciras. Coche con conductor desde 149 €, AFerry 01-01-2027.",car=(149,"af_tar")),
+ f("F_ALM_NDR","ALM","NDR","Baleària",9,"1 diario",None,"fh_es",XEITO_NOTE+"Coche con conductor 180-220 € (420 € en punta), AFerry 29-12-2026, solo con salidas de Baleària. Baleària anuncia ida y vuelta desde 120 € por pasajero en su oferta de caravanas.",car=(180,"af_alm")),
  f("F_MOT_TNM","MOT","TNM","Baleària",8,"sin salidas publicadas en dic-2026",None,"af_mot",XEITO_NOTE+"AFerry no muestra horarios ni precios para esta ruta en diciembre de 2026: comprobar si opera antes de planificarla."),
  f("F_BCN_TNM","BCN","TNM","GNV",31,"3 semanales",None,"fh_es",XEITO_NOTE+"Coche con conductor 240-350 € (900 € en punta), AFerry 10-12-2026.",car=(240,"af_bcn")),
- f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE+"Coche con conductor 255-660 € (1.420 € en punta), AFerry 12-12-2026.",car=(255,"af_gtm")),
- f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine). Coche con conductor 290-434 €, AFerry 11-12-2026.",car=(290,"af_goa"),freight={"per_lm":191.75,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
- f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE+"Coche con conductor 103-240 €, AFerry 12-12-2026.",car=(103,"af_civ"),freight={"per_lm":143,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
+ f("F_GOA_TNM","GOA","TNM","GNV",50,"2 semanales",340,"fh_it",XEITO_NOTE+"Coche con conductor 255-400 € (1.420 € en punta), AFerry 30-12-2026.",car=(255,"af_gtm")),
+ f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"3 semanales (GNV 2, CTN 1)",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine). Coche con conductor 295-410 € (1.156 € en punta), AFerry 30-12-2026.",car=(295,"af_goa"),freight={"per_lm":226,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m + ETS 34,25 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
+ f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE+"Coche con conductor desde 103 € (525 € en punta), AFerry 29-12-2026.",car=(103,"af_civ"),freight={"per_lm":170,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m + ETS 27 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
  f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE+"Coche con conductor 78-109 € (327 € en punta), AFerry 05-11-2026. Grimaldi suma 15 € por persona y trayecto de derechos fijos y 11,80 € de tasa tunecina.",car=(78,"af_sal")),
- f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE+"Coche con conductor 53-153 €, AFerry 12-12-2026.",car=(53,"af_pmo"),freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
- f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",24,"3 semanales (CTN 2, Corsica Linea 1)",None,"af_mrs",XEITO_NOTE+"Coche con conductor 451-562 € (1.406 € en punta), AFerry dic-2026.",car=(451,"af_mrs")),
- f("F_ALC_ORN","ALC","ORN","Algérie Ferries, Nouris Elbahr",13.5,"1 semanal",None,"af_alc",XEITO_NOTE+"Coche con conductor 314-588 € (932 € en punta), AFerry 07-12-2026. En verano de 2026 Argelia prohibió fourgons en Argel y Orán del 15-06 al 15-09 (Ulysse): confirmar que aceptan una autocaravana.",car=(314,"af_alc")),
+ f("F_PMO_TUN","PMO","TUN","GNV, Grimaldi",11,"3 semanales (GNV 1, Grimaldi 2)",70,"fh_it",XEITO_NOTE+"Coche con conductor 82-153 € (460 € en punta), AFerry 22-12-2026.",car=(82,"af_pmo"),freight={"per_lm":118.5,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m + ETS 21,50 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
+ f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",24,"2 semanales",None,"af_mrs",XEITO_NOTE+"Coche con conductor 428-517 € (1.899 € en punta), AFerry 31-12-2026.",car=(428,"af_mrs")),
+ f("F_ALC_ORN","ALC","ORN","Algérie Ferries, Nouris Elbahr",13.5,"2 semanales (1 cada naviera)",None,"af_alc",XEITO_NOTE+"Coche con conductor 314-588 € (932 € en punta), AFerry 26-12-2026. En verano de 2026 Argelia prohibió fourgons en Argel y Orán del 15-06 al 15-09 (Ulysse): confirmar que aceptan una autocaravana.",car=(314,"af_alc")),
  f("F_MRS_TNM","MRS","TNM","La Méridionale",None,"consultar",160,"lm_ma",XEITO_NOTE+"Tarifa oficial publicada: vehículo sin pasajeros ni camarote. Camping-car de 1,80-2,50 m: 98-934 €; de más de 2,50 m y hasta 10 m: 146-1.261 €; más 61,67 € de tasas portuarias por vehículo y 15-17 € por pasajero.",basis="tarifa oficial mínima de camping-car de 1,80-2,50 m (98 €) + tasas de puerto (61,67 €), un sentido, sin pasajeros",rel="alta",status="confirmado",high=(208, 10, "tarifa oficial mínima de camping-car de más de 2,50 m y hasta 10 m (146 €) + tasas de puerto (61,67 €); máximo 1.261 € + tasas", "lm_ma", "alta")),
 ]
 for x in ferries:
@@ -512,6 +524,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seguridad import SAFETY
 import db_europa, db_america, db_gb_alpes, db_europa_resto, db_asia_este, db_caucaso, db_asia_central, db_mongolia_iran, db_oriente_medio, db_subcontinente, db_sudeste, db_china, db_oriente_resto, db_rusia, visados
 safety = dict(SAFETY)
+visados.fuentes(globals())
 db_europa.add(globals())
 db_america.add(globals())
 db_gb_alpes.add(globals())
@@ -527,6 +540,14 @@ db_china.add(globals())  # China (2026-12-22)
 db_oriente_resto.add(globals())  # Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria y Yemen (2026-12-22)
 db_rusia.add(globals())  # Rusia, Bielorrusia y Ucrania (2026-12-22)
 visados.add(globals())  # pasaportes de PT, FR, IT, DE, GB y US (B-19)
+# Fichas del MAEC leídas en la última revisión mensual
+SAFETY_REV = ["MA", "MR", "DZ", "TN", "LY", "EG", "BE", "IE", "LV", "RO", "GE", "IR"]
+for c in SAFETY_REV:
+    safety[c]["consulted"] = REV
+    if f"maec_{c.lower()}" in sources: sources[f"maec_{c.lower()}"]["consulted"] = REV
+for k in ("wob", "wob_2812", "wob_at", "vn_mn", "vn_by", "novika_ru", "polis_kz", "wego_pk"): sources[k]["consulted"] = REV
+for x in data:  # Mónaco y San Marino copian el combustible de Francia e Italia
+    if x["source"] == "wob": x["consulted"] = REV
 
 # Lluvia, viento, sol y punto de rocío de NASA POWER (tools/clima.py, lo descarga el workflow «Clima»).
 # Es un modelo de cuadrícula, no la estación: fiabilidad media, y la app lo dice.
@@ -629,7 +650,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-22.6","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Ucrania, Bielorrusia, Rusia, Chipre, Malta, microestados, Japón, Corea del Sur, China, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán, Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria, Yemen), el subcontinente indio (India, Nepal, Pakistán), el sudeste asiático (Tailandia, Malasia, Laos, Camboya, Vietnam, Indonesia) y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2027-01-01.1","generated":REV,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Ucrania, Bielorrusia, Rusia, Chipre, Malta, microestados, Japón, Corea del Sur, China, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán, Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria, Yemen), el subcontinente indio (India, Nepal, Pakistán), el sudeste asiático (Tailandia, Malasia, Laos, Camboya, Vietnam, Indonesia) y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}

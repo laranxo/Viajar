@@ -9,7 +9,8 @@ from db_comun import fichas_maec, registrar
 SRC = {
  "maec_mn": ("MAEC – Recomendaciones de viaje Mongolia (vigentes a 21-12-2026, act. 20-01-2026)",
              "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Mongolia", "A"),
- "maec_ir": ("MAEC – Recomendaciones de viaje Irán (vigentes a 09-12-2026, act. 13-04-2026)",
+ "vn_mn": ("VisasNews – Mongolia amplía la exención de visado hasta 2028 (29-12-2026, resolución 498 del Gobierno)", "https://visasnews.com/en/mongolia-extends-visa-free-entry-for-34-countries-through-2028/", "C"),
+ "maec_ir": ("MAEC – Recomendaciones de viaje Irán (vigentes a 30-12-2026, act. 10-12-2026)",
              "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Iran", "A"),
  "fcdo_mn": ("GOV.UK – Mongolia: entry requirements (act. 15-12-2026)", "https://www.gov.uk/foreign-travel-advice/mongolia/entry-requirements", "A"),
  "ovc_mn": ("OpenVan.camp – Importación temporal de vehículos en Mongolia (26-07-2026, con la guía de aduanas de Caravanistan de 2019)",
@@ -64,9 +65,9 @@ def add(g):
       "Precio sin cupo del 12-01-2026; con la tarjeta, los primeros 60 litros del mes cuestan 15.000.")
 
     # ---------- Visado (pasaporte español) ----------
-    d(MN, "visados", "visado", "Visado", "No, hasta 30 días (prorrogables otros 30) hasta el 31-12-2026", "", "", "maec_mn", "confirmado", "alta",
-      "Exención temporal de 2026: comprueba si sigue después. La prórroga se pide al menos 5 días antes de que acabe la estancia. Más de 90 días, "
-      "registro y visado de salida.", nat="ES")
+    d(MN, "visados", "visado", "Visado", "No, hasta 30 días (prorrogables otros 30) hasta el 31-12-2028", "", "", "vn_mn", "confirmado", "media",
+      "El MAEC aún da como fin el 31-12-2026; Mongolia lo amplió el 16-12-2026. La prórroga se pide al menos 5 días antes de que acabe la estancia. Más de 90 días, "
+      "registro y visado de salida.", nat="ES", on="2027-01-01")
     d(MN, "visados", "coste", "Coste del visado", 0, "", "MNT", "maec_mn", "confirmado", "alta", "", nat="ES")
     d(MN, "visados", "dias_max", "Estancia máxima", 30, "días", "", "maec_mn", "confirmado", "alta", "", nat="ES")
     d(IR, "visados", "visado", "Visado", "Sí: en la embajada (Madrid) o a la llegada en cinco aeropuertos; en frontera terrestre, no", "", "", "maec_ir",
@@ -130,7 +131,7 @@ def add(g):
 
     # ---------- Fronteras ----------
     g["borders"] += [
-        b("AM", IR, "Agarak – Norduz (Meghri)", "abierta", "maec_ir", "Abierta según el MAEC; el espacio aéreo iraní está cerrado.", rel="media"),
+        b("AM", IR, "Agarak – Norduz (Meghri)", "abierta", "maec_ir", "Abierta según el MAEC.", rel="media"),
         b("TR", IR, "Gürbulak – Bazargan (Doğubayazıt)", "abierta", "maec_ir", "Abierta según el MAEC. Carnet de Passages y visado en mano: aquí no se da.",
           rel="media"),
         b("TM", IR, "Sarahs y Bajgiran (Asjabad – Mashhad)", "abierta", "adv_tm",
@@ -154,7 +155,7 @@ def add(g):
     safety = fichas_maec(g, SRC, HOY)
     safety(MN, "2026-01-20", "medio", "Viajar con precaución, sin zonas que evitar. Fuera de las ciudades ha habido robos y agresiones a extranjeros; carteristas en "
            "Tsagaan Sar y Naadam. A menos de 100 km de la frontera hace falta permiso. Policía 102, urgencias 103, bomberos 101.")
-    safety(IR, "2026-04-13", "extremo", "Se desaconseja completamente viajar a Irán por el conflicto regional; quien esté allí, que se quede en casa. Riesgo alto en "
+    safety(IR, "2026-12-10", "extremo", "Se desaconseja completamente viajar a Irán por el conflicto regional; quien esté allí, que se quede en casa. Riesgo alto en "
            "Kurdistán, Sistán-Baluchistán, las fronteras con Irak, Afganistán, Pakistán y Turkmenistán, cerca de Nagorno-Karabaj y en la costa del Golfo. "
            "Drones prohibidos (cárcel). Policía 110, ambulancia 115, bomberos 125.")
     g["HOY"] = prev

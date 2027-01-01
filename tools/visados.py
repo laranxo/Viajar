@@ -23,6 +23,25 @@ NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB
 SRC = {f"wiki_visa_{n.lower()}": (f"Wikipedia – Visa requirements for {NAME[n].replace('_', ' ')} citizens",
                                   f"https://en.wikipedia.org/wiki/Visa_requirements_for_{NAME[n]}_citizens", "B") for n in NATS}
 SRC["ircc_eta"] = ("Gobierno de Canadá – Electronic Travel Authorization (eTA): 7 CAD", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html", "A")
+# Costes de la revisión mensual del 01-01-2027
+REV = "2027-01-01"
+SRC_REV = {
+ "wiki_bh": ("Wikipedia – Visa policy of Bahrain (precios del visado)", "https://en.wikipedia.org/wiki/Visa_policy_of_Bahrain", "B"),
+ "wiki_iq": ("Wikipedia – Visa policy of Iraq (precio del visado)", "https://en.wikipedia.org/wiki/Visa_policy_of_Iraq", "B"),
+ "sg_sy": ("Syrian Guides – Precio del visado de Siria por nacionalidad (2026)", "https://syrianguides.com/syria-visa-fees-2025/", "E"),
+ "cb_vn": ("China Briefing – Coste de los visados de Vietnam (07-04-2026)", "https://www.china-briefing.com/china-outbound-news/vietnam-visa-costs-types-guide", "C"),
+ "vcv_cn": ("Visit China Visa – Tasas del visado chino en EE. UU. hasta el 31-12-2027 (25-12-2026)", "https://visitchinavisa.com/china-visa-fees-in-us/", "C"),
+ "evr_ru": ("evisa-russia.info – Tasas consulares rusas por nacionalidad (28-10-2026)", "https://evisa-russia.info/russia-visa-fee/", "E"),
+}
+RU_COSTE = "Dato dudoso: Novika da 65 USD desde el 14-10-2026 y evisa-russia.info, 52 USD. Se toma el más caro: compruébalo en evisa.kdmid.ru."
+# fuente del coste: (estado, fiabilidad, nota)
+COSTE = {"wiki_bh": ("confirmado", "media", "Visado por internet de dos semanas y una entrada, con la tasa de solicitud; a la llegada, 5 BHD."),
+         "wiki_iq": ("estimado", "media", "Precio aproximado del visado por internet del Irak federal."),
+         "sg_sy": ("estimado", "baja", "Un mes y una entrada. Precio de guías no oficiales: confírmalo en la embajada."),
+         "cb_vn": ("confirmado", "media", "Una entrada; varias entradas, 50 USD."),
+         "vcv_cn": ("estimado", "media", "Tasa rebajada hasta el 31-12-2027, según una agencia que cita a la embajada."),
+         "evr_ru": ("estimado", "baja", "Visado consular de una entrada, sin la comisión del centro de visados."),
+         "novika_ru": ("contradictorio", "baja", RU_COSTE)}
 # Días que da Wikipedia donde cambian según el pasaporte (el resto, los de REGLAS)
 DIAS = {("TN", "DE"): 120, ("LY", "GB"): 90, ("AL", "US"): 365}
 ID_UE = "DNI o pasaporte"
@@ -68,7 +87,7 @@ def reglas(c, n):
     if c == "LY":
         return ("E-visa con invitación de agencia; circuito o escolta obligatorios", 63, "USD", "so_ly", 90, "Más el coste de la agencia.")
     if c == "EG":
-        return ("Visado a la llegada o e-visa" + (" (vale el DNI con 2 fotos)" if ue else ""), 30, "USD", "wego_eg", 30, "")
+        return ("Visado a la llegada o e-visa" + (" (vale el DNI con 2 fotos)" if ue else ""), 36, "USD", "maec_eg", 30, "")
     if c in BALCANES:
         reg = "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti."
         nota = "Con DNI solo 30 días: lleva pasaporte. " + reg if c == "ME" and ue else reg if c in ("RS", "ME", "MK") else ""
@@ -107,7 +126,9 @@ def reglas(c, n):
     if c == "MN":  # exención temporal de 2026 para la UE y el Reino Unido; Estados Unidos, 90 días de siempre
         if n == "US":
             return ("No, hasta 90 días (pasaporte); registro a partir de 30", 0, "MNT", None, 90, "")
-        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2026", 0, "MNT", None, 30, "Exención temporal de 2026: comprueba si sigue después.")
+        if n == "DE":  # Alemania tiene su propia exención, sin fecha de fin
+            return ("No, hasta 30 días (pasaporte)", 0, "MNT", None, 30, "")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2028", 0, "MNT", "vn_mn", 30, "")
     if c == "IR":
         if n in ("GB", "US"):
             return ("Sí, y solo con un guía autorizado todo el viaje", None, "EUR", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
@@ -134,7 +155,7 @@ def reglas(c, n):
         if ue:
             return ("Sí: visado electrónico por internet (visa.nadra.gov.pk)", 35, "USD", "wego_pk", None,
                     "Turista, una entrada, válido 3 meses. El visado gratuito (VPA) está suspendido desde 2026.")
-        return ("Sí: visado electrónico por internet (visa.nadra.gov.pk)", None, "USD", None, None,
+        return ("Sí: visado electrónico por internet (visa.nadra.gov.pk)", 60, "USD", "wego_pk", None,
                 "El visado gratuito (VPA) está suspendido desde 2026.")
     if c == "TH":
         return ("No, hasta 30 días (pasaporte); por tierra, como mucho 2 entradas al año", 0, "THB", None, 30, "Prorrogables otros 30 en Inmigración.")
@@ -147,14 +168,14 @@ def reglas(c, n):
         return ("Sí: e-Visa por internet (evisa.gov.kh) o en la frontera", 30, "USD", "kpmg_kh", 30, "Un mes, prorrogable una vez.")
     if c == "VN":
         if n in ("PT", "US"):  # fuera de la exención de 45 días
-            return ("Sí: e-Visa por internet (evisa.gov.vn), hasta 90 días", None, "USD", None, 90, "")
+            return ("Sí: e-Visa por internet (evisa.gov.vn), hasta 90 días", 25, "USD", "cb_vn", 90, "")
         return ("No, hasta 45 días (pasaporte) hasta el 14-03-2028; para más, e-Visa", 0, "VND", None, 45, "")
     if c == "ID":
         return ("Sí: a la llegada o por internet (e-VoA), 30 días prorrogables otros 30", 500000, "IDR", "maec_id", 30,
                 "Bali cobra además una tasa turística de 150.000 IDR.")
     if c == "CN":
         if n == "US":
-            return ("Sí: visado en la embajada o el consulado", None, "USD", None, None, "")
+            return ("Sí: visado en la embajada o el consulado", 140, "USD", "vcv_cn", None, "")
         return ("No, hasta 30 días (pasaporte) hasta el 31-12-2028", 0, "CNY", None, 30, "")
     if c == "KW":
         return ("Sí: a la llegada o por internet", 3, "KWD", "maec_kw", 90, "")
@@ -163,27 +184,27 @@ def reglas(c, n):
             return ("No: permiso de entrada gratis a la llegada, 90 días (pasaporte)", 0, "QAR", None, 90, "Más de 30 días: seguro médico obligatorio.")
         return ("No: permiso de entrada gratis a la llegada, 30 días (pasaporte)", 0, "QAR", None, 30, "Más de 30 días: seguro médico obligatorio.")
     if c == "BH":
-        return ("Sí: por internet (evisa.gov.bh) o en la frontera", None, "BHD", None, 14, "")
+        return ("Sí: por internet (evisa.gov.bh) o en la frontera", 9, "BHD", "wiki_bh", 14, "")
     if c == "LB":
         return ("Sí: sello gratis de un mes a la llegada al aeropuerto de Beirut", 0, "LBP", None, 30, "Desde Siria por tierra, en general 48 horas.")
     if c == "IL":
         return ("No, hasta 90 días (pasaporte); antes, la autorización electrónica ETA-IL", 25, "ILS", "maec_il", 90, "")
     if c == "IQ":
-        return ("Sí, por internet o a la llegada; para ir solo al Kurdistán, visado propio del Kurdistán", None, "USD", None, None,
+        return ("Sí, por internet o a la llegada; para ir solo al Kurdistán, visado propio del Kurdistán", 160, "USD", "wiki_iq", None,
                 "El visado del Kurdistán no vale para el resto de Irak.")
     if c == "SY":
-        return ("Sí: visado electrónico (evisa.sy) o a la llegada", None, "USD", None, None, "")
+        return ("Sí: visado electrónico (evisa.sy) o a la llegada", {"GB": 150, "US": 200}.get(n, 75), "USD", "sg_sy", None, "")
     if c == "YE":
         return ("Sí, antes de viajar en una embajada de Yemen", None, "USD", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
     if c == "RU":
         if n in ("GB", "US"):  # fuera de la lista del visado electrónico
-            return ("Sí: visado en la embajada o el consulado", None, "USD", None, None, "")
-        return ("Sí: visado electrónico por internet, una entrada y 30 días; solo por los pasos de la lista", None, "USD", None, 30,
+            return ("Sí: visado en la embajada o el consulado", *((75.20, "EUR", "evr_ru") if n == "GB" else (None, "USD", None)), None, "")
+        return ("Sí: visado electrónico por internet, una entrada y 30 días; solo por los pasos de la lista", 65, "USD", "novika_ru", 30,
                 "No vale para entrar por Bielorrusia, Noruega ni Kazajistán.")
     if c == "BY":
         if n == "US":
             return ("Sí: visado electrónico por internet, 30 días", None, "USD", None, 30, "Comprueba por qué pasos de frontera vale antes de ir en tu vehículo.")
-        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2026", 0, "BYN", None, 30, "Registro en los 5 primeros días laborables.")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2027", 0, "BYN", "vn_by", 30, "Registro en los 5 primeros días laborables. Como mucho 90 días al año.")
     if c == "UA":
         return ("No, hasta 90 días en 180 (pasaporte)", 0, "UAH", None, 90, "")
     if c == "JP":
@@ -192,6 +213,12 @@ def reglas(c, n):
         return ("No, para turismo de hasta 90 días (pasaporte); mira si tu pasaporte necesita K-ETA, el permiso por internet", 0, "KRW", None, 90,
                 "Corea dejó de pedir la K-ETA a algunos países por un tiempo: compruébalo en la web oficial (k-eta.go.kr) antes de viajar.")
     raise KeyError(c)
+
+
+def fuentes(g):
+    """Da de alta SRC_REV: la llama build_db.py antes que los db_<zona>.py, que también citan estos precios."""
+    for k, v in SRC_REV.items():
+        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": REV}
 
 
 def add(g):
@@ -204,11 +231,17 @@ def add(g):
             txt, eur, cur, src, days, note = reglas(c, n)
             libre = n in UE_NATS and c in LIBRE_UE
             base = "ue_libre" if libre else wiki
-            d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
-            if eur is None:  # sin precio con fuente (visado de Irán para británicos y estadounidenses)
+            prorroga = src in ("vn_mn", "vn_by")  # exención ampliada: la fecha de fin sale de VisasNews, no de Wikipedia
+            d(c, "visados", "visado", "Visado", txt, "", "", src if prorroga else base, "confirmado", "alta" if libre else "media", note, nat=n,
+              on=REV if prorroga else ON)
+            if src in COSTE:
+                st, rel, nt = COSTE[src]
+                d(c, "visados", "coste", "Coste del visado", eur, "", cur, src, st, rel, nt, nat=n, on=REV)
+            elif eur is None:  # sin precio con fuente (visado de Irán para británicos y estadounidenses)
                 g["P"](c, "visados", "coste", "Coste del visado", "", cur, "Sin precio con fuente.", nat=n)
             else:
-                d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
+                d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n,
+                  on=REV if src in ("maec_eg", "vn_mn", "vn_by", "wego_pk") else ON)
             if days:
                 days = DIAS.get((c, n), days)
                 tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español

@@ -3,6 +3,7 @@
 # tools/db_oriente_medio.py: cada dato con fuente, URL, fecha de consulta, tipo (A-F), fiabilidad y estado.
 # Región «oriente_medio». El MAEC pide aplazar el viaje a Kuwait, Catar y Baréin, desaconseja Líbano salvo extrema necesidad y desaconseja
 # por completo Israel, Irak, Siria y Yemen (este, «bajo cualquier circunstancia»). Sin mapas sin conexión: no hay rutas por estos países.
+import visados
 from db_comun import COMIDA, EUR_USD, fichas_maec, iveco_sin_red, registrar, vida_cota
 
 MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc="
@@ -122,9 +123,12 @@ def add(g):
       "Dato dudoso: 11.400 rials los 20 litros (unos 21 USD) en Saná, noviembre de 2026.")
 
     # ---------- Visado (pasaporte español) ----------
-    def visa(c, txt, cost, cur, src, days, note="", status="confirmado", rel="alta", dsrc=None):
+    def visa(c, txt, cost, cur, src, days, note="", status="confirmado", rel="alta", dsrc=None, csrc=None):
         d(c, "visados", "visado", "Visado", txt, "", "", src, status, rel, note, nat="ES")
-        if cost is None:
+        if csrc:  # el precio viene de otra fuente que el requisito
+            st, rl, nt = visados.COSTE[csrc]
+            d(c, "visados", "coste", "Coste del visado", cost, "", cur, csrc, st, rl, nt, nat="ES", on=visados.REV)
+        elif cost is None:
             P(c, "visados", "coste", "Coste del visado", "", cur, "Sin precio con fuente.", nat="ES")
         else:
             d(c, "visados", "coste", "Coste del visado", cost, "", cur, src, status, rel, "", nat="ES")
@@ -134,7 +138,7 @@ def add(g):
     visa(QA, "No: permiso de entrada gratis a la llegada, 90 días (pasaporte)", 0, "QAR", "maec_qa", 90,
          "Más de 30 días: seguro médico obligatorio, desde 50 QAR. Dato dudoso: el MAEC no da los días; 90 son los que da Wikipedia al pasaporte español.",
          dsrc="wiki_visa_es", status="estimado", rel="media")
-    visa(BH, "Sí: por internet (evisa.gov.bh) o en la frontera; dos semanas, prorrogables otras dos", None, "BHD", "maec_bh", 14)
+    visa(BH, "Sí: por internet (evisa.gov.bh) o en la frontera; dos semanas, prorrogables otras dos", 9, "BHD", "maec_bh", 14, csrc="wiki_bh")
     visa(LB, "Sí: sello gratis de un mes a la llegada al aeropuerto de Beirut; desde Siria por tierra, en general 48 horas", 0, "LBP", "maec_lb", 30,
          "Si te quedas más, multa.")
     visa(IL, "No, hasta 90 días (pasaporte); antes, la autorización electrónica ETA-IL", 25, "ILS", "maec_il", 90,
@@ -142,8 +146,8 @@ def add(g):
     visa(IQ, "Sí, por internet antes de viajar (aplicación oficial); el Kurdistán tiene el suyo, a la llegada, que no vale para el resto de Irak", 160, "USD", "maec_iq", 60,
          "Dato dudoso: el MAEC da unos 160 USD; Mad or Nomad (2023), 75 USD y 60 días para Irak federal, y 70 USD y 30 días para el Kurdistán. "
          "El visado del Kurdistán no vale para el resto de Irak.", status="estimado", rel="baja", dsrc="mon_iq")
-    visa(SY, "Sí: visado electrónico (evisa.sy) o a la llegada", None, "USD", "maec_sy", 15,
-         "Pasados 15 días hay que presentarse a la policía.")
+    visa(SY, "Sí: visado electrónico (evisa.sy) o a la llegada", 75, "USD", "maec_sy", 15,
+         "Pasados 15 días hay que presentarse a la policía.", csrc="sg_sy")
     visa(YE, "Sí, antes de viajar en una embajada de Yemen: no se da en el aeropuerto", None, "USD", "maec_ye", None,
          "Cada día de más, 150 rials. " + ISRAEL)
 
