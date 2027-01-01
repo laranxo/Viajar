@@ -126,8 +126,9 @@ export default async () => {
     assert.equal(cut, 0, 'todos los botones caben');
     await page.click('.leaflet-popup [data-act=siteFav]');
     await until(async () => Object.keys((await import('./js/model.js')).S.siteFavs).some(k => k.startsWith('PT_')));
-    await page.evaluate(async () => { const {S} = await import('./js/model.js'); for (const k of Object.keys(S.siteFavs)) if (k.startsWith('PT_')) delete S.siteFavs[k]; });
-    await go('ruta');
+    // se quita y se guarda: si no, al recargar volvería justo donde toca la prueba siguiente. Se acaba en Mapa: ir dos veces
+    // seguidas a la misma pantalla recarga la página en WebKit y se perdería la ruta que prepara sin guardar
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); for (const k of Object.keys(S.siteFavs)) if (k.startsWith('PT_')) delete S.siteFavs[k]; await save(); });
   });
 
   await ok('Mapa: tocar para salir o llegar, arrastrar paradas y el «+» de un tramo, mover con el centro y pantalla completa', async () => {
