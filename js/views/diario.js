@@ -3,9 +3,9 @@ import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, journal, jName, save, useJournal, assignJournal, ensureJournal, scn, tripKey} from '../model.js';
+import {S, journal, jName, save, useJournal, assignJournal, ensureJournal, scn, tripKey, routeOf} from '../model.js';
 import {cname, countriesAns} from '../countries.js';
-import {field, kpi, options, chart, actionBar, paged, moreMenu, dangerItem} from '../components.js';
+import {field, kpi, options, chart, actionBar, paged, moreMenu, withMenu, dangerItem} from '../components.js';
 import {openDay} from './hoy.js';
 import {openForm} from '../formui.js';
 import {on, commit} from '../events.js';
@@ -13,7 +13,7 @@ import {allowPro} from '../apoyoui.js';
 import {dayPhotoIds} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {screenOn} from '../nav.js';
-import {$, esc, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin, sure} from '../util.js';
+import {esc, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin, sure, sum, days} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages, fileName, nightLabel} from '../journal.js';
 import {catsOf, catName} from '../cats.js';
@@ -25,20 +25,32 @@ import {loadWorld, countryAt} from '../mapsvg.js';
 import {trackPoints, trackSummary, traceDays, journalGpx, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
 import {dayOutings} from '../outingsui.js';
 import {traceTrack} from '../online.js';
-import {tripAsk, routeOptions} from '../tripui.js';
+import {tripAsk, routeOptions, sayRoute} from '../tripui.js';
+import {mineBtn, mineCard, closeMine, focusMine} from '../mineui.js';
 
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
+
+/** Resumen de un diario en una línea: su ruta (si no es ya su nombre), días apuntados y lo gastado. */
+function size(j) {
+  const E = entriesOf(j.id), route = routeOf(j)?.name;
+  return [route !== jName(j) && route, days(daysOf(j.id).length), eur(sum(E.filter(e => e.kind !== 'ingreso').map(e => e.eur)))].filter(Boolean).join(' · ');
+}
+/** Al salir de la pantalla se cierra «Mis diarios». */
+export const leave = closeMine;
 
 /** Pinta Diario: diario activo, cifras, gráficos, países, días, ruta recorrida, exportar y compartir. */
 export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings, pg = paged('days', daysWithKm(D).reverse());
   const charts = st.charts ??= defaultCharts();
   return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${jName(J)}</span></h1>
+  ${mineCard('diarios', {cur: J, groups: [['', S.journals.filter(j => j !== J)]], row: j => [jName(j), size(j)], act: 'jUse'})}
   ${tripAsk()}
-  <div class="card mgrid jr">
-    <div><label for="j_sel">${t('j.journal')}</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, jName(j)]), J.id)}</select></div>
-    <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${routeOptions(J)}</select></div>
-    <div class="btns"><button class="sm" data-act="jNew">＋ ${t('j.journal')}</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="${t('j.del')}">✕</button>` : ''}${hq('diario.diario')}</div>
+  <div class="card row">
+    <div class="wide-field"><span class="lbl">${t('mine.cur')}</span><b class="inuse">${jName(J)}</b> <span class="small muted">${size(J)}</span></div>
+    ${mineBtn('diarios')}
+    ${withMenu(html`<button class="pri" data-act="jNew">＋ ${t('j.journal')}</button>`, moreMenu([S.journals.length > 1 ? dangerItem('jDel', t('j.del')) : '']))}
+    <div class="wide-field"><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${routeOptions(J)}</select></div>
+    ${hq('diario.diario', true)}
   </div>
 
   ${titled('diario.cifras', eur(M.spent))}
@@ -142,7 +154,11 @@ function chartCard(c, E, D) {
 }
 
 /* ---------- Diarios ---------- */
-on('change', 'jSel', el => { useJournal(el.value); return commit(); });
+on('click', 'jUse', async el => {
+  useJournal(el.dataset.id); closeMine();
+  await commit();
+  sayRoute(); focusMine();
+});
 on('change', 'jScn', el => { // otra ruta: se pasa a ella
   const J = journal();
   assignJournal(J, el.value);

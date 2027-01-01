@@ -7,9 +7,11 @@ import {fresh} from './helpers.mjs';
 import {S, DB, newScenario, tripKey} from '../js/model.js';
 import {applyRoute, undo} from '../js/route.js';
 import {editExpense} from '../js/expenses.js';
-import {routeCountryOptions} from '../js/components.js';
+import {countryOptions, photoBtns, photoMenu} from '../js/components.js';
+import {handler, setRenderer} from '../js/events.js';
 import {calcCard} from '../js/fxcalc.js';
 
+setRenderer(() => {});
 let n = 0;
 const id = () => 'd' + ++n;
 
@@ -224,9 +226,33 @@ test('corregir un apunte: importe, moneda, país y su día; el cambio guardado s
   assert.equal(S.days.find(d => d.id === 'd').country, 'FR');
 });
 
-test('al apuntar, los países de la ruta en uso salen los primeros', () => {
+test('elegir país: los de la ruta en uso primero y el resto por zonas, cada uno una vez', () => {
   const {ski} = twoRoutes(); S.active = ski.id;
-  const cs = [...String(routeCountryOptions('MA')).matchAll(/value="(\w+)"/g)].map(m => m[1]);
+  const cs = [...String(countryOptions('MA')).matchAll(/value="(\w+)"/g)].map(m => m[1]);
   assert.deepEqual(new Set(cs.slice(0, 2)), new Set(['ES', 'AD']));
-  assert.equal(new Set(cs).size, cs.length); assert.match(String(routeCountryOptions('MA')), /value="MA" selected/);
+  assert.equal(new Set(cs).size, cs.length); assert.deepEqual([...cs].sort(), Object.keys(DB.countries).sort(), 'todos los de la base');
+  const h = String(countryOptions('MA', ['RU', 'ES']));
+  assert.match(h, /^<optgroup label="De tu ruta">/); assert.match(h, /value="MA" selected/);
+  assert.equal(h.match(/value="ES"/g).length, 1, 'uno añadido que ya está no se repite');
+});
+
+test('foto de una ficha: cámara o galería; con foto, también verla y borrarla', () => {
+  const o = {act: 'expPhoto', id: 'ep_1', key: '1', see: 'photoSee', del: 'expPhotoDel'};
+  const no = String(photoMenu(o)), yes = String(photoMenu({...o, has: true}));
+  for (const h of [no, yes]) {
+    assert.match(h, /id="ep_1_cam" accept="image\/\*" capture="environment" data-ch="expPhoto" data-id="1"/);
+    assert.match(h, /id="ep_1" accept="image\/\*"  data-ch="expPhoto" data-id="1"/);
+  }
+  assert.doesNotMatch(no, /photoSee|expPhotoDel|✓/); assert.match(yes, /photoSee/); assert.match(yes, /expPhotoDel/); assert.match(yes, /✓/);
+  assert.equal(photoBtns(o).filter(x => String(x)).length, 4);
+});
+
+test('punto marcado: su foto se cambia y se borra después, también en la viñeta del roadbook hecha con ella', async () => {
+  fresh(); await import('../js/markui.js');
+  const p = {id: 'pt_1', lat: 1, lon: 1, name: '⚠ 12:00', photo: 'pto_a'}, otra = {id: 'r2', photo: 'pto_b'};
+  S.layers.push({id: 'L1', name: 'Pista', lines: [], pts: [p], rb: {rows: [{id: 'r1', photo: 'pto_a'}, otra]}});
+  const conf = globalThis.confirm; globalThis.confirm = () => true;
+  try { await handler('click', 'markPhotoDel')({dataset: {id: 'pt_1'}}); } finally { globalThis.confirm = conf; }
+  const ly = S.layers.find(l => l.id === 'L1');
+  assert.ok(!ly.pts[0].photo); assert.deepEqual(ly.rb.rows.map(r => r.photo), [undefined, 'pto_b']);
 });

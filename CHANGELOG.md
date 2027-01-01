@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.378.0 · 2027-01-01
+- «Mis vehículos» y «Mis diarios» funcionan como «Mis rutas»: una lista con su resumen; toca uno y pasa a usarse. (PR 315)
+- Siempre se dice «ruta»: la pantalla Escenarios se llama ahora «Comparar rutas». (PR 315)
+- Elegir país es igual en todas partes: los de tu ruta primero y el resto por zonas. (PR 315)
+- Fotos: en tickets, papeles, el día y los puntos marcados eliges entre cámara y galería, y puedes añadirla, verla, cambiarla o borrarla más tarde. (PR 315)
+- «📍 Donde estoy» se llama y avisa igual en toda la app, también cuando no hay GPS. (PR 315)
+
 ## 2.377.0 · 2027-01-01
 - Apuntar, crear y corregir se hace siempre en la misma ventana, con «Guardar» y «Cancelar»: gastos, repostajes, averías, tareas, papeles, talleres, diarios, vehículos y datos de Países. Hasta «Guardar» no se crea ni se cambia nada. (PR 314)
 - Para corregir algo, toca su línea y «✎ Editar». Un gasto sale igual en Hoy y en Gastos, y ahí puedes cambiarlo todo: importe, moneda, fecha, litros, cuentakilómetros, noche, quién pagó… (PR 314)

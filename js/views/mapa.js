@@ -11,7 +11,7 @@ import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../t
 import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, oncePerLine, legsToDraw, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
 import {recording, markMedia} from '../rec.js';
-import {LAYERS_EVENT, stopVoice} from '../markui.js';
+import {LAYERS_EVENT, stopVoice, markPhotoBtns} from '../markui.js';
 import {POWER, powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
 import {fillPhotos} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -238,7 +238,7 @@ function buildLayers(L) {
     if (ly.recOn) recDraw = {L, group: user, lines, color, id: ly.id}; // la que se graba crece con cada lectura (gpsMark)
     ly.pts.forEach(p => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
       .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'},
-        {extra: p.at ? [dangerItem('markDel', t('mark.del'), `data-i="${S.layers.indexOf(ly)}" data-at="${+p.at}"`)] : []}, markExtra(p)))));
+        {extra: p.at ? [...markPhotoBtns(p), dangerItem('markDel', t('mark.del'), `data-i="${S.layers.indexOf(ly)}" data-at="${+p.at}"`)] : []}, markExtra(p)))));
   });
   drawGoal(L, user);
   return g;

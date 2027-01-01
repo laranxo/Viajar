@@ -3,7 +3,6 @@ import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans} from '../helpitems.js';
 import {S, scn, startOf, nightsOf} from '../model.js';
-import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
 import {kpi, link, passTag} from '../components.js';
@@ -14,7 +13,8 @@ import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfoui.js';
 import {hadLegs} from '../route.js';
-import {newRouteBtn, newRouteCard, myRoutesBtn, myRoutesCard, closeNewRoute} from '../newrouteui.js';
+import {newRouteBtn, newRouteCard, myRoutesCard, closeNewRoute} from '../newrouteui.js';
+import {mineBtn} from '../mineui.js';
 import {routeForm, leaveRouteForm, daysFields} from '../routeformui.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
@@ -126,7 +126,7 @@ export function view() {
   <div class="card row">
     <div class="wide-field"><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}"></div>
     ${newRouteBtn()}
-    ${myRoutesBtn()}
+    ${mineBtn('rutas')}
     <a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a>
     ${hq('ruta.nombre', true)}
   </div>

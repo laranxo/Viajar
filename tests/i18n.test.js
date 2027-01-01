@@ -70,6 +70,15 @@ test('cada clave usada está en es.json y cada clave de es.json se usa', () => {
 
 const holes = s => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join();
 
+test('siempre «ruta», nunca «escenario», en los cinco idiomas (Manu 2027-01-01)', () => {
+  const word = {es: /escenario/i, en: /scenario/i, fr: /scénario/i, de: /szenari/i, it: /scenari/i};
+  const money = ['tour.inicio.7', 'hq.panel.dinero.use']; // «three budget scenarios»: optimista, probable y desfavorable
+  for (const [l, re] of Object.entries(word)) {
+    const bad = Object.entries(JSON.parse(readFileSync(new URL(`../locales/${l}.json`, import.meta.url)))).filter(([k, v]) => re.test(JSON.stringify(v)) && !money.includes(k));
+    assert.deepEqual(bad.map(x => x[0]), [], l);
+  }
+});
+
 test('los demás idiomas tienen las mismas claves y {valores} que el español', () => {
   for (const code of Object.keys(LANGS).filter(c => c !== 'es')) {
     const L = JSON.parse(read(`locales/${code}.json`));

@@ -9,13 +9,13 @@ import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate, shareFile, telOf, sure} from '../util.js';
 import {ICE_FIELDS, normIce, iceFilled, iceImage} from '../ice.js';
-import {compress, putPhoto, getPhoto, delPhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
+import {compress, putPhoto, getPhoto, seePhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
 import {radioPlan, RADIO_SRC} from '../radio.js';
 import {dronePlan, DRONE_SRC} from '../drones.js';
-import {link, field, rowBtns} from '../components.js';
+import {link, field, rowBtns, photoMenu} from '../components.js';
 import {openForm} from '../formui.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
@@ -40,7 +40,7 @@ export function view() {
     ${d.files?.length ? html`<p class="small">${d.files.map((f, i) => html`<span class="docf">${isPdfId(f) ? PDF_TAG : '🖼'} ${i + 2} <button class="sm" data-act="docFileDel" data-id="${d.id}" data-f="${f}" aria-label="${t('u.delete')}">✕</button></span> `)}</p>` : ''}
     ${s.st === 'viaje' || s.st === 'vencido' ? html`<div class="warn bad">${t('doc.renew', {st: txt})}</div>` : ''}
     ${rowBtns('docEdit', d.id, 'docDel', html`
-      <label class="btn sm" for="dp_${d.id}">📷 ${d.photo ? t('doc.photo.change') : t('doc.photo')}</label><input type="file" id="dp_${d.id}" accept="image/*" capture="environment" data-ch="docPhoto" data-id="${d.id}" hidden>
+      ${photoMenu({act: 'docPhoto', id: `dp_${d.id}`, key: d.id, has: !!d.photo, see: 'docPhotoSee', del: 'docPhotoDel'})}
       ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">📂 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
       ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}`)}
   </details>`; })}
@@ -166,6 +166,8 @@ on('change', 'docPhoto', async el => {
   const f = el.files[0]; if (!f) return;
   try { await putPhoto(photoKey(el.dataset.id), await compress(f)); doc(el.dataset.id).photo = true; toast(t('doc.photo.saved')); return commit(); } catch { toast(t('doc.photo.fail')); }
 });
+on('click', 'docPhotoSee', el => { const d = doc(el.dataset.id); return seePhoto(photoKey(d.id), d.name); });
+on('click', 'docPhotoDel', async el => { if (!sure()) return; const d = doc(el.dataset.id); d.photo = false; await dropPhotos([photoKey(d.id)]); return commit(); });
 on('change', 'docFiles', async el => {
   const d = doc(el.dataset.id), files = [...el.files].slice(0, DOC_FILES - (d.files?.length || 0));
   el.value = '';
@@ -191,6 +193,6 @@ on('click', 'docAdd', () => openDoc());
 on('click', 'docDel', async el => {
   if (!confirm(t('doc.confirmDel'))) return;
   const d = doc(el.dataset.id);
-  S.docs = docs().filter(x => x !== d); await Promise.all([delPhoto(photoKey(d.id)), dropPhotos(d.files || [])]);
+  S.docs = docs().filter(x => x !== d); await dropPhotos([photoKey(d.id), ...d.files || []]);
   return commit();
 });

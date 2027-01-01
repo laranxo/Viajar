@@ -10,7 +10,7 @@ import {TERRAINS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
-import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
+import {fmt, fdate, hoursAgo, hm, mapLink, shareText, toast, toNum} from './util.js';
 import {getPhoto, isImage} from './photos.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
 import {link, NUM_INPUT, moreMenu} from './components.js';
@@ -24,7 +24,7 @@ import {speedLimits} from './speedlimits.js';
 import {limitsAhead, limitsGap, issuesText} from './limitsui.js';
 import {compass, windSide, sideName, gustLimits} from './meteo.js';
 import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
-import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
+import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, fresh, whereAmI, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
 import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
@@ -583,8 +583,8 @@ globalThis.addEventListener?.('keydown', e => {
   odoSet(k === 'zero' ? odoReset : o => odoAdjust(o, k === 'up' ? 1 : -1));
 });
 on('click', 'driveShare', async () => {
-  const p = fresh() ? fix : await here();
-  if (!p) return toast(t('drv.share.noGps'));
+  const p = await whereAmI();
+  if (!p) return;
   const lat = (+p.lat).toFixed(5), lon = (+p.lon).toFixed(5);
   await shareText(t('drv.share.text', {lat, lon, url: mapLink({lat, lon})}), t('drv.share'));
 });

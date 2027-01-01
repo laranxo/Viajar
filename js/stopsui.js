@@ -2,7 +2,7 @@
 // «Añadir parada» (pueblo, dirección, coordenadas, enlace o tu ubicación), la lista de paradas con sus tramos plegados
 // (se ordenan arrastrando ⠿) y la barra de la ruta (km reales, motor, deshacer, invertir, ida y vuelta, ordenar).
 import {rteStops} from './gpx.js';
-import {html, th, raw} from './html.js';
+import {html, th} from './html.js';
 import {t, has} from './i18n.js';
 import {S, DB, scn, place, ensurePlace, allPlaces} from './model.js';
 import {TERRAINS} from './defaults.js';
@@ -14,7 +14,7 @@ import {CURVE_SRC} from './curves.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID, curvyRoute} from './online.js';
 import {options, actionBar, NUM_INPUT, link, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull, inputNum, sum} from './util.js';
+import {$, toast, fmt, fmtDec, days, sleep, numOrNull, inputNum, sum, locate} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, loopPoints, insertLoop, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
@@ -249,11 +249,9 @@ const SAVED_TOO = 5;
 const savedFound = q => findSaved(q, {places: allPlaces(), favs: Object.values(S.siteFavs || {}),
   sites: [S.live.osmSites?.items || [], S.ioSites?.items || []], layers: S.layers || []}, {cat: k => SITE_CATS[k] || {}, cname});
 on('click', 'stopPick', el => { const x = found[+el.dataset.i]; if (!x) return; found = []; return addPoint(x.lat, x.lon, x.short, x.country); });
-on('click', 'stopHere', () => {
-  if (!navigator.geolocation) return toast(t('stops.noGps'));
-  toast(t('stops.locating'));
-  const to = other; // el GPS puede tardar: si entretanto se cierra «Nueva ruta», no va a otra ruta
-  navigator.geolocation.getCurrentPosition(p => to === other && addPoint(p.coords.latitude, p.coords.longitude), () => toast(t('stops.noGps')), {enableHighAccuracy: true, timeout: 20000});
+on('click', 'stopHere', async () => {
+  const to = other, p = await locate(); // el GPS puede tardar: si entretanto se cierra «Nueva ruta», no va a otra ruta
+  if (p && to === other) return addPoint(p.lat, p.lon);
 });
 // toca un punto del mapa, un lugar, un sitio útil o un punto importado: «Añadir a la ruta»
 on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c, el.dataset.w || spot()));

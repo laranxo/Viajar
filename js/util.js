@@ -227,8 +227,19 @@ export const thin = (g, max = 150) => {
 /** Nombre corto de un escenario para cabeceras y títulos: sin el paréntesis ni lo que va tras «:» (el completo queda en el título). */
 export const shortName = n => (n || t('u.unnamed')).replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;
 
-/** Posición actual del móvil ({lat, lon} con 5 decimales) o null si no hay permiso, GPS o tarda más de 10 s. */
-export const here = () => new Promise(res => {
+/** Posición actual del móvil ({lat, lon} con 5 decimales) o null si no hay permiso, GPS o tarda más de timeout (ms). */
+export const here = (timeout = 10000, maximumAge = 60000) => new Promise(res => {
   if (!navigator.geolocation) return res(null);
-  navigator.geolocation.getCurrentPosition(p => res({lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5)}), () => res(null), {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
+  navigator.geolocation.getCurrentPosition(p => res({lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5)}), () => res(null), {enableHighAccuracy: true, timeout, maximumAge});
 });
+/**
+ * Dónde estás, al pulsar «📍 Donde estoy» o lo que lo necesite: avisa mientras busca y, sin GPS o sin permiso, lo dice; así en
+ * toda la app (Manu 2027-01-01). need: false si sirve igual sin él (no avisa del fallo). timeout: cuánto
+ * espera. Una lectura de hace más de 5 s no vale: en marcha ya no estás ahí. null si no se sabe.
+ */
+export async function locate({need = true, timeout = need ? 20000 : 10000} = {}) {
+  if (navigator.geolocation) toast(t('stops.locating'));
+  const p = await here(timeout, 5000);
+  if (!p && need) toast(t('stops.noGps'));
+  return p;
+}

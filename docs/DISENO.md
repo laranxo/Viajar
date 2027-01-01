@@ -74,6 +74,10 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Botón pequeño | `button.sm` | Acciones dentro de tablas y listas. |
 | Menú «⋯ Más» | `moreMenu(botones, {text})`, `dangerItem(acción, texto)` | Lo que no hace falta a la vista, con frases completas; borrar o deshacer trabajo, el último y en rojo. Se cierra al elegir o tocar fuera (`closeMenus`). |
 | Ventana de crear y corregir | `openForm({title, help, body, save})` (`js/formui.js`) | La misma para crear y para editar una cosa: `field` dentro, «Guardar» y «Cancelar» al pie. Hasta «Guardar» no se crea ni cambia nada; si falta algo, `save` avisa y devuelve `false`. Excepciones: los dos toques de «Apuntar gasto» y añadir una línea a una lista (partidas, equipaje). |
+| Elegir país | `countryOptions(elegido, otros)` | La misma lista en todas partes: los de tu ruta primero, en su orden, y el resto por zonas. |
+| Elegir cuál usas | `mineBtn(clase)` y `mineCard(clase, …)` (`js/mineui.js`) | «🗂 Mis rutas», «Mis vehículos» y «Mis diarios»: una lista con su resumen; tocar uno lo pone en uso. |
+| Foto de una ficha | `photoMenu({…})` o `photoBtns({…})` | «📷 Foto»: hacerla o elegirla de la galería y, si ya hay, verla, cambiarla o borrarla. |
+| Dónde estoy | `locate()` (`js/util.js`) y el botón «📍 Donde estoy» (`stops.hereBtn`) | El mismo aviso mientras busca y el mismo mensaje si no hay GPS. |
 | Fila de botones | `.btns` | Botones que se reparten el ancho; el último se agrupa con el «?». |
 | Fila de campos | `.row` (`.row.tight`) | Campos y botones en línea que bajan si no caben. |
 | Barra de acciones | `actionBar(info, botones)` | Texto breve a la izquierda y botones a la derecha. |

@@ -456,7 +456,7 @@ export default async () => {
     S = 8; await page.setInputFiles('#mk_photo', {name: 'sitio.png', mimeType: 'image/png', buffer: png});
     S = 9; await until(async () => (await import('./js/model.js')).S.layers.find(l => l.marks)?.pts[0]?.photo?.startsWith('pto_'));
     // y a que Navegar se repinte con ella: en WebKit, si el toque en ✓ cae a mitad del repintado, el botón cambia entre pulsar y soltar
-    await page.waitForSelector('label[for=mk_photo]:has-text("Otra foto")');
+    await page.waitForSelector('.mark-edit [data-act=markPhotoSee]');
     let L = (await layers()).find(l => l.marks);
     assert.match(L.pts[0].name, /^⛺ /); assert.equal(L.pts[0].icon, '⛺');
     S = 10; await page.click('[data-act=markDone]'); await page.waitForSelector('.mark-edit', {state: 'detached'});

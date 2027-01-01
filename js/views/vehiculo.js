@@ -2,7 +2,8 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans, titled, group} from '../helpitems.js';
-import {S, useVehicle, dropVehicle} from '../model.js';
+import {S, scn, useVehicle, dropVehicle} from '../model.js';
+import {mineBtn, mineCard, closeMine, focusMine} from '../mineui.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum, moreMenu, withMenu, dangerItem} from '../components.js';
 import {openForm} from '../formui.js';
@@ -12,12 +13,11 @@ import {VEHICLE, FACTOR} from '../valid.js';
 import {fmt, sum, uid, toast, toNum, inputNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
-import {convoyOthers} from '../convoy.js';
+import {convoyOthers, vname} from '../convoy.js';
 import {VTYPES, FUELS, typePreset, estKeys, isEst, ownData, setType, vtype, isAwd, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
-/** Selector de tipo abierto tras pulsar «＋ Añadir mi vehículo». */
 /** Lo imprescindible (Manu 2027-01-01), además del tipo, el combustible y los depósitos: lo que más cambia la ruta, los ferris y el gasto. */
 const BASIC = ['length', 'width', 'height', 'mma', 'cons'];
 /**
@@ -91,13 +91,21 @@ const factorsBlock = (V, engine) => engine ? html`<h2>${t('veh.factors')} ${hq('
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
   <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : missing('vehiculo.factores', t('veh.bike'));
 
+/** Resumen de un vehículo en una línea: tipo, consumo y largo. */
+const size = v => [vtype(v).label, hasEngine(v) && v.cons && `${fmt(v.cons, 1)} l/100 km`, !isFoot(v) && v.length && `${fmt(v.length, 2)} m`].filter(Boolean).join(' · ');
+
+/** Al salir de la pantalla se cierra «Mis vehículos». */
+export const leave = closeMine;
+
 /** Pinta Vehículo: vehículo activo, lo imprescindible, «Más datos» y convoy. */
 export function view() {
   const V = S.vehicle, engine = hasEngine(V);
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
+  ${mineCard('vehiculos', {cur: V, groups: [['', S.vehicles.filter(v => v !== V)]], row: v => [vname(v), size(v)], act: 'vehUse'})}
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
   <div class="card row">
-    <div><label for="vehSel">${t('veh.active', {n: S.vehicles.length})}</label><select id="vehSel" data-ch="vehSel">${options(S.vehicles.map(v => [v.id, v.name || t('u.unnamed')]), S.vehicleId)}</select></div>
+    <div class="wide-field"><span class="lbl">${t('mine.cur')}</span><b class="inuse">${vname(V)}</b> <span class="small muted">${size(V)}</span></div>
+    ${mineBtn('vehiculos')}
     ${withMenu(html`<button data-act="vehAdd" class="pri">${t('veh.add')}</button>`,
       moreMenu([html`<button class="sm" data-act="vehDup">${t('veh.dup')}</button>`, S.vehicles.length > 1 ? dangerItem('vehDel', t('veh.del')) : '']))}
     ${hq('vehiculo.activo', true)}
@@ -133,7 +141,11 @@ on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.data
 const addVehicle = (v, then) => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return false; then?.(); delete v.example; v.id = uid(); S.vehicles.push(v); useVehicle(v.id); return true; };
 /** Tocar cualquier dato del vehículo de ejemplo lo hace del usuario: deja de avisar. */
 const mine = () => { delete S.vehicle.example; };
-on('change', 'vehSel', el => { useVehicle(el.value); return commit(); });
+on('click', 'vehUse', async el => {
+  useVehicle(el.dataset.id); closeMine();
+  await commit();
+  toast(t('mine.veh.now', {veh: vname(S.vehicle), name: scn().name})); focusMine();
+});
 /** La ventana de un vehículo nuevo: tipo y nombre; lo demás sale con los valores típicos y se cambia después. from: el que se copia. */
 function openVehicle(from = null) {
   openForm({title: from ? t('veh.dup') : t('veh.add.t'), help: 'vehiculo.activo', body: html`${from ? '' : html`<p class="small">${t('veh.add.pick')}</p>`}

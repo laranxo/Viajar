@@ -15,9 +15,9 @@ const at = p => html`data-lat="${+p.lat}" data-lon="${+p.lon}" data-n="${p.name 
 /** «🎯 Ir aquí»: lo pone de destino y abre Navegar. */
 export const goBtn = p => html`<button class="sm" data-act="goHere" ${at(p)}>🎯 ${t('goal.here')}</button>`;
 /** Botón que mete el punto en la ruta. w: 'start' (salir de él), 'end' (llegar) o 'best' (la parada, donde menos desvíe). */
-export const addBtn = (p, w = '', label = `＋ ${t('map.addStop')}`) => html`<button class="sm" data-act="stopAdd" ${at(p)} data-c="${p.country || ''}" data-w="${w}">${label}</button>`;
+const addBtn = (p, w = '', label = `＋ ${t('map.addStop')}`) => html`<button class="sm" data-act="stopAdd" ${at(p)} data-c="${p.country || ''}" data-w="${w}">${label}</button>`;
 /** ☆ para guardarlo en «Mis sitios» o ★ para quitarlo. */
-export const favBtn = p => html`<button class="sm" data-act="siteFav" data-id="${favId(p)}" ${at(p)}>${
+const favBtn = p => html`<button class="sm" data-act="siteFav" data-id="${favId(p)}" ${at(p)}>${
   S.siteFavs?.[favId(p)] ? `★ ${t('fav.remove')}` : `☆ ${t('fav.add')}`}</button>`;
 /** «📢 Avisar al grupo» de ese punto. */
 const groupBtn = p => html`<button class="sm" data-act="gaAt" ${at(p)}>📢 ${t('ga.at')}</button>`;

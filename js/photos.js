@@ -6,7 +6,7 @@
 // Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
 import {t} from './i18n.js';
-import {uid, download, shareFile, slug} from './util.js';
+import {uid, download, shareFile, slug, toast} from './util.js';
 import {markMedia} from './rec.js';
 import {exifSegment, withExif} from './exif.js';
 
@@ -172,3 +172,5 @@ export function showPhotos(blobs, caption = '', pdfs = []) {
 }
 /** Muestra una foto (Blob) a pantalla completa; se cierra tocándola. */
 export const showPhoto = (blob, caption = '') => showPhotos([blob], caption);
+/** Enseña una foto guardada, por su id; si no está en este móvil, lo dice. */
+export async function seePhoto(id, caption = '') { const b = id && await getPhoto(id); if (b) showPhoto(b, caption); else toast(t('doc.photo.none')); }

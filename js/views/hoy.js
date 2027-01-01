@@ -13,7 +13,7 @@ import {odoDays, dayOdo} from '../tripnow.js';
 import {quickForm} from '../quickexp.js';
 import {expRow} from '../expenseui.js';
 import {calcCard} from '../fxcalc.js';
-import {compressDay, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
+import {compressDay, putPhoto, seePhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
 import {keepOriginal, storedOriginals, spaceText, isFull, origMode} from '../originals.js';
 import {moveBtn} from '../originalsui.js';
 import {dropPhotos} from '../profiles.js';
@@ -21,9 +21,9 @@ import {readExif, placeByTime} from '../exif.js';
 import {storageSpace} from '../restore.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
-import {kpi, options, routeCountryOptions} from '../components.js';
+import {kpi, options, countryOptions, photoMenu} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
+import {$, fmt, fdate, megas, sum, today, toast, locate, days, shareText, localDay} from '../util.js';
 import {eur} from '../money.js';
 import {outingAsk} from '../outingsui.js';
 import {tripAsk} from '../tripui.js';
@@ -68,9 +68,9 @@ export function view() {
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
     <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
     <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, day?.country || country)}</summary><div class="row">
-    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c" data-ch="dayCountry">${routeCountryOptions(day?.country || country)}</select></div>
+    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c" data-ch="dayCountry">${countryOptions(day?.country || country)}</select></div>
     <div><label for="h_name">${t('hoy.site')}</label><input id="h_name" value="${day?.place?.name || ''}" placeholder="${t('hoy.siteEg')}"></div>
-    <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? t('hoy.loc.saved') : t('hoy.loc.take')}</button></div>
+    <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">${spotText(day)}</button></div>
     <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><textarea id="h_n" rows="3" maxlength="${NOTE_MAX}">${day?.notes || ''}</textarea></div>
     ${dayPhotos(day)}
     </div></details></form>
@@ -81,6 +81,9 @@ export function view() {
   ${pace(J, E, D, d0, st)}
   <div class="btns"><a class="btn" href="#gastos">${t('hoy.allExp')}</a><a class="btn" href="#diario">${t('hoy.diary')}</a></div>`;
 }
+
+/** «📍 Donde estoy» de «El día»: las coordenadas recién tomadas o si ya hay unas guardadas. */
+const spotText = day => `📍 ${t('stops.hereBtn')}${spot ? `: ${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? ' ✓' : ''}`; // i18n: no (marcas)
 
 /** ¿Está abierto «Más» de «El día»? Se mira en la pantalla de ahora: al repintar (una foto, la ubicación) sigue como estaba. */
 const moreOpen = () => $('#hf details.fx')?.open; // i18n: no (selector)
@@ -97,7 +100,7 @@ function dayPhotos(day) {
   const ids = day?.photos || [], room = canAdd('fotos', ids.length);
   return html`<div class="wide-field day-ph"><span class="lbl">${t('hoy.photos', {n: ids.length, max: DAY_MAX})}</span>
     ${hq('hoy.fotos')}<div class="ph-row">${ids.map((id, i) => html`<span class="ph"><button type="button" class="ph-see" data-act="dayPhotoSee" data-id="${id}" aria-label="${t('hoy.photo.see', {n: i + 1})}"><img data-ph="${id}" alt=""></button><button type="button" class="sm" data-act="dayPhotoDel" data-id="${id}" aria-label="${t('hoy.photo.del', {n: i + 1})}">✕</button></span>`)}
-    ${ids.length < DAY_MAX ? room ? html`<label class="btn sm" for="h_photo">📷 ${t('hoy.photo.add')}</label><input type="file" id="h_photo" accept="image/*" multiple data-ch="dayPhoto" hidden>`
+    ${ids.length < DAY_MAX ? room ? photoMenu({act: 'dayPhoto', id: 'h_photo', many: true, text: t('hoy.photo.add')})
     : html`<button type="button" class="sm" data-act="dayPhotoPro">📷 ${t('hoy.photo.add')}</button>` : ''}</div>
     <span id="h_space" class="small muted" aria-live="polite"></span><span id="h_orig"></span></div>`;
 }
@@ -168,7 +171,7 @@ on('change', 'dayPhoto', async el => {
   return commit();
 });
 on('click', 'dayPhotoPro', () => allowAdd('fotos', DAY_MAX));
-on('click', 'dayPhotoSee', async el => { const p = await getPhoto(el.dataset.id); if (p) showPhoto(p, fdate(date)); else toast(t('doc.photo.none')); });
+on('click', 'dayPhotoSee', el => seePhoto(el.dataset.id, fdate(date)));
 on('click', 'dayPhotoDel', async el => {
   const d = dayPhotoOf(el.dataset.id);
   if (!d || !confirm(t('hoy.photo.confirmDel'))) return;
@@ -180,10 +183,13 @@ on('click', 'dayPhotoDel', async el => {
 });
 on('change', 'hoyDate', el => { date = el.value || today(); spot = null; render(); });
 on('click', 'hoySpot', async el => {
-  el.textContent = '📍 ' + t('hoy.locating');
-  spot = await here();
-  if (!spot) toast(t('hoy.locFail'));
-  render();
+  el.disabled = true;
+  const d = date, p = await locate();
+  el.disabled = false;
+  if (!p || d !== date) return; // entretanto se eligió otro día
+  spot = p;
+  const now = $('[data-act=hoySpot]'); // i18n: no (selector) — la pantalla puede haberse repintado mientras buscaba
+  if (now) now.textContent = spotText();
 });
 /** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe), con su cuentakilómetros en toda la app, y lo devuelve. */
 function formDay() {

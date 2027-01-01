@@ -274,10 +274,10 @@ test('«Mis rutas»: la que está en uso arriba, las tuyas antes que las de la a
   start(); S.scenarios.push(newScenario(DB.routes[2])); await commit();
   await click('newRouteEmpty'); await create(); const empty = scn();
   S.scenarios[1].name = 'Mi verano'; // una de la app, cambiada: ya es tuya
-  await click('myRoutes');
+  await click2('mine', {k: 'rutas'});
   let h = view();
   assert.match(h, /id="mine"/);
-  assert.doesNotMatch(h, /data-act="myRoutes"/, 'abierta, no hace falta el botón');
+  assert.doesNotMatch(h, /data-act="mine"/, 'abierta, no hace falta el botón');
   assert.match(h, /aria-current="true"><b>★ Ruta nueva<\/b><span class="small muted">En uso · Sin paradas todavía/);
   const ids = [...String(myRoutesCard()).matchAll(/data-id="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual([...ids].sort(), S.scenarios.filter(x => x !== empty).map(x => x.id).sort(), 'todas, una vez');
@@ -286,7 +286,9 @@ test('«Mis rutas»: la que está en uso arriba, las tuyas antes que las de la a
   assert.match(h, /<b>Mi verano<\/b><span class="small muted">[\d.]+ km · \d+ días/);
   // solo una tarjeta a la vez
   await click('newRoute'); assert.equal(String(myRoutesCard()), ''); assert.notEqual(String(newRouteCard()), '');
-  await click('myRoutes'); assert.equal(String(newRouteCard()), '');
+  await click2('mine', {k: 'rutas'}); assert.equal(String(newRouteCard()), '');
+  await click('mineClose'); assert.equal(String(newRouteCard()), '', 'al cerrar «Mis rutas» no reaparece la otra');
+  await click2('mine', {k: 'rutas'});
   const was = JSON.stringify(S.scenarios);
   await handler('click', 'scnUse')({dataset: {id: ids[0]}});
   assert.equal(scn().name, 'Mi verano');
@@ -294,9 +296,9 @@ test('«Mis rutas»: la que está en uso arriba, las tuyas antes que las de la a
   assert.match(toasts.at(-1), /Ahora usas «Mi verano»/);
   assert.equal(String(myRoutesCard()), '');
   // un botón viejo de una ruta ya borrada no hace nada
-  await handler('click', 'scnUse')({dataset: {id: 'nada'}}); assert.equal(scn().name, 'Mi verano');
+  await click2('scnUse', {id: 'nada'}); assert.equal(scn().name, 'Mi verano');
   // al salir de Ruta se cierra
-  await click('myRoutes'); ruta.leave(); assert.equal(String(myRoutesCard()), '');
+  await click2('mine', {k: 'rutas'}); ruta.leave(); assert.equal(String(myRoutesCard()), '');
 });
 
 test('«Nueva ruta»: una parada de en medio nunca pasa a ser la salida ni la llegada, y una búsqueda a la vez', async () => {
@@ -341,8 +343,9 @@ test('un borrador no pasa a otros datos (otro perfil, copia restaurada), y lo qu
   Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {onLine: false, geolocation: {getCurrentPosition: f => gps.push(f)}}});
   try {
     const n = stopsOf(scn()).length;
-    await click('newRouteEmpty'); await click('stopHere'); await click('nrCancel');
-    await gps[0]({coords: {latitude: 40.4, longitude: -3.7}});
+    await click('newRouteEmpty'); const wait = click('stopHere'); await click('nrCancel');
+    assert.match(toasts.at(-1), /Buscando dónde estás/);
+    gps[0]({coords: {latitude: 40.4, longitude: -3.7}}); await wait;
     assert.equal(stopsOf(scn()).length, n);
   } finally { Object.defineProperty(globalThis, 'navigator', nav); }
   await click('newRouteEmpty'); await addToRoute(place('ALG'));

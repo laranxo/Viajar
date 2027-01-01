@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {baseRoute, assert, errors, go, keepOpen, ok, until, page, pick, W, saveWin} from './comun.mjs';
+import {baseRoute, assert, errors, go, keepOpen, ok, until, page, pick, W, saveWin, useVeh} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -24,7 +24,7 @@ export default async () => {
       const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
     await page.setInputFiles('#q_photo', {name: 'ticket.png', mimeType: 'image/png', buffer: png}); await page.waitForTimeout(600);
     assert.deepEqual([await page.inputValue('#q_date'), await page.inputValue('#q_amt')], ['2026-01-05', '12']);
-    assert.match(await page.textContent('label[for=q_photo]'), /✓/);
+    assert.match(await page.textContent('.ph-menu:has(label[for=q_photo]) summary'), /✓/);
   });
 
   await ok('ruta recorrida: ubicaciones guardadas en el diario, el mapa y el GPX', async () => {
@@ -118,7 +118,7 @@ export default async () => {
       if (process.env.SHOT2) await page.screenshot({path: process.env.SHOT2});
       await page.click('[data-act=tripAssign]'); await until(() => !document.querySelector('.trip-ask'));
       assert.equal(await page.locator('.exp').count(), 0, 'la de esquí empieza sin gastos');
-      await go('vehiculo'); await page.selectOption('#vehSel', 'tCar');
+      await useVeh('tCar');
       await go('presupuesto'); await page.fill('[data-ch=budget]', '600'); await page.press('[data-ch=budget]', 'Tab');
       await until(async () => (await import('./js/model.js')).budgetOf() === 600);
       assert.deepEqual(await state(), ['tSKI', 'tSKI', 'tCar', 600]);
@@ -508,7 +508,7 @@ export default async () => {
     } finally { await page.setViewportSize({width: 400, height: 850}); await keepOpen(true); }
     await page.fill('#cdnNotes', 'Llamar al camping'); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(300);
     await go('panel'); await go('cuaderno');
-    assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping', 'las notas se guardan con el escenario');
+    assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping', 'las notas se guardan con la ruta');
     // notas escritas sin salir del cuadro y un bloque plegado por el usuario: las dos cosas salen en el papel
     await page.fill('#cdnNotes', 'Llamar al camping y al ferri');
     await keepOpen(false); // las pruebas despliegan solas lo plegado: aquí no

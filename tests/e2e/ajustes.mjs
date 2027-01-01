@@ -136,7 +136,7 @@ export default async () => {
     await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.layers = m.S.layers.filter(l => l.name !== 'plan.gpx'); await m.save(); });
   });
 
-  await ok('📦 paquete del viaje: guarda la ruta y las pistas que se ven sin nada personal, y se abre como escenario nuevo', async () => {
+  await ok('📦 paquete del viaje: guarda la ruta y las pistas que se ven sin nada personal, y se abre como ruta nueva', async () => {
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js');
       S.layers.push({id: 'ly_pk', name: 'Pista paquete', pts: [{lat: 40, lon: -3.9, name: 'Fuente', at: 1766300600000, photo: 'pto_x'}],
         lines: [[[-4, 40, 1766300000], [-3.9, 40, 1766300600]]], fine: true, checked: '2026-12-21'}); await save(); }); // i18n: no
@@ -156,7 +156,7 @@ export default async () => {
     const after = await page.evaluate(async () => { const {S, scn, place} = await import('./js/model.js'), {stopsOf} = await import('./js/route.js');
       return {name: scn().name, stops: stopsOf(scn()).map(id => place(id)?.name), layers: S.layers.filter(l => l.name === 'Pista paquete').length}; });
     assert.equal(after.name, sc.name); assert.deepEqual(after.stops, o.stops.map(s => s.name)); assert.equal(after.layers, 2);
-    assert.match(await page.textContent('#toast'), /abierto como escenario nuevo/);
+    assert.match(await page.textContent('#toast'), /abierto como ruta nueva/);
     // un archivo que no es un paquete lo dice
     await chooseFile('packIn', {name: 'otro.json', mimeType: 'application/json', buffer: Buffer.from('{"type":"otro"}')});
     await page.waitForFunction(() => /no es un paquete de viaje/.test(document.getElementById('toast').textContent));

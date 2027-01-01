@@ -128,6 +128,13 @@ export async function baseRoute(id) {
 export async function copyRoute() {
   await page.click('main [data-act=scnDup]'); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
 }
+/** Pasa a otro vehículo en «Mis vehículos» (su id o su puesto en la lista); si ya es el que está en uso, nada. */
+export async function useVeh(which) {
+  await go('vehiculo');
+  const id = await page.evaluate(async w => { const {S} = await import('./js/model.js'), v = typeof w === 'number' ? S.vehicles[w] : S.vehicles.find(x => x.id === w); return v.id === S.vehicleId ? '' : v.id; }, which);
+  if (!id) return;
+  await page.click('main [data-act=mine]'); await page.click(`#mine [data-act=vehUse][data-id="${id}"]`); await page.waitForSelector('#mine', {state: 'detached'});
+}
 /** Elige archivos como una persona: toca el botón del campo id y los da en el selector. mid(): qué pasa con el selector abierto. */
 export async function chooseFile(id, files, mid = () => {}) {
   const [ch] = await Promise.all([page.waitForEvent('filechooser'), pick(`label[for=${id}]`)]);

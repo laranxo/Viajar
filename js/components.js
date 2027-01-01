@@ -6,11 +6,12 @@ import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
-import {fmt, fmtDec, fdate, uid, numOrNull, inputNum, geoUrl} from './util.js';
+import {fmt, fmtDec, fdate, uid, numOrNull, inputNum, geoUrl, esc} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {visitOpen, setVisitOpen} from './fold.js';
 import {feedbackBtn} from './feedback.js';
+import {REGION_ORDER} from './regions.js';
 
 /** Orden alfabético en el idioma de la app. */
 export const abc = (a, b) => new Intl.Collator(locale()).compare(a, b);
@@ -72,6 +73,22 @@ export const withMenu = (btn, menu) => menu ? html`<span class="with-menu">${btn
 /** Botones de una ficha abierta, iguales en todas las listas: «✎ Editar» (abre la ventana, js/formui.js), los suyos (extra) y «✕ Borrar», el último. */
 export const rowBtns = (act, id, del, extra = '', delText = t('u.delete')) => html`<div class="btns"><button class="sm pri" data-act="${act}" data-id="${id}">✎ ${t('u.edit')}</button>${extra}${
   del ? html`<button class="sm danger" data-act="${del}" data-id="${id}">✕ ${delText}</button>` : ''}</div>`;
+/**
+ * Poner una foto, igual en toda la app (Manu 2027-01-01): hacerla con la cámara o elegirla de la galería y, si ya hay,
+ * verla, cambiarla (con las mismas dos) o borrarla. act: manejador «change» de las dos; id: el del campo de la galería;
+ * key: data-id; many: varias a la vez de la galería; has: ya hay una; see y del: acciones de ver y borrar.
+ */
+export const photoBtns = ({act, id, key = '', many = false, has = true, see = '', del = ''}) => {
+  const input = (i, extra) => html`<input type="file" id="${i}" accept="image/*" ${raw(extra)} data-ch="${act}" data-id="${key}" hidden>`;
+  return [has && see ? html`<button type="button" class="sm" data-act="${see}" data-id="${key}">${t('photo.see')}</button>` : '',
+    html`<label class="btn sm" for="${id}_cam" role="button" tabindex="0">📷 ${t('photo.take')}</label>${input(`${id}_cam`, 'capture="environment"')}`, // i18n: no (atributo)
+    html`<label class="btn sm" for="${id}" role="button" tabindex="0">🖼 ${t('photo.pick')}</label>${input(id, many ? 'multiple' : '')}`, // i18n: no (atributo)
+    has && del ? dangerItem(del, t('photo.del'), `type="button" data-id="${esc(key)}"`) : ''];
+};
+/** Lo mismo en un solo botón que abre el menú. text: «Ticket», «Añadir fotos»…; has: ya hay una. */
+export const photoMenu = ({text = t('doc.photo'), has = false, cls = '', ...o}) =>
+  moreMenu(photoBtns({...o, has}), {text: `📷 ${text}${has ? ' ✓' : ''}`, cls: `ph-menu ${cls}`.trim()}); // i18n: no (clase)
+
 /** Botón u opción de un menú que deshace trabajo o borra: «✕ …» en rojo y, en un menú, la última (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
 /**
@@ -167,13 +184,18 @@ export const options = (list, selected) => list.map(([v, t]) => html`<option val
 export const fullOptions = (sel = '0') => options([['0', t('hoy.full.no')], ['1', t('hoy.full.yes')]], sel);
 /** Opciones de lugares (base y tuyos) ordenadas por país y nombre; filter deja fuera los que no valgan. */
 export const placeOptions = (sel, filter = () => true) => options(allPlaces().filter(filter).sort((a, b) => (a.country + a.name).localeCompare(b.country + b.name)).map(p => [p.id, `${cname(p.country)} · ${p.name}`]), sel);
-/** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
-export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countries).concat(extra).map(c => [c, cname(c)]), sel);
-
-/** Las mismas, con los países de la ruta en uso los primeros: para apuntar o corregir un gasto sin buscar en toda la lista. */
-export function routeCountryOptions(sel) {
-  const route = [...new Set(routeCountries(scn()))].filter(c => DB.countries[c]);
-  return options([...new Set([...route, ...Object.keys(DB.countries), ...sel ? [sel] : []])].map(c => [c, cname(c)]), sel);
+/**
+ * Opciones de un selector de país, las mismas en toda la app (Manu 2027-01-01): los de la ruta en uso, en orden de paso, y
+ * después los demás por zonas (pc.reg.*), cada zona por su nombre. extra: códigos que no están en la base. Cada país sale
+ * una sola vez; sel, aunque ya no esté.
+ */
+export function countryOptions(sel, extra = []) {
+  const route = [...new Set(routeCountries(scn()))].filter(c => c && (DB.countries[c] || extra.includes(c)));
+  const all = [...new Set([...Object.keys(DB.countries), ...extra, ...sel ? [sel] : []])].filter(c => !route.includes(c));
+  const zone = c => !DB.countries[c] ? 'other' : REGION_ORDER.includes(DB.countries[c].region) ? DB.countries[c].region : 'usuario';
+  const byZone = {}, group = (label, xs = []) => xs.length ? html`<optgroup label="${label}">${options(xs, sel)}</optgroup>` : '';
+  for (const x of all.map(c => [c, cname(c)]).sort((a, b) => a[1].localeCompare(b[1], locale()))) (byZone[zone(x[0])] ??= []).push(x);
+  return html`${group(t('pc.reg.route'), route.map(c => [c, cname(c)]))}${[...REGION_ORDER, 'other'].map(r => group(t(`pc.reg.${r}`), byZone[r]))}`; // i18n: claves pc.reg.*
 }
 
 /** Atributos de un campo de números: texto con teclado decimal (un type=number pierde «12,5» en muchos móviles), leído con toNum (C-02, C-03). */

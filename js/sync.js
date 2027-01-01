@@ -36,15 +36,18 @@ const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
 const OWN = {start: 0, budget: 0, nights: 0};
 const twins = (a, b) => sameButId({...a, ...OWN}, {...b, ...OWN}) && (a.start == null || b.start == null || a.start === b.start);
 
-// Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos de papeles)
+// Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos y foto de papeles,
+// tickets)
 // y lo que cada móvil elige para sí: el vehículo y el diario con los que lleva cada ruta
-const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files'], ['scenarios', 'vehicle'], ['scenarios', 'journal']]; // photoAt: dónde se hizo cada foto del día
+const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files'], ['docs', 'photo'], ['expenses', 'photo'], ['scenarios', 'vehicle'], ['scenarios', 'journal']]; // photoAt: dónde se hizo cada foto del día
+/** Quita de un estado los campos que son de cada móvil (LOCAL_FILES). */
+const dropLocal = o => { for (const [k, f] of LOCAL_FILES) if (Array.isArray(o?.[k])) o[k] = o[k].map(x => { if (!isObj(x)) return x; const {[f]: _, ...y} = x; return y; }); return o; };
 /** Lo que viaja de un estado: copia sin lo que es de cada móvil ni las fotos. */
 export function payload(st) {
   const o = {};
   for (const [k, v] of Object.entries(st)) if (!SKIP_TOP.has(k)) o[k] = structuredClone(v);
   o.settings = Object.fromEntries(Object.entries(o.settings || {}).filter(([k]) => !SKIP_SETTINGS.has(k)));
-  for (const [k, f] of LOCAL_FILES) if (Array.isArray(o[k])) o[k] = o[k].map(({[f]: _, ...x}) => x); // las fotos no viajan: sus ids, tampoco
+  dropLocal(o); // las fotos no viajan: sus ids, tampoco
   if (Array.isArray(o.layers)) o.layers = o.layers.map(travelLayer);
   return o;
 }
@@ -199,9 +202,9 @@ function joinJournals(state, ids) {
  */
 export function mergeSync(st, pkg, sent = {}) {
   // lo recibido y la base pueden ser de una versión anterior de la app: se ponen al día antes de comparar
-  const sentBase = sent[pkg.ack?.[syncInfo(st).me]]?.data, base = sentBase && migrate(structuredClone(sentBase)), n = {added: 0, changed: 0, removed: 0, kept: 0, ids: {}};
+  const sentBase = sent[pkg.ack?.[syncInfo(st).me]]?.data, base = sentBase && dropLocal(migrate(structuredClone(sentBase))), n = {added: 0, changed: 0, removed: 0, kept: 0, ids: {}};
   // de lo recibido, solo lo que viaja: un envío viejo o manipulado no pisa lo de este móvil (ajustes, ficha, cola de avisos…)
-  const theirs = migrate(structuredClone(pkg.data)); for (const k of SKIP_TOP) delete theirs[k];
+  const theirs = dropLocal(migrate(structuredClone(pkg.data))); for (const k of SKIP_TOP) delete theirs[k];
   if (isObj(theirs.settings)) for (const k of SKIP_SETTINGS) delete theirs.settings[k];
   // una grabación en marcha es del móvil que graba (aquí llega como pista terminada) y las fotos y voz, de cada móvil
   if (Array.isArray(theirs.layers)) theirs.layers = theirs.layers.map(travelLayer);
@@ -235,7 +238,7 @@ export function mergeSync(st, pkg, sent = {}) {
   // fotos y archivos: los de este móvil; los de otro no llegan (un envío manipulado podría nombrar fotos de aquí y
   // borrarlas al borrar el día o el documento)
   for (const [k, f] of LOCAL_FILES) {
-    const mineF = new Map((st[k] || []).filter(x => x[f] && Object.keys(x[f]).length).map(x => [id(x.id), x[f]])); // lista u objeto
+    const mineF = new Map((st[k] || []).filter(x => x[f] && (x[f] === true || Object.keys(x[f]).length)).map(x => [id(x.id), x[f]])); // lista, objeto, id o «sí»
     if (Array.isArray(state[k])) state[k] = state[k].map(({[f]: _, ...x}) => mineF.has(x.id) ? {...x, [f]: mineF.get(x.id)} : x);
   }
   if (Array.isArray(state.scenarios)) state.scenarios = state.scenarios.map(x => x.vehicle ? {...x, vehicle: id(x.vehicle)} : x);
