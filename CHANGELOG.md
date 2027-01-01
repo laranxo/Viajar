@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.376.0 · 2027-01-01
+- Datos de enero al día: precio del gasóleo y de la gasolina en la Unión Europea, Marruecos, Mauritania, Túnez y Egipto, visados y su coste, ferris a Marruecos, Túnez y Argelia, y 12 fichas de seguridad del Ministerio de Asuntos Exteriores. (PR 313)
+- Aviso rojo si tu ruta pasa por Guerguerat: Exteriores no recomienda ir por tierra de Marruecos a Mauritania. (PR 313)
+
 ## 2.374.0 · 2027-01-01
 - Visado de Mongolia y Bielorrusia al día: las dos han prorrogado la entrada sin visado de hasta 30 días, al menos hasta el 31-12-2027. En Mongolia sale como dato dudoso, porque las fuentes no coinciden en la fecha final. (PR 311)
 
