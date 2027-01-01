@@ -97,7 +97,9 @@ test('Países: cada pregunta plegada responde con los datos de la ficha, y lo qu
   assert.equal(ma[0], '90 días · aduana 180 · ⛔ 1 frontera cerrada'); assert.match(ma[1], /^Gasóleo 1,\d\d €\/l$/); assert.match(ma[2], /^1\d,\d\d MAD por €$/); assert.equal(ma[3], 'añadir');
   assert.match(ans('RU')[0], /^30 días con visado/, 'si hace falta visado, lo dice');
   assert.deepEqual(ans('FR').slice(0, 1).concat(ans('FR')[2]), ['', '€'], 'en la UE no hay plazo ni cambio');
-  assert.match(ans('MN')[0], /^comprueba el visado/, 'la exención acabó el 31-12-2026');
+  assert.match(ans('MN')[0], /^30 días/, 'exención prorrogada: los días');
+  S.overrides['MN.visados.visado.ES'] = {value: 'No, hasta 30 días hasta el 31-12-2020', note: '', date: '2027-01-01'};
+  assert.match(ans('MN')[0], /^comprueba el visado/, 'exención con la fecha pasada'); delete S.overrides['MN.visados.visado.ES'];
   for (const [value, want] of [['Sí', /^90 días con visado/], [true, /^90 días con visado/], ['Necesario, en la embajada', /^90 días con visado/], ['No, con pasaporte', /^90 días · /], [false, /^90 días · /]]) {
     S.overrides['MA.visados.visado.ES'] = {value, note: '', date: '2027-01-01'}; assert.match(ans('MA')[0], want, String(value));
   }

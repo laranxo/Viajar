@@ -11,7 +11,10 @@ SRC = {
              "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Mongolia", "A"),
  "maec_ir": ("MAEC – Recomendaciones de viaje Irán (vigentes a 09-12-2026, act. 13-04-2026)",
              "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Iran", "A"),
+ "vn_mn": ("VisasNews – Mongolia prorroga la entrada sin visado a 34 países, España incluida (29-12-2026, cita la resolución 498 del 16-12-2026)",
+           "https://visasnews.com/en/mongolia-extends-visa-free-entry-for-34-countries-through-2028/", "D"),
  "fcdo_mn": ("GOV.UK – Mongolia: entry requirements (act. 15-12-2026)", "https://www.gov.uk/foreign-travel-advice/mongolia/entry-requirements", "A"),
+ "fcdo_mn_visa": ("GOV.UK – Mongolia: entry requirements (act. 30-12-2026)", "https://www.gov.uk/foreign-travel-advice/mongolia/entry-requirements", "A"),
  "ovc_mn": ("OpenVan.camp – Importación temporal de vehículos en Mongolia (26-07-2026, con la guía de aduanas de Caravanistan de 2019)",
             "https://openvan.camp/en/tools/vehicle-import/mongolia", "E"),
  "alanchand_ir": ("Alanchand – Cambio del rial en el mercado libre de Teherán, cierre del 04-12-2026 (3.275.000 IRR el euro)",
@@ -39,6 +42,8 @@ EUR_IRR = 3275000  # mercado libre de Teherán, 04-12-2026
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
     prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
+    for k in ("vn_mn", "fcdo_mn_visa"):  # prórroga de la exención de visado, mirada después
+        g["sources"][k]["consulted"] = "2027-01-01"
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -64,9 +69,10 @@ def add(g):
       "Precio sin cupo del 12-01-2026; con la tarjeta, los primeros 60 litros del mes cuestan 15.000.")
 
     # ---------- Visado (pasaporte español) ----------
-    d(MN, "visados", "visado", "Visado", "No, hasta 30 días (prorrogables otros 30) hasta el 31-12-2026", "", "", "maec_mn", "confirmado", "alta",
-      "Exención temporal de 2026: comprueba si sigue después. La prórroga se pide al menos 5 días antes de que acabe la estancia. Más de 90 días, "
-      "registro y visado de salida.", nat="ES")
+    d(MN, "visados", "visado", "Visado", "No, hasta 30 días (prorrogables otros 30) hasta el 31-12-2027", "", "", "vn_mn", "estimado", "media",
+      "Dato dudoso: la exención se ha prorrogado, pero el Gobierno británico da como fin el 31-12-2027 y VisasNews, que cita la resolución 498 de Mongolia, el 31-12-2028. "
+      "Sirve la fecha más corta. El MAEC aún no lo recoge. Los 30 días de más se piden al menos 5 días antes de que acabe la estancia. Más de 90 días, "
+      "registro y visado de salida.", nat="ES", on="2027-01-01")
     d(MN, "visados", "coste", "Coste del visado", 0, "", "MNT", "maec_mn", "confirmado", "alta", "", nat="ES")
     d(MN, "visados", "dias_max", "Estancia máxima", 30, "días", "", "maec_mn", "confirmado", "alta", "", nat="ES")
     d(IR, "visados", "visado", "Visado", "Sí: en la embajada (Madrid) o a la llegada en cinco aeropuertos; en frontera terrestre, no", "", "", "maec_ir",

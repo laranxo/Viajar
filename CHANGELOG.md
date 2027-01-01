@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.374.0 · 2027-01-01
+- Visado de Mongolia y Bielorrusia al día: las dos han prorrogado la entrada sin visado de hasta 30 días, al menos hasta el 31-12-2027. En Mongolia sale como dato dudoso, porque las fuentes no coinciden en la fecha final. (PR 311)
+
 ## 2.373.0 · 2027-01-01
 - El cuentakilómetros es uno solo: puesto en Hoy, en un repostaje o en Mantenimiento, cambia en todas partes, también en En ruta. Si corriges uno mal escrito, se corrige en todas. (PR 310)
 - La misma ficha para cualquier punto del mapa y de las listas: «🎯 Ir aquí», «＋ Añadir a la ruta» y, en «⋯», guardarlo en «Mis sitios», avisar al grupo o abrirlo en tu app de mapas. Ahora también en gasolineras, fronteras, paradas y avisos del grupo. (PR 310)

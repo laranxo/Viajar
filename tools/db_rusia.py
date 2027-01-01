@@ -10,6 +10,8 @@ MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-re
 SRC = {
  "maec_ru": ("MAEC – Recomendaciones de viaje Rusia (vigentes a 22-12-2026, act. 08-06-2026)", MAEC + "Rusia", "A"),
  "maec_by": ("MAEC – Recomendaciones de viaje Bielorrusia (vigentes a 22-12-2026, act. 29-10-2026)", MAEC + "Bielorrusia", "A"),
+ "mfa_by": ("Ministerio de Exteriores de Bielorrusia – Entrada sin visado para 38 países europeos, España incluida (hasta el 31-12-2027)",
+            "https://mfa.gov.by/en/visa/freemove/europe/", "A"),
  "maec_ua": ("MAEC – Recomendaciones de viaje Ucrania (vigentes a 22-12-2026, act. 04-12-2026)", MAEC + "Ucrania", "A"),
  "cbr_rub": ("Banco de Rusia – Cambio oficial del 22-12-2026 (1 EUR = 89,0695 RUB)", "https://www.cbr.ru/eng/currency_base/daily/", "A"),
  "gpp_by": ("GlobalPetrolPrices – Bielorrusia: gasóleo 2,60 BYN (12-01-2026, 0,89 USD) y gasolina 2,60 BYN (19-01-2026)",
@@ -37,6 +39,8 @@ SANCION = ("La UE prohíbe sacar hacia Rusia y Bielorrusia turismos de gasolina 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
     prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
+    for k in ("mfa_by",):  # prórroga de la exención de visado, mirada después
+        g["sources"][k]["consulted"] = "2027-01-01"
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -70,8 +74,8 @@ def add(g):
       nat="ES")
     P(RU, "visados", "coste", "Coste del visado", "", "USD", "Sin precio con fuente.", nat="ES")
     d(RU, "visados", "dias_max", "Estancia máxima", 30, "días", "", "rb_ru", "estimado", "media", "Con el visado electrónico.", nat="ES")
-    d(BY, "visados", "visado", "Visado", "No, hasta 30 días (pasaporte) hasta el 31-12-2026", "", "", "maec_by", "confirmado", "alta",
-      "Registro en los 5 primeros días laborables (o en portal.gov.by), salvo estancias de menos de 5 días. Comprueba si sigue después de 2026.", nat="ES")
+    d(BY, "visados", "visado", "Visado", "No, hasta 30 días (pasaporte) hasta el 31-12-2027", "", "", "mfa_by", "confirmado", "alta",
+      "Registro en los 5 primeros días laborables (o en portal.gov.by), salvo estancias de menos de 5 días. Máximo, 90 días al año.", nat="ES", on="2027-01-01")
     d(BY, "visados", "coste", "Coste del visado", 0, "", "BYN", "maec_by", "confirmado", "alta", "", nat="ES")
     d(BY, "visados", "dias_max", "Estancia máxima", 30, "días", "", "maec_by", "confirmado", "alta", "", nat="ES")
     d(UA, "visados", "visado", "Visado", "No, hasta 90 días en 180 (pasaporte; el DNI no vale)", "", "", "maec_ua", "confirmado", "alta",
