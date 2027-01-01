@@ -105,7 +105,7 @@ export const TUTORIALS = {
   hoy: tour('hoy', [
     ['hoy', head('hoy.gasto')],
     ['hoy', '#hf'],
-    ['hoy', 'label[for=h_photo]'],
+    ['hoy', '.day-ph'],
     ['hoy', '[data-act=hoyReport]']
   ]),
   papeles: tour('papeles', [

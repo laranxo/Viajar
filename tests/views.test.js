@@ -118,6 +118,14 @@ test('Hoy: litros y 📍 se ven al apuntar sin desplegar «Más» (fallo visto e
   assert.match(h, /<form id="qf"[^>]*><button hidden disabled/);
 });
 
+test('Hoy, «El día»: sitio, país, ubicación, fotos y nota a la vista, sin «Más», y «Guardar día» al final', () => {
+  fresh();
+  const h = String(VIEWS.hoy.view()), f = h.slice(h.indexOf('<form id="hf"')), form = f.slice(0, f.indexOf('</form>'));
+  assert.doesNotMatch(form, /<details class="fx"/);
+  const at = ['id="h_odo"', 'id="h_kind"', 'id="h_name"', 'id="h_c"', 'data-act="hoySpot"', 'id="h_photo"', 'id="h_n"', 'class="pri"', 'data-act="hoyReport"'].map(x => form.indexOf(x));
+  assert.ok(at.every((x, i) => x > (at[i - 1] ?? 0)), `en este orden: ${at}`);
+});
+
 test('nunca dos «?» seguidos: cada sitio tiene una sola ayuda (pedido por Manu)', () => {
   fresh(); populate();
   const TWO = /data-hq="([^"]+)"[^>]*>\?<\/button>\s*<button[^>]*data-hq="([^"]+)"/g;

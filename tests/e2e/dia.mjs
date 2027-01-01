@@ -66,6 +66,20 @@ export default async () => {
     assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
     const main = await page.textContent('main');
     assert.match(main, /Medias del viaje/); assert.match(main, /día a día por día/); assert.match(main, /Previsto\/día/);
+    // apuntar un gasto no borra lo que hay a medio escribir en «El día», ni guardar el día lo que hay en «Apuntar gasto»
+    await page.fill('#h_n', 'a medias'); await page.fill('#h_name', ''); await page.fill('#q_amt', '3'); await page.click('.chip[value=vida]'); await page.waitForTimeout(400);
+    assert.deepEqual([await page.inputValue('#h_n'), await page.inputValue('#h_name'), await page.inputValue('#q_amt')], ['a medias', '', '']);
+    await page.fill('#q_amt', '55'); await page.click('.chip[data-fuel]'); await page.fill('#q_l', '30'); await page.selectOption('#q_c', 'PT');
+    await page.click('#hf button.pri'); await page.waitForTimeout(400);
+    assert.deepEqual([await page.inputValue('#q_amt'), await page.inputValue('#q_l'), await page.isVisible('#q_l')], ['55', '30', true], 'el repostaje a medias sigue abierto');
+    assert.match(await page.textContent('#q_def'), /Portugal/, 'la línea de lo que se guarda, al día');
+    assert.equal(await page.inputValue('#h_name'), '', 'el sitio se puede dejar vacío');
+    assert.ok(await page.isVisible('label[for=h_photo]') || await page.isVisible('.day-ph .ph-menu summary'), '«Añadir fotos», a la vista');
+    // un importe a medias no cambia de moneda al guardar el día en otro país
+    await page.fill('#q_amt', '55'); const cur = await page.inputValue('#q_cur'), other = cur === 'MAD' ? 'TR' : 'MA';
+    await page.selectOption('#h_c', other); await page.fill('#h_name', 'Camping Dos'); await page.click('#hf button.pri'); await page.waitForTimeout(400);
+    assert.deepEqual([await page.inputValue('#q_amt'), await page.inputValue('#q_cur'), await page.inputValue('#h_c')], ['55', cur, other]);
+    await page.selectOption('#h_c', 'ES'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
     await go('diario');
     assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
     await go('gastos');
@@ -146,7 +160,6 @@ export default async () => {
     assert.equal(await page.locator('#qf > .chips .chip').count(), 4, 'las 4 partidas que más usas, a la vista');
     assert.ok(await page.locator('#qf details.fx .chip:not(.inc)').count() > 3, 'las demás, en «Más»');
     // lo que se va a guardar, a la vista aunque «Más» esté cerrado: país, y en Gastos la fecha; sin fecha, hoy
-    await page.selectOption('#h_c', 'PT'); assert.match(await page.textContent('#h_cn'), /Portugal/);
     await go('gastos'); await page.fill('#q_date', '2026-01-05'); await page.selectOption('#q_c', 'PT');
     await page.waitForFunction(() => /5 ene 2026 · Portugal/.test(document.querySelector('#q_def').textContent));
     await page.fill('#q_date', ''); await page.fill('#q_amt', '7.25'); await page.locator('#qf > .chips .chip:not([data-fuel])').first().click(); await page.waitForTimeout(300);
@@ -554,7 +567,7 @@ export default async () => {
     await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length === 2 && [...document.querySelectorAll('#hf img[data-ph]')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
     assert.match(await page.textContent('main'), /Fotos del día \(2 de 6\)/);
     assert.equal(await page.$eval('#hf img[data-ph]', i => i.naturalWidth), 2000, 'con buena calidad: por debajo de 2560 px no se reduce');
-    await page.waitForFunction(() => /MB/.test(document.querySelector('#h_space')?.textContent || ''), null, {timeout: 5000});
+    assert.equal(await page.textContent('#h_space'), '', 'con sitio de sobra no se habla del espacio');
     assert.equal(await page.inputValue('#h_n'), 'Primer día\nCena en el puerto', 'texto largo de varias líneas, guardado al añadir las fotos');
     await page.click('[data-act=dayPhotoSee]'); await page.waitForSelector('.photo-view img');
     await page.click('.photo-view');

@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.379.0 · 2027-01-01
+- Hoy, «El día»: todo a la vista, sin «Más». El sitio, el país, «📍 Donde estoy», «📷 Añadir fotos» y la nota salen seguidos, y «Guardar día» va al final. (PR 316)
+- Al apuntar un gasto, en Hoy y en Gastos, «Más» separa las otras partidas (al tocar una, queda apuntado) de los datos opcionales. (PR 316)
+- En Hoy, apuntar un gasto ya no borra lo que tenías a medio escribir en «El día», ni al revés. También puedes dejar vacío el sitio o la noche de un día ya guardado. (PR 316)
+
 ## 2.378.0 · 2027-01-01
 - «Mis vehículos» y «Mis diarios» funcionan como «Mis rutas»: una lista con su resumen; toca uno y pasa a usarse. (PR 315)
 - Siempre se dice «ruta»: la pantalla Escenarios se llama ahora «Comparar rutas». (PR 315)

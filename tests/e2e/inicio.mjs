@@ -268,7 +268,7 @@ export default async () => {
     await keepOpen(false); await go('hoy');
     const det = page.locator('#qf details.fx');
     await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
-    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: otras partidas, nota, foto, país, pago, ingreso');
+    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: otras partidas, nota, foto, pago, ingreso');
     assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega'); await keepOpen(true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
