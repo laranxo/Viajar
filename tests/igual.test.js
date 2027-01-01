@@ -44,7 +44,7 @@ test('el cuentakilómetros de Mantenimiento llega a Hoy y a En ruta sin crear un
   assert.equal(odoNow().odo, 100500);
   assert.equal(S.days.length, 1, 'no aparece un día en el diario');
   const v = String(hoy.view());
-  assert.match(v, /id="h_odo" value="100500"/);
+  assert.match(v, /id="h_odo"\s+value="100500"/);
   assert.match(v, /500 km/, 'y los km del día');
   const d = day(S, today(), 100500);
   maintOdo(100600, today());
