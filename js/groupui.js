@@ -4,11 +4,12 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {moreMenu, withMenu, dangerItem, mapsItem} from './components.js';
+import {moreMenu, withMenu, dangerItem} from './components.js';
 import {S, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {showPanel} from './panel.js';
-import {esc, fmt, fdate, days, here, toast, shareText, geoUrl} from './util.js';
+import {esc, fmt, fdate, days, here, toast, shareText, sure} from './util.js';
+import {pointMenu, pointBtns} from './pointui.js';
 import {fix, fresh, driving} from './drive.js';
 import {speak, canSpeak} from './voice.js';
 import {imperial, localizeHtml} from './units.js';
@@ -123,12 +124,15 @@ function openPaste() {
 }
 
 /* ---------- Lista ---------- */
+/** Un aviso como punto del mapa, con el nombre de lo que pasa. */
+const asPoint = a => ({lat: a.lat, lon: a.lon, name: kindName(a.kind)});
+/** Lo propio de un aviso en su ficha: enviarlo (si sigue vigente) y borrarlo. */
+const alertOpts = (a, live = true) => ({group: false, extra: [live ? html`<button class="sm" data-act="gaSendOne" data-id="${a.id}">📤 ${t('ga.sendOne')}</button>` : '',
+  dangerItem('gaDel', t('ga.del'), `data-id="${esc(a.id)}"`)]});
 /** Una línea de aviso: tipo, nota, quién y cuándo, hasta cuándo, y sus botones. */
 const row = (a, now) => html`<li class="${isLive(a, now) ? '' : 'off'}"><span><b>${kindName(a.kind)}</b>${a.note ? html` · ${a.note}` : ''}
   <span class="small muted">· ${a.by || t('ga.by.none')} · ${fdate(a.at, 'when')} · ${isLive(a, now) ? untilText(a) : t('ga.expired')}</span></span>
-  <span class="btns">${moreMenu([mapsItem(a),
-    isLive(a, now) ? html`<button class="sm" data-act="gaSendOne" data-id="${a.id}">📤 ${t('ga.sendOne')}</button>` : '',
-    dangerItem('gaDel', t('ga.del'), `data-id="${esc(a.id)}"`)])}</span></li>`;
+  <span class="btns">${pointMenu(asPoint(a), alertOpts(a, isLive(a, now)))}</span></li>`;
 
 /** Bloque «Avisos del grupo» (Mapa › Sitios): avisar donde estás, enviar, pegar los recibidos y la lista. */
 export function groupCard(now = Date.now()) {
@@ -144,15 +148,12 @@ export function groupCard(now = Date.now()) {
 }
 
 /* ---------- En el mapa y en las fichas ---------- */
-/** Enlace «📢 Avisar aquí» para la ficha de un punto del mapa (HTML como texto para Leaflet). */
-export const gaLink = p => `<a href="#" data-act="gaAt" data-lat="${+p.lat}" data-lon="${+p.lon}" data-n="${esc(p.name || '')}">📢 ${esc(t('ga.at'))}</a>`;
 /** Los avisos vigentes de un sitio o gasolinera (a menos de AT_SITE_KM), para su ficha: HTML como texto o ''. */
 export const gaAtSite = p => alertsNear(all(), p, AT_SITE_KM).map(({a}) =>
   `<br><b class="ga-pop">${esc(kindName(a.kind))}</b> <span class="small">${esc([a.by, fdate(a.at, 'when')].filter(Boolean).join(' · '))}</span>`).join('');
 /** Ficha de un aviso en el mapa (HTML como texto para Leaflet). */
 export const gaPopup = a => `<b>${esc(kindName(a.kind))}</b>${a.note ? `<br>${esc(a.note)}` : ''}<br><span class="small">${esc([a.by, fdate(a.at, 'when'), untilText(a)].filter(Boolean).join(' · '))}</span>`
-  + `<br><a href="${geoUrl(a)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="gaSendOne" data-id="${esc(a.id)}">📤 ${esc(t('ga.sendOne'))}</a>`
-  + ` · <a href="#" data-act="gaDel" data-id="${esc(a.id)}">✕ ${esc(t('ga.gone'))}</a>`;
+  + pointBtns(asPoint(a), alertOpts(a));
 /** Los avisos vigentes para pintarlos en el mapa. */
 export const mapAlerts = () => liveAlerts(all());
 
@@ -195,5 +196,11 @@ on('click', 'gaAt', (el, e) => { e?.preventDefault(); openAlertForm({lat: +el.da
 on('click', 'gaSend', () => send(liveAlerts(all())));
 on('click', 'gaSendOne', (el, e) => { e?.preventDefault(); const a = all().find(x => x.id === el.dataset.id); if (a) return send([a]); });
 on('click', 'gaPaste', openPaste);
-on('click', 'gaDel', (el, e) => { e?.preventDefault(); S.groupAlerts = all().filter(a => a.id !== el.dataset.id); return commit(); });
-on('click', 'gaClean', () => { S.groupAlerts = liveAlerts(all()); return commit(); });
+on('click', 'gaDel', (el, e) => {
+  e?.preventDefault();
+  const a = all().find(x => x.id === el.dataset.id);
+  if (!a || !sure([kindName(a.kind), a.note].filter(Boolean).join(' · '))) return;
+  S.groupAlerts = all().filter(x => x !== a);
+  return commit();
+});
+on('click', 'gaClean', () => { if (!confirm(t('ga.cleanAsk'))) return; S.groupAlerts = liveAlerts(all()); return commit(); });

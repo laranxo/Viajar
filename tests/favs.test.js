@@ -5,6 +5,7 @@ import {fresh} from './helpers.mjs';
 import {S, scn} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {handler} from '../js/events.js';
+globalThis.confirm = () => true;
 import {allSites, isFav, favList, mapSites, siteRow, sitePopup, siteFacts, sitesOnRoute, favsAhead, favAlerts, FAV_AHEAD_KM} from '../js/sitesui.js';
 
 test('☆ guarda el sitio con su nota y sigue aunque desaparezca de la descarga', async () => {

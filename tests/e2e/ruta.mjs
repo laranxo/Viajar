@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ruta y Mapa (una sola ruta, editar en el mapa), partidas, sugerencias, flechas y mapa con dos dedos.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {ENGINE, URL0, assert, baseRoute, browser, errors, go, keepOpen, ok, page, pick} from './comun.mjs';
+import {ENGINE, URL0, assert, baseRoute, browser, errors, go, keepOpen, ok, page, pick, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -114,6 +114,22 @@ export default async () => {
     await restore();
   });
 
+  await ok('Mapa: la ficha de un punto tiene lo mismo en todas partes, con «⋯» dentro de la ficha, y lo guarda en «Mis sitios»', async () => {
+    await go('ruta'); await go('mapa'); await page.waitForTimeout(1200);
+    const l = page.locator('#lmap'); await l.evaluate(e => e.scrollIntoView({block: 'center'}));
+    const m = await l.boundingBox(); await page.mouse.click(m.x + m.width / 2, m.y + 60); await page.waitForTimeout(300);
+    // la ficha de un punto: lo demás en «⋯», que se abre dentro de la ficha y entero a la vista, sin salirse del mapa
+    await page.click('.leaflet-popup .pt-acts summary'); await page.waitForTimeout(500);
+    const cut = await page.evaluate(() => { const M = document.querySelector('#lmap').getBoundingClientRect(), P = document.querySelector('.leaflet-popup').getBoundingClientRect();
+      return [...document.querySelectorAll('.leaflet-popup .pt-acts button, .leaflet-popup .pt-acts a')].map(b => b.getBoundingClientRect())
+        .filter(r => r.top < M.top || r.left < Math.max(0, P.left) || r.right > Math.min(innerWidth, P.right) || r.height < 20).length; });
+    assert.equal(cut, 0, 'todos los botones caben');
+    await page.click('.leaflet-popup [data-act=siteFav]');
+    await until(async () => Object.keys((await import('./js/model.js')).S.siteFavs).some(k => k.startsWith('PT_')));
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); for (const k of Object.keys(S.siteFavs)) if (k.startsWith('PT_')) delete S.siteFavs[k]; });
+    await go('ruta');
+  });
+
   await ok('Mapa: tocar para salir o llegar, arrastrar paradas y el «+» de un tramo, mover con el centro y pantalla completa', async () => {
     await page.route('https://nominatim.openstreetmap.org/**', r => r.abort());
     const ids = () => page.evaluate(async () => (await import('./js/route.js')).stopsOf((await import('./js/model.js')).scn()));
@@ -151,7 +167,7 @@ export default async () => {
     assert.equal(L.length, 4); assert.notEqual(L[k], before, `la parada ${k + 1} se ha movido`);
     // mover con el centro: la parada 1 al centro del mapa
     const s1 = page.locator('.stopnum', {hasText: /^1$/}); await s1.click(); await page.waitForTimeout(200);
-    await page.click('.leaflet-popup [data-act=moveStart]'); await page.waitForTimeout(800);
+    await pick('.leaflet-popup [data-act=moveStart]'); await page.waitForTimeout(800);
     assert.ok(await page.locator('.xhair').isVisible(), 'sale la cruz');
     await page.click('[data-act=moveHere]');
     assert.notEqual((await changed(L))[0], L[0], 'la salida está ahora en el centro');

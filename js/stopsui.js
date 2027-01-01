@@ -24,7 +24,7 @@ import {VISIT_MAX} from './stages.js';
 import {loadWorld, countryAt} from './mapsvg.js';
 import {findSaved} from './findlocal.js';
 import {SITE_CATS} from './sites.js';
-import {goLink} from './goalui.js';
+import {goBtn} from './pointui.js';
 
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
 let where = 'best', found = [];
@@ -155,11 +155,6 @@ export function stopsList(sc = scn()) {
 
 /* ---------- Añadir ---------- */
 
-/** «Añadir a la ruta» en el globo de cualquier punto del mapa (lugar, sitio útil, punto importado o tocado). */
-export const addButton = (p, w = '', label = t('map.addStop')) => `<button class="sm" data-act="stopAdd" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name || '')}" data-c="${esc(p.country || '')}"${w ? ` data-w="${w}"` : ''}>${esc(label)}</button>`;
-/** Los tres de un punto tocado en el mapa: salir de aquí, parada aquí (donde menos alargue) y llegar aquí. */
-export const addButtons = p => [['start', t('stops.from')], ['best', t('stops.via')], ['end', t('stops.to')]].map(([w, l]) => addButton(p, w, l)).join(' ');
-
 /** Mete un lugar en la ruta que se edita donde toque (o en lugar de la parada que se cambia) y lo dice. */
 export function addToRoute(p, at = spot()) {
   const sc = target(), first = stopsOf(sc).length < 2, swap = other?.swap() ?? null;
@@ -243,7 +238,7 @@ on('submit', 'stopSearch', async () => {
   const local = r.results.length ? mine.filter(x => x.kind !== 'place').slice(0, SAVED_TOO) : mine;
   found = [...r.results, ...local];
   const li = (x, i) => html`<li><span>${x.icon ? x.icon + ' ' : ''}${x.name}</span>
-    <span class="btns">${raw(goLink({...x, name: x.short}))}<button class="sm pri" data-act="stopPick" data-i="${i}">${t('stops.add')}</button></span></li>`;
+    <span class="btns">${goBtn({...x, name: x.short})}<button class="sm pri" data-act="stopPick" data-i="${i}">${t('stops.add')}</button></span></li>`;
   const mineList = local.length ? html`<li class="muted small">💾 ${t('map.find.saved')}</li>${local.map((x, i) => li(x, r.results.length + i))}` : '';
   ul.innerHTML = String(found.length ? html`${r.results.map(li)}${mineList}`
     : html`<li class="muted">${t('map.noResults')}</li>`);

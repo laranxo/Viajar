@@ -22,6 +22,12 @@ export default async () => {
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
     await go('mantenimiento');
     assert.equal(await page.inputValue('#m_odo'), '100500');
+    // el cuentakilómetros es uno: puesto en Mantenimiento, sale en Hoy sin apuntar el día
+    await page.fill('#m_odo', '100700'); await page.dispatchEvent('#m_odo', 'change'); await page.waitForTimeout(300);
+    await go('hoy');
+    assert.equal(await page.inputValue('#h_odo'), '100700');
+    assert.equal(await page.textContent('label[for=h_odo]'), 'Cuentakilómetros');
+    await go('mantenimiento'); await page.fill('#m_odo', '100500'); await page.dispatchEvent('#m_odo', 'change'); await page.waitForTimeout(300);
   });
 
   await ok('diario: día con km, ingreso, gráfico configurable y Excel', async () => {
@@ -87,6 +93,7 @@ export default async () => {
     await page.click('main [data-fb=dato]:has-text("Mandarlos al autor")'); await page.waitForTimeout(300);
     assert.match(await page.textContent('#helpPanel'), new RegExp(id.replace(/\./g, '\\.') + '.*123 \\(lo pagué yo\\)'));
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    page.once('dialog', d => d.accept());
     await page.locator(`main [data-id="${id}"] [data-act=ovReset]`).evaluate(b => b.click()); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.overrides[id], id), undefined);
   });

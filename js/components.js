@@ -77,7 +77,7 @@ export const dangerItem = (act, label, attrs = '') => html`<button class="sm dan
  */
 export function fitMenu(e) {
   const d = e.target;
-  if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
+  if (!d.matches?.('details.smenu') || !d.open || d.closest('.leaflet-popup')) return; // i18n: no (selector) · en una ficha del mapa se abre dentro de ella
   const m = d.querySelector('.menu'); // i18n: no (selector)
   if (getComputedStyle(m).position === 'fixed') return; // en Navegar, hoja abajo: ya cabe (app.css)
   m.style.translate = ''; d.classList.remove('up');

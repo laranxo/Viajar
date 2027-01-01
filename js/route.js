@@ -139,6 +139,9 @@ const undoStack = [], redoStack = [];
 const MAX_UNDO = 30;
 const snap = sc => ({id: sc.id, legs: structuredClone(sc.legs || []), origin: sc.origin ?? null});
 
+/** ¿Está ese lugar en algo que se puede deshacer o rehacer? (borrarlo dejaría la ruta rota al deshacer). */
+export const inHistory = id => [...undoStack, ...redoStack].some(x => x.origin === id || x.legs.some(l => l.a === id || l.b === id));
+
 /** Cambia las paradas del escenario con fn(paradas, tramos) → paradas nuevas, guardando lo anterior para deshacer. */
 export function editStops(sc, fn) {
   const before = snap(sc), ids = fn(stopsOf(sc), sc.legs || []);
