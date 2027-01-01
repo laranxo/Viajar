@@ -227,7 +227,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "034fbfe2f490",
+  "CHANGELOG.md": "64a4c99c1c81",
   "locales/en.json": "7fb510b2501e",
   "locales/fr.json": "af331382080a",
   "locales/de.json": "c1b6f652a7af",
