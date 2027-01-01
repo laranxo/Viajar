@@ -332,9 +332,22 @@ export default async () => {
     assert.match(await toastNow(), /entre 0,1 y 10/);
     assert.equal(await page.inputValue('input[data-k=arena]'), '1,6');
     await go('presupuesto');
-    const fuel = page.locator('input[data-h=opt][data-k=fuel]');
+    const fuel = page.locator('input[data-ch=margin][data-h=opt][data-k=fuel]');
     await fuel.fill(''); await fuel.press('Tab'); await page.waitForTimeout(300);
-    assert.equal(await page.inputValue('input[data-h=opt][data-k=fuel]'), '0,95');
+    await page.click('h1'); await page.waitForTimeout(300); // al salir de la fila, vuelve el valor anterior
+    assert.equal(await fuel.inputValue(), '5', 'los 0,95 de serie, en palabras: 5 % menos');
+    const sign = page.locator('select[data-ch=marginSign][data-h=opt][data-k=fuel]'), saved = () => page.evaluate(async () => (await import('./js/model.js')).S.settings.hyp.opt.fuel);
+    assert.equal(await sign.inputValue(), '1');
+    await fuel.fill('12,5'); await fuel.press('Tab'); await page.waitForTimeout(300); assert.equal(await saved(), 0.875);
+    await sign.selectOption('0'); await page.waitForTimeout(300); assert.equal(await saved(), 1.125, 'un 12,5 % más');
+    // del número a la lista sin que se cierre: no se repinta hasta salir de la fila
+    await sign.selectOption('1'); await fuel.fill('120'); await fuel.press('Tab'); await page.waitForTimeout(300);
+    assert.equal(await fuel.inputValue(), '120', 'un 120 % menos no puede ser: avisa y espera'); assert.equal(await saved(), 0.875);
+    await sign.selectOption('0'); await page.waitForTimeout(300); assert.equal(await saved(), 2.2, 'un 120 % más, sí');
+    await sign.selectOption('1');
+    await fuel.fill('5'); await fuel.press('Tab'); await page.waitForTimeout(300); assert.equal(await saved(), 0.95);
+    // una línea por partida y ninguna a 0 €
+    assert.ok(!(await page.$$eval('table.bud tbody tr', rs => rs.slice(0, -1).map(r => r.textContent.replace(/[^\d€]/g, '')))).some(x => /^0€$/.test(x)));
   });
 
   await ok('Países: España, Portugal, Francia y Andorra se pueden consultar', async () => {

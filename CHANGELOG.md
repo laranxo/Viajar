@@ -12,6 +12,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - «＋ Nueva ruta» lleva siempre a la misma pantalla, elijas lo que elijas: nombre, salida y llegada, paradas de en medio, fecha y días. Solo cambia lo que viene relleno, y hasta «Crear ruta» no se guarda nada. (PR 308)
 - Cada ruta tiene su propia fecha de salida: cambiarla en una ya no cambia las demás. Las que tienes conservan la de ahora. (PR 308)
 
+## 2.370.0 · 2027-01-01
+- Capa nueva «Pistas de esquí» en Mapa › Mapas y pistas: guarda las estaciones que quieras, una a una, y verás sus pistas con nombre y color y sus remontes, también sin conexión. Salen las cercanas a tu ruta y puedes buscar cualquier otra por su nombre. (PR 305)
+- Eliges qué se ve: esquí alpino, remontes, esquí de fondo, y travesía y raquetas. (PR 305)
+
+## 2.369.0 · 2027-01-01
+- Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla, con «Editar» y «Borrar». (PR 306)
+- Presupuesto sin multiplicadores: lo probable, si va bien y si va mal arriba, una línea por partida (sin las de 0 €) y los márgenes en palabras, como «gastos de vida, 10 % menos». Las casillas están en «Ajustar», en dos grupos. (PR 306)
+- En ruta abre con «Ahora»: la siguiente parada, si llegas con el combustible, la próxima frontera y el tiempo de hoy, sin abrir nada. Debajo, «Dormir aquí», «Sitios cerca» y «Emergencia», y todo lo demás en «Más». En el plan de regreso, lo primero es el número de emergencias. (PR 306)
+- Vehículo empieza por lo imprescindible: 8 datos (tipo, combustible, largo, ancho, alto, MMA, consumo y depósitos). El resto está en «Más datos», y lo que aún lleva el valor típico de tu tipo de vehículo sale marcado como «típico». (PR 306)
+
 ## 2.368.1 · 2027-01-01
 - Al cambiar de ruta, «Apuntar gasto», Gastos, el historial de Mantenimiento y la calculadora de cambio proponen el país de salida y la moneda de la ruta nueva, no los del viaje anterior. (PR 307)
 - Un gasto ya apuntado se puede corregir entero: en Gastos › Apuntes, «✎ Editar» cambia el importe, la moneda, el país, la partida, la fecha, el pago y la nota. (PR 307)

@@ -1,0 +1,59 @@
+# Pistas de esquí y remontes por estación, para la capa «Pistas de esquí» del Mapa. Baja OpenSkiData (OpenStreetMap ya
+# repartido por estaciones; permite una descarga automática al día), saca un archivo por estación con tools/pistas.mjs y lo
+# sube a Hugging Face Laranxo/viajar-pistas (secreto HF_TOKEN, el de Mapas), aplastando el historial para que no crezca.
+# En un PR que toque estos archivos solo se prueba, sin subir.
+name: Pistas
+on:
+  schedule:
+    - cron: '23 3 6 * *'
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Subir a Hugging Face (desmárcalo para solo medir)'
+        type: boolean
+        default: true
+  pull_request:
+    paths: ['tools/pistas.mjs', '.github/workflows/pistas.yml']
+permissions:
+  contents: read
+concurrency:
+  group: pistas-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  pistas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bajar OpenSkiData
+        run: |
+          mkdir datos
+          for f in ski_areas runs lifts; do curl -sSfL --compressed --retry 5 -o "datos/$f.geojson" "https://tiles.openskimap.org/geojson/$f.geojson"; done
+          ls -lh datos
+      - name: Un archivo por estación
+        run: node --max-old-space-size=10000 tools/pistas.mjs crear datos pistas "$(date -u +%F)"
+      - name: Comprobar que no falta nada
+        # una descarga cortada dejaría a la app sin estaciones: mejor quedarse con los archivos del mes anterior
+        run: node tools/pistas.mjs comprobar pistas
+      - name: Publicar en Hugging Face
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publicar) }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python3 -m pip install --quiet --break-system-packages 'huggingface_hub[hf_xet]'
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          repo, api = 'Laranxo/viajar-pistas', HfApi()
+          version = next(d for d in os.listdir('pistas') if d.startswith('v'))
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
+          # un solo commit: la lista y los archivos cambian a la vez
+          api.upload_folder(folder_path='pistas', repo_id=repo, repo_type='dataset', delete_patterns=[version + '/**'],
+                            commit_message='Pistas de esquí por estación')
+          api.super_squash_history(repo_id=repo, repo_type='dataset')
+          print('Publicado en https://huggingface.co/datasets/' + repo)
+          PY

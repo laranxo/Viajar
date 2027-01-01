@@ -95,6 +95,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `incendios.py` | `incendios.json` (EFFIS, últimos 7 días) para Hugging Face | Workflow Incendios (`.github/workflows/incendios.yml`) |
 | `seguridad_cambios.py` | `seguridad.json` (cambios recientes en las fichas del MAEC, GOV.UK y EE. UU.) para Hugging Face; abre una incidencia si cambia una ficha del MAEC | Workflow Seguridad (`.github/workflows/seguridad.yml`) |
 | `gasolineras.py` | `gasolineras/XX.json` (precio por gasolinera en la moneda del país: MITECO, prix-carburants, MIMIT, goriva.si, Gasvaktin y Fuel Finder) para Hugging Face | Workflow Gasolineras (`.github/workflows/gasolineras.yml`) |
+| `pistas.mjs` | `v1/<estación>.json.gz` e `index.json.gz` (pistas de esquí y remontes por estación, de OpenSkiData) para Hugging Face | Workflow Pistas (`.github/workflows/pistas.yml`) |
 | `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
 | `mapa_ligero_osm.py` | `data/offline/AD.json` y su entrada en `data/offline/index.json` (OpenStreetMap, ODbL) | Workflow Mapa ligero (`.github/workflows/mapa-ligero.yml`) |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
@@ -171,6 +172,7 @@ llega sin versión nueva de la app.
 | Carreteras y poblaciones por zona | `data/offline/<país>.json` (Natural Earth 1:10 m; Andorra, OpenStreetMap ODbL) | `tools/build_offline.py`, `tools/mapa_ligero_osm.py` |
 | Mapa propio por zona | Hugging Face [`Laranxo/viajar-mapas`](https://huggingface.co/datasets/Laranxo/viajar-mapas), fuera de git | Workflow Mapas desde `tools/mapas.json` |
 | Sombreado de relieve por zona | Hugging Face [`Laranxo/viajar-relieve`](https://huggingface.co/datasets/Laranxo/viajar-relieve) | Workflow Relieve desde `tools/relieve.json` |
+| Pistas de esquí por estación | Hugging Face [`Laranxo/viajar-pistas`](https://huggingface.co/datasets/Laranxo/viajar-pistas) | Workflow Pistas, `tools/pistas.mjs` |
 
 Los mapas no van en git ni en GitHub Pages (límite de 1 GB). Los workflows necesitan el secreto `HF_TOKEN` (token de
 Hugging Face con permiso de escritura) y dejan solo la última copia. Con «publicar» desmarcado solo miden las zonas.

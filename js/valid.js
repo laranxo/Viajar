@@ -22,6 +22,8 @@ export const VEHICLE = {
 export const FACTOR = req(0.1, 10);
 /** Hipótesis del Presupuesto (S.settings.hyp.opt / .des). */
 export const HYP = {fuel: req(0.1, 10), life: req(0.1, 10), km: req(0.1, 10), extra: R(0, 1e7, {empty: 0})};
+/** Los mismos multiplicadores escritos en % (Presupuesto › Tus márgenes): de un 90 % menos a un 900 % más. */
+export const MARGIN = {less: req(0, 90), more: req(0, 900)};
 /** Reparto de las noches (S.settings.nights), en % o en proporción: se normaliza al calcular (nightMix); vacío = 0. */
 export const NIGHT = R(0, Infinity, {empty: 0});
 /** Ajustes numéricos (S.settings). */

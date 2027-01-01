@@ -15,10 +15,10 @@ import {quickForm} from '../quickexp.js';
 import {addExpense, editExpense} from '../expenses.js';
 import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, amount, options, NUM_INPUT, routeCountryOptions, paged, moreMenu, dangerItem, mapsItem} from '../components.js';
+import {kpi, options, NUM_INPUT, routeCountryOptions, paged, mapsItem} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, esc, fmt, inputNum, fdate, list, today, toast, shortName, toNum, shareText, sure} from '../util.js';
-import {eur, paid} from '../money.js';
+import {$, fmt, inputNum, fdate, list, today, toast, shortName, toNum, shareText, sure} from '../util.js';
+import {eur, paid, cash, homeCur} from '../money.js';
 import {peopleOf, parsePeople, balances, weightOf, splitSummary} from '../split.js';
 
 
@@ -58,22 +58,29 @@ export function view() {
   </tbody></table></div>
   ${splitCard(J, all)}
   <h2>${t('exp.entries', {n: all.length})} ${hq('gastos.apuntes')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('hoy.pay')}</th><th>${t('exp.th.notes')}</th></tr></thead><tbody>
-  ${pg.rows.map(e => editing === e.id ? html`<tr><td class="wide" colspan="6">${editForm(e, st)}</td></tr>` : html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}" data-row="expEdit" data-id="${e.id}"><td><span class="tt">${fdate(e.date)}</span>${moreMenu([
-    e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}">📷 ${t('exp.seePhoto')}</button>` : '',
-    e.lat != null ? mapsItem(e) : '', dangerItem('expDel', t('hoy.del'), `data-id="${esc(e.id)}"`)])}</td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n amt">${amount(paid(e))}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
-    <td class="wide">${e.by ? html`<span class="small">${e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})}</span> ` : ''}${e.photo ? '📷 ' : ''}${e.lat != null ? '📍 ' : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''} <button class="sm" data-act="expEdit" data-id="${e.id}">✎ ${t('u.edit')}</button></td></tr>`)}
-  </tbody></table></div>
+  ${all.length ? html`<div class="card exps">${pg.rows.map(e => expRow(e, st))}</div>` : html`<p class="small muted">${t('need.log')}</p>`}
   ${pg.more}
   <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">📋 ${t('exp.csv')}</button><label class="btn" for="csvin">📂 ${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
   ${imp ? importCard(st) : html`<div class="small muted note">${tmd('exp.import.note')}</div>`}</div>`;
 }
 
+/** Un apunte en una línea (fecha, partida e importe); al tocarla se abre con lo demás y sus botones. */
+const expRow = (e, st) => editing === e.id ? html`<div class="exp">${editForm(e, st)}</div>` : html`<details class="exp${e.kind === 'ingreso' ? ' inc' : ''}" data-id="${e.id}"><summary><span class="small muted">${fdate(e.date, 'dm')}</span>
+    <span class="exp-c">${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</span>${e.photo ? '📷' : ''}<b class="nobr">${cash(e.amount, e.cur, 2)}</b></summary>
+  <p class="small">${[fdate(e.date), e.cur !== homeCur() && paid(e), `${cname(e.country)} ${e.city || ''}`.trim(), PAY[e.pay],
+    e.by && (e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})),
+    e.liters && `${fmt(e.liters, 1)} l`, e.odo && `${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}`,
+    e.cur !== 'EUR' && `${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}`].filter(Boolean).join(' · ')}</p>
+  ${e.notes ? html`<p>${e.notes}</p>` : ''}
+  <div class="btns"><button class="sm pri" data-act="expEdit" data-id="${e.id}">✎ ${t('u.edit')}</button>
+    ${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}">📷 ${t('exp.seePhoto')}</button>` : ''}${e.lat != null ? mapsItem(e) : ''}
+    <button class="sm danger" data-act="expDel" data-id="${e.id}">✕ ${t('hoy.del')}</button></div></details>`;
+
 /** Archivo leído y pendiente de confirmar: {name, header, rows, map}. */
 let imp = null;
 const impCtx = st => ({countries: DB.countries, cats: expenseCats(st), income: incomeCats(st), defCur: 'EUR'});
 
-/** Apunte que se está corrigiendo (al tocar la fila, o ⋯ › ✎, en la lista). */
+/** Apunte que se está corrigiendo (abierto y «✎ Editar», en la lista). */
 let editing = null;
 /** Formulario para corregir un apunte: conserva su país y su moneda, con los países de la ruta en uso los primeros. */
 function editForm(e, st) {

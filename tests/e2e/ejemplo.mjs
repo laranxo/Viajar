@@ -74,7 +74,7 @@ export default async () => {
         await at('gastos');
         const cut = await p.evaluate(() => [...document.querySelectorAll('.stack .amt .nobr')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 8 || e.getClientRects().length > 1; }).map(e => e.textContent));
         assert.deepEqual(cut, [], 'importes enteros');
-        assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#qf .chips')).gridTemplateColumns.split(' ').length), 3, 'partidas en 3 columnas');
+        assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#qf .chips')).gridTemplateColumns.split(' ').length), 2, 'las 4 partidas más usadas, en 2 columnas');
         await at('cuaderno');
         const risk = await p.evaluate(() => { const e = [...document.querySelectorAll('table.stack td.small.wide')].find(x => x.offsetWidth); return e.offsetWidth / e.closest('tr').offsetWidth; });
         assert.ok(risk > 0.95, `seguridad a todo el ancho: ${risk}`);
