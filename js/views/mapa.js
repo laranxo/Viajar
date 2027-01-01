@@ -48,9 +48,11 @@ import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
 import {goLink, goalNow, goalName} from '../goalui.js';
 import {fitDraw} from '../fitui.js';
 import {tripContext, refreshAhead} from './enruta.js';
-import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
+import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, SKI_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
 import {fillOffSites} from '../offsitesui.js';
+import {fillPistes, drawPistes} from '../pistesui.js';
+import {loadStations} from '../pistes.js';
 import {fillReady} from '../readyui.js';
 
 let map = null;
@@ -66,6 +68,8 @@ const isFull = () => !!S.settings.mapFull;
 let drawMe = null, follow = true, centered = false, wasNav = false, keep = false;
 /** Acercamiento con el que Navegar se centra en ti la primera vez: se ve la calle. */
 const NAV_ZOOM = 14;
+/** Acercamiento de «Ver» una estación de esquí: cabe casi entera y se distinguen las pistas. */
+const SKI_ZOOM = 13;
 /** Tu posición en Navegar: un punto o, si te mueves, una flecha que gira con el rumbo (las dos en el mismo dibujo). */
 const ME_ICON = '<i><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11"/><path d="M17 3 30 30 17 23 4 30Z"/></svg></i>'; // i18n: no (dibujo)
 /** Pestañas de la hoja del mapa a pantalla completa (nombre: map.tab.<id>). */
@@ -286,15 +290,15 @@ export async function after() {
   if (!el) return;
   if (full) liftCorners();
   // solo cambió la hoja, o Navegar sigue (otro tramo, avisos nuevos): el mismo mapa en su sitio nuevo, sin rehacer sus capas
-  if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillReady(); fillZones(); fillMaps(); fillOffSites(); } return; }
-  fillReady(); fillZones(); fillOffSites(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
+  if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillReady(); fillZones(); fillMaps(); fillOffSites(); fillPistes(); } return; }
+  fillReady(); fillZones(); fillOffSites(); fillPistes(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
   // librerías solo al abrir Mapa (A-15), a la vez que lo demás; el índice de mapas sin esperar a la red
   const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
   const P = pw = powerOpts();
-  const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, P.relief ? reliefLayer(L, rel, RELIEF_LAYER) : null]);
+  const [mine, own, shade, ski] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, P.relief ? reliefLayer(L, rel, RELIEF_LAYER) : null, loadStations()]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; stopPaint(); map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
   recDraw = null;
@@ -328,8 +332,9 @@ export async function after() {
   }
   bases[chosen].addTo(map);
   // capas que no existían cuando guardaste tu elección: se ven si van por defecto
-  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER && n !== GROUP_LAYER);
+  const known = S.settings.mapLayersAll || LAYERS.filter(n => ![SITES_LAYER, GROUP_LAYER, SKI_LAYER].includes(n));
   const layers = buildLayers(L);
+  drawPistes(L, layers[SKI_LAYER], ski);
   if (shade) layers[RELIEF_LAYER].addLayer(shade);
   const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
@@ -478,6 +483,12 @@ on('click', 'rbPrint', el => {
 });
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });
 on('click', 'mapTab', el => { const k = el.dataset.k; sheetOpen = !(sheetOpen && tab === k); tab = k; keep = true; render(); }); // la pestaña abierta, otra vez: se pliega
+// «Ver» una estación guardada (js/pistesui.js): el mapa en ella, sin la hoja encima
+on('click', 'skiSee', el => {
+  if (!map) return;
+  map.setView([+el.dataset.lat, +el.dataset.lon], SKI_ZOOM, {animate: false});
+  if (isFull()) { sheetOpen = false; keep = true; render(); } else $('#lmap').scrollIntoView({block: 'center'});
+});
 on('click', 'navFollow', () => { follow = true; centered = false; if (fresh()) drawMe?.(fix); });
 on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.split(',').map(Number); map?.closePopup(); render(); });
 on('click', 'moveCancel', () => { moving = null; render(); });

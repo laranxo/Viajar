@@ -372,4 +372,42 @@ export default async () => {
     await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
     assert.deepEqual(errors, []);
   });
+
+  await ok('pistas de esquí: se guarda una estación, se ve en el mapa con lo elegido, también sin conexión, y se quita', async () => {
+    const {gzipSync} = await import('node:zlib'), date = '2027-01-01', line = (x, y) => [x, y, 1000, -800, 1000, -700];
+    const station = {fmt: 1, date, id: 'r1', name: 'Estación de prueba', items: [['alpine', 'Esparver', 'r', line(165000, 4258000)], ['lift', 'Telecabina', 'gondola', line(165500, 4258000)], ['tour', 'Al pico', '', line(166000, 4258000)]]};
+    const index = {fmt: 1, date, list: [['r1', 'Estación de prueba', 'AD', 42.573, 1.665, 2000, 'alt']]};
+    await page.route(/viajar-pistas\/resolve\/main\//, r => r.fulfill({contentType: 'application/gzip', headers: {'Access-Control-Allow-Origin': '*'}, body: gzipSync(JSON.stringify(/index\.json\.gz$/.test(r.request().url()) ? index : station))}));
+    const lines = () => page.evaluate(async () => (await import('./js/pistesui.js')).skiKinds().join());
+    await go('panel'); await go('mapa');
+    await page.fill('#skiFind', 'estacion de'); // sin tildes
+    await page.click('#skilist [data-act=skiGet][data-k=r1]');
+    await page.waitForSelector('#skilist [data-act=skiDel][data-k=r1]', {timeout: 15000});
+    assert.match(await page.textContent('#skilist'), /Guardada/);
+    await page.click('#skilist [data-act=skiSee]');
+    // en mitad de la pista (el segundo punto), al tocar sale su ficha
+    const tap = async () => { await page.waitForTimeout(400); const b = await page.locator('#lmap').boundingBox(); await page.mouse.click(b.x + b.width / 2 + PISTE[0], b.y + b.height / 2 + PISTE[1]); await page.waitForTimeout(400);
+      return page.evaluate(() => document.querySelector('.leaflet-popup-content')?.textContent || ''); };
+    // del centro del mapa (42.573, 1.665) al punto 42.572, 1.66, con el acercamiento 13
+    const px = 256 * 2 ** 13 / 360, PISTE = [(1.66 - 1.665) * px, (42.573 - 42.572) * px / Math.cos(42.573 * Math.PI / 180)];
+    assert.match(await tap(), /Esparver.*roja.*Estación de prueba/s);
+    await page.click('[data-act=skiKind][data-k=alpine]');
+    assert.equal(await lines(), 'lift,nordic');
+    await page.waitForTimeout(600); await page.evaluate(() => document.querySelector('[data-act=skiSee]').click());
+    assert.doesNotMatch(await tap(), /Esparver/, 'sin el alpino, esa pista no está');
+    await page.click('[data-act=skiKind][data-k=alpine]');
+    // sin conexión: la guardada sigue en la lista y en el mapa
+    await page.context().setOffline(true);
+    try {
+      await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
+      await page.evaluate(() => { location.hash = '#mapa'; });
+      await page.waitForSelector('#skilist [data-act=skiSee]', {timeout: 15000}); await page.waitForTimeout(1200);
+      await page.evaluate(() => document.querySelector('[data-act=skiSee]').click());
+      assert.match(await tap(), /Esparver/);
+    } finally { await page.context().setOffline(false); }
+    page.once('dialog', d => d.accept());
+    await page.click('#skilist [data-act=skiDel]');
+    await page.waitForFunction(() => !document.querySelector('#skilist [data-act=skiDel]'), null, {timeout: 10000});
+    assert.deepEqual(errors, []);
+  });
 };

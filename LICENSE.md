@@ -19,6 +19,7 @@ Estas partes tienen su propia licencia, que hay que respetar aparte:
 |---|---|---|
 | Librerías Leaflet, protomaps-leaflet y PMTiles | `vendor/` | BSD-2-Clause y BSD-3-Clause (ver [vendor/LICENSES.md](vendor/LICENSES.md)) |
 | Mapas propios por país (PMTiles) y sitios útiles | Hugging Face `Laranxo/viajar-mapas` y descargas en la app | © colaboradores de OpenStreetMap, ODbL 1.0; mapa base de Protomaps |
+| Pistas de esquí y remontes | Hugging Face `Laranxo/viajar-pistas` y descargas en la app | OpenSkiData / OpenSkiMap.org; © colaboradores de OpenStreetMap, ODbL 1.0; Skimap.org; país, de Who's On First |
 | Relieve | Hugging Face y descargas en la app | Copernicus DEM GLO-90 (© DLR / Airbus, licencia de Copernicus) |
 | Alturas de respaldo del perfil | AWS Terrain Tiles (Open Data de AWS), descargadas en la app | Datos de SRTM y GMTED2010 por cortesía del USGS; datos de Europa hechos con datos e información de Copernicus financiados por la UE (capas EU-DEM); ETOPO1 de la NOAA |
 | Rutas en bici | descargadas en la app | Servidor OSRM de FOSSGIS (routing.openstreetmap.de); © colaboradores de OpenStreetMap, ODbL 1.0 |
