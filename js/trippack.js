@@ -55,13 +55,13 @@ export function packTrip(sc, place, layers, app) {
     ...l.km != null ? {km: l.km} : {}, ...l.toll != null ? {toll: l.toll} : {}, ...l.ferryEur != null ? {ferryEur: l.ferryEur} : {},
     ...l.visit ? {visit: l.visit} : {}, ...l.avoid != null ? {avoid: l.avoid} : {}})), Boolean);
   return {type: PACK_TYPE, v: 1, app, name: sc.name, stops, legs, days: sc.days || {},
-    ...sc.engine ? {engine: sc.engine} : {}, ...sc.avoid ? {avoid: sc.avoid} : {},
+    ...sc.base ? {base: sc.base} : {}, ...sc.engine ? {engine: sc.engine} : {}, ...sc.avoid ? {avoid: sc.avoid} : {},
     layers: layers.filter(ly => !ly.recOn && ly.lines?.length).map(packLayer)};
 }
 
 /**
  * Lee un paquete (texto JSON) y lo deja limpio, o null si no es uno: {name, stops: [{name, country, lat, lon}],
- * legs: [{terrain, nights?, km?, toll?, ferryEur?, visit?, avoid?}] (uno menos que paradas), days, engine?, avoid?, layers: [{name,
+ * legs: [{terrain, nights?, km?, toll?, ferryEur?, visit?, avoid?}] (uno menos que paradas), days, base? (id de su ruta base), engine?, avoid?, layers: [{name,
  * color?, lines, pts, rte?, rb?}]}. prep: follow.prepare (para colocar las viñetas en su pista). Todo lo raro se cae.
  */
 export function readTrip(text, prep) {
@@ -84,6 +84,6 @@ export function readTrip(text, prep) {
     const {rb, ...rest} = ly;
     return [{...rest, ...color ? {color} : {}, ...rte.length ? {rte} : {}, ...rb.rows.length ? {rb} : {}}];
   });
-  return {name: str(o.name), stops, legs, days, ...o.engine === 'ors' || o.engine === 'osrm' ? {engine: o.engine} : {},
+  return {name: str(o.name), stops, legs, days, ...typeof o.base === 'string' && /^R_\w{1,40}$/.test(o.base) ? {base: o.base} : {}, ...o.engine === 'ors' || o.engine === 'osrm' ? {engine: o.engine} : {},
     ...AVOID.includes(o.avoid) && o.avoid ? {avoid: o.avoid} : {}, layers};
 }
