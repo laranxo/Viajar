@@ -85,7 +85,8 @@ export default async () => {
     await page.selectOption('#h_c', 'PT'); assert.match(await page.textContent('#h_cn'), /Portugal/);
     await go('gastos'); await page.fill('#q_date', '2026-01-05'); await page.selectOption('#q_c', 'PT');
     await page.waitForFunction(() => /5 ene 2026 · Portugal/.test(document.querySelector('#q_def').textContent));
-    await page.fill('#q_date', ''); assert.ok(await page.evaluate(() => document.querySelector('#qf').checkValidity() || document.querySelector('#q_date').checkValidity()), 'sin fecha no se bloquea');
+    await page.fill('#q_date', ''); await page.fill('#q_amt', '7.25'); await page.locator('#qf > .chips .chip:not([data-fuel])').first().click(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(async () => { const {S, save} = await import('./js/model.js'), {today} = await import('./js/util.js'), e = S.expenses.pop(); await save(); return e.amount === 7.25 && e.country === 'PT' && e.date === today(); }), 'sin fecha no se bloquea: se apunta con la de hoy');
     await go('hoy');
     assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
     await page.fill('#q_amt', '120'); await page.check('#q_loc');
