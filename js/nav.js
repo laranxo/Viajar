@@ -19,8 +19,9 @@ export const SECTIONS = [
   {id: 'paises', icon: '🌍', tabs: ['paises', 'datos']}
 ];
 /** Pantallas de la cabecera (botones de arriba a la derecha, en este orden; la ayuda, la última, como en casi todas
- *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13). */
-export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'ayuda'], btn: {foro: 'forumBtn', ajustes: 'setBtn', ayuda: 'helpBtn'}};
+ *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13).
+ *  sub: Guardar y compartir, sin pestaña, con un botón en Ajustes. */
+export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'ayuda'], sub: ['guardar'], btn: {foro: 'forumBtn', ajustes: 'setBtn', ayuda: 'helpBtn'}};
 /** Abre una pantalla y baja hasta uno de sus bloques (id), desplegado, después de pintarla. */
 export function goTo(tab, id) {
   const show = () => { const el = document.getElementById(id); if (el) { reveal(el); el.scrollIntoView(); } };

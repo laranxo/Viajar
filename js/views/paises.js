@@ -2,21 +2,21 @@
 import {html, th} from '../html.js';
 import {inHistory} from '../route.js';
 import {t, labels, dbText} from '../i18n.js';
-import {missing, hq} from '../helpitems.js';
+import {missing, hq, ans, group} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, datum, place, allPlaces, baseValue, doubt, logDbChange, correctionsText} from '../model.js';
+import {S, DB, datum, val, place, allPlaces, baseValue, doubt, logDbChange, correctionsText} from '../model.js';
 import {cname, ccur, isHome, schengenSince} from '../countries.js';
 import {movePlace} from '../geo.js';
 import {badge, datumValue, isRate, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel, dangerItem} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
-import {fmt, fmtDec, fdate, today, uid, toast, parseValue, inputNum, sure, sureReset} from '../util.js';
-import {eur, homeParen} from '../money.js';
-import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
+import {fmt, fmtDec, fdate, today, uid, toast, parseValue, inputNum, sure, sureReset, days} from '../util.js';
+import {eur, homeParen, homeCur, convert, cash} from '../money.js';
+import {ferryPrice, fuelEur, FERRY_HIGH_M} from '../calc.js';
 import {checkLatLon} from '../valid.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
-import {FERRY_CLASSES, FERRY_CLASS_SRC, hasEngine} from '../vehicles.js';
+import {FERRY_CLASSES, FERRY_CLASS_SRC, hasEngine, FUELS, fuelKey} from '../vehicles.js';
 import {brandOf, otherBrandDatum} from '../brands.js';
 import {REGION_ORDER, regionMissing} from '../regions.js';
 
@@ -57,18 +57,17 @@ function ferryCard(f) {
       <button class="sm" data-act="ferrySave">${t('ws.save')}</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">${t('ws.reset')}</button>` : ''}${f.source === 'usuario' ? dangerItem('ferryDel', t('u.delete')) : ''}</div></details></div>`;
 }
 
+/** Un dato: valor, estado, notas y fuente a la vista; al tocarlo salen «Corregir» y «Avisar» (Manu 2027-01-01). */
 function dataCard(x) {
   const d = datum(x.id) || x, ov = S.overrides[x.id], doubtful = doubtNote(d); // el aviso de dato dudoso ya trae su «Avisar»
   return html`<div class="card">
-    <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
-    <div class="big">${showValue(d, x)}</div>
+    <details class="dat"><summary><b>${x.label}</b>${badge(d.status)}<span class="big">${showValue(d, x)}</span></summary><p class="small">${t('pc.ov')}</p><div class="row" data-id="${x.id}">
+      ${field('value', t('pc.ov.value'), inputNum(ov?.value), 'text')}${field('note', t('pc.ov.note'), ov?.note, 'long')}
+      <button class="sm" data-act="ovSave">${t('ws.save')}</button>${ov ? html`<button class="sm" data-act="ovReset">${t('pc.ov.reset')}</button>` : ''}${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData({...d, label: x.label}))}
+    </div></details>
     ${doubtful}
     ${d.notes ? html`<p class="small nl">${d.notes}</p>` : ''}
-    <p class="small muted src">${source(x)} ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData({...d, label: x.label}))}</p>
-    <details><summary class="small">${t('pc.ov')}</summary><div class="row" data-id="${x.id}">
-      ${field('value', t('pc.ov.value'), inputNum(ov?.value), 'text')}${field('note', t('pc.ov.note'), ov?.note, 'long')}
-      <button class="sm" data-act="ovSave">${t('ws.save')}</button>${ov ? html`<button class="sm" data-act="ovReset">${t('pc.ov.reset')}</button>` : ''}
-    </div></details>
+    <p class="small muted src">${source(x)}</p>
   </div>`;
 }
 
@@ -80,7 +79,7 @@ function safetyCard(c) {
     ${field('summary', t('pc.s.summary'), x?.summary, 'area')}
     <button class="sm" data-act="safetySave">${t('ws.save')}</button>${S.edit.safety[c] ? html`<button class="sm" data-act="safetyReset">${t('ws.reset')}</button>` : ''}</div></details>`;
   if (!x) return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card"><span class="muted">${t('pc.s.none')}</span>${edit}</div>`;
-  return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card">
+  return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}${ans(LEVELS[x.worst] && t('pc.a.risk', {r: LEVELS[x.worst]}))}</h2><div class="card">
     <div class="row spread"><b>${t('pc.s.worst')}: ${LEVELS[x.worst] || x.worst}</b>${badge(x.status)}</div>
     ${seen && seen !== x.updated ? html`<div class="warn">${t('pc.s.new', {date: fdate(x.updated), seen: fdate(seen)})} <button class="sm" data-act="safetySeen" data-c="${c}">${t('pc.s.seen')}</button></div>` : ''}
     <p class="small nl">${x.summary}</p>
@@ -107,7 +106,34 @@ function regionLine(c) {
   const r = DB.countries[c]?.region;
   return regionMissing(DB, r) ? html`<div class="warn info">${t('pc.regMissing', {reg: t(`pc.reg.${r}`)})} <button class="sm" data-act="dbRegionGet" data-r="${r}">${t('pc.regGet')}</button></div>` : '';
 }
-/** Pinta Países: ficha del país elegido con sus datos y fuentes, seguridad, fronteras, ferris, lugares y alta de países. */
+/** Respuestas de los grupos plegados, con los datos de la ficha: nada si el dato falta. */
+const num = id => { const v = val(id); return typeof v === 'number' ? v : null; };
+/** ¿Hace falta visado? El dato empieza por «No…» en los cinco idiomas cuando no; cualquier otro texto cuenta como que sí. */
+const NO_VISA = /^(no|not|non|nein|nicht|kein\w*|pas|für die EU nicht)(?![\p{L}])/iu; // i18n: no (principio del dato)
+const visaNeeded = v => v === true || typeof v === 'string' && !NO_VISA.test(v.trim());
+/** ¿El dato lleva una fecha límite («hasta el 31-12-2026») que ya pasó? Las fechas van igual en los cinco idiomas. */
+const expired = v => { const m = typeof v === 'string' && v.match(/(\d\d)-(\d\d)-(\d{4})/); return !!m && `${m[3]}-${m[2]}-${m[1]}` < today(); };
+function enterAns(c, nat, shut) {
+  const stay = num(`${c}.visados.dias_max.${nat}`), car = num(`${c}.aduanas.dias_max`);
+  const v = val(`${c}.visados.visado.${nat}`), visa = visaNeeded(v);
+  const me = expired(v) ? t('pc.a.visaCheck') : visa ? (stay ? t('pc.a.visaDays', {d: days(stay)}) : t('pc.a.visa')) : stay && days(stay);
+  return [me, car && t('pc.a.car', {n: car}), shut && t('pc.a.shut', {n: shut})].filter(Boolean).join(' · ');
+}
+function driveAns(c) {
+  if (!hasEngine(S.vehicle)) return '';
+  const p = fuelEur({country: c}), h = p.flag === 'supuesto' ? null : convert(p.eur, 'EUR', homeCur()); // sin dato del país, el de reserva no es su precio
+  return h ? t('pc.a.fuel', {fuel: FUELS[fuelKey(S.vehicle.fuel)], v: cash(h, homeCur(), h < 0.05 ? 3 : 2)}) : '';
+}
+/** El cambio, por una unidad de tu moneda; si la tuya vale muy poco, al revés, para no enseñar «0,00». */
+function moneyAns(c) {
+  const cur = ccur(c), h = homeCur(), r = convert(1, h, cur, c), unit = x => cash(1, x).replace(/^1\s/, '');
+  const per = (n, a, b) => t('pc.a.fx', {v: cash(n, a, n < 100 ? 2 : 0), cur: unit(b)});
+  return cur === h ? unit(h) : !r ? '' : r < 0.2 ? per(1 / r, h, cur) : per(r, cur, h);
+}
+/** Cuántos datos de este país has puesto tú: corregidos y añadidos. */
+const ownCount = c => Object.keys(S.overrides).filter(id => id.startsWith(c + '.')).length + S.customData.filter(x => x.country === c).length;
+
+/** Pinta Países: la ficha del país en cuatro preguntas (seguridad, entrar, conducir y dinero) y lo que añades tú. */
 export function view() {
   const order = REGIONS, list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
   // sin elegir, el primer país de destino: los de salida también se ven y se corrigen, pero no son el destino
@@ -122,22 +148,22 @@ export function view() {
   const live = S.live.fx[ccur(c)];
   const ports = p => p.type === 'puerto';
   const placeTypes = ['ciudad', 'puerto', 'frontera', 'usuario'].map(k => [k, k === 'usuario' ? t('pc.pl.other') : t(`place.${k}`)]);
+  /** Los datos de esas categorías, cada una con su título; si no hay, lo dice. */
+  const cats = (...ks) => ks.map(cat => { const L = items.filter(x => x.category === cat), title = CATEGORIES[cat];
+    return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}`
+      : gaps ? missing('paises.datos', gap(cat), {title, fold: cat}) : ''; });
   return html`<h1>${t('pc.title')}</h1>
   <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">${t('pc.add')}</button>${hq('paises.pais')}</div>
   ${askForum('noticias', t('pc.forum'))}
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">${t('pc.custom')} <button class="sm" data-act="cDel" data-c="${c}">${t('pc.del')}</button></div>` : ''}
-  ${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date)})}</p>` : ''}
   ${correctionsLine()}
   ${regionLine(c)}
   ${safetyCard(c)}
-  ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
-    return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}`
-      : gaps ? missing('paises.datos', gap(cat), {title, fold: cat}) : ''; })}
-
+  ${group('paises.entrar', enterAns(c, nat, borders.filter(b => b.status === 'cerrada').length), html`${cats('visados', 'aduanas')}
   <h2>${t('nav.tab.fronteras')} ${hq('paises.fronteras')}</h2>
   ${schengenLine(c)}
-  ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. <span class="nl">${b.notes}</span> ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
+  ${borders.length ? borders.map(b => html`<div class="warn ref ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. <span class="nl">${b.notes}</span> ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
     <details><summary class="small">${t('pc.edit')}</summary><div class="row" data-border="${b.id}">${field('status', t('fuel.sup.state'), b.status, 'select', borderStates())}${field('notes', t('exp.th.notes'), b.notes, 'area')}
     <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}${b.source === 'usuario' ? dangerItem('borderDel', t('u.delete')) : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
   <details class="card"><summary>${t('pc.b.add')}</summary><div class="row" id="nb">
@@ -150,9 +176,10 @@ export function view() {
     <div><label for="nf_from">${t('pc.f.from')}</label><select id="nf_from" data-k="from">${placeOptions(null, ports)}</select></div>
     <div><label for="nf_to">${t('pc.f.to')}</label><select id="nf_to" data-k="to">${placeOptions(null, ports)}</select></div>
     ${field('operators', t('pc.f.operators'), '', 'long')}${field('price_camper_from_eur', t('pc.f.priceEur'), '')}${field('hours', t('pc.f.hours'), '')}${field('notes', t('pc.notesSrc'), '', 'area')}
-    <button class="sm pri" data-act="ferryAdd">${t('u.add')}</button></div></details>
-
-  <h2>${t('pc.places')} ${hq('paises.lugares')}</h2>
+    <button class="sm pri" data-act="ferryAdd">${t('u.add')}</button></div></details>`)}
+  ${group('paises.conducir', driveAns(c), cats('combustible', 'carreteras', 'seguros', 'mantenimiento'))}
+  ${group('paises.dinero', moneyAns(c), html`${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date)})}</p>` : ''}${cats('economia', 'vida')}`)}
+  ${group('paises.propios', ownCount(c) ? fmt(ownCount(c)) : t('pc.a.add'), html`<h2>${t('pc.places')} ${hq('paises.lugares')}</h2>
   <details class="card"><summary>${t('pc.pl.edit', {c: cname(c)})}</summary>
     ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', t('u.name'), p.name, 'long')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
       ${field('type', t('veh.type'), p.type, 'select', placeTypes)}
@@ -166,7 +193,7 @@ export function view() {
     ${field('unit', t('pc.new.unit'), '', 'text')}${field('currency', t('hoy.cur'), ccur(c), 'text')}${field('notes', t('pc.new.src'), '', 'area')}
     <button class="sm pri" data-act="dataAdd" data-c="${c}">${t('u.add')}</button>
   </div>
-  ${S.customData.some(x => x.country === c) ? html`<p class="small">${t('pc.new.mine')} ${S.customData.filter(x => x.country === c).map(x => html`${x.label} <button class="sm" data-act="dataDel" data-id="${x.id}" aria-label="${t('pc.new.del')}">✕</button> `)}</p>` : ''}`;
+  ${S.customData.some(x => x.country === c) ? html`<p class="small">${t('pc.new.mine')} ${S.customData.filter(x => x.country === c).map(x => html`${x.label} <button class="sm" data-act="dataDel" data-id="${x.id}" aria-label="${t('pc.new.del')}">✕</button> `)}</p>` : ''}`)}`;
 }
 
 /**

@@ -263,7 +263,7 @@ export default async () => {
     assert.equal(await page.locator('#helpPanel').count(), 0, 'se cierra al enviar');
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.sugerencia')), null, 'borrador borrado');
     await go('paises');
-    assert.ok(await page.locator('main .src [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
+    assert.ok(await page.locator('main .dat [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
     // Traducción: pide el texto que se ve y el mensaje dice idioma y qué texto es (clave de locales/)
     await go('calendario'); await page.click('#helpBtn');
     await page.click('#helpPanel [data-fb]'); await page.waitForTimeout(200);

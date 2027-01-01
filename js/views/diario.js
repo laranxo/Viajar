@@ -19,6 +19,7 @@ import {catsOf, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
 import {parseTrack} from '../gpx.js';
+import {OPEN_MAX} from '../openfile.js';
 import {loadWorld, countryAt} from '../mapsvg.js';
 import {trackPoints, trackSummary, traceDays, journalGpx, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
 import {dayOutings} from '../outingsui.js';
@@ -207,12 +208,10 @@ on('click', 'jTrace', async el => {
   toast(r.done + r.failed ? t('j.trace.done', {n: r.done}) + (r.failed ? t('j.trace.failed', {n: r.failed}) : '') + '.' : t('j.trace.already'));
   return commit();
 });
-/** Tamaño máximo de una traza GPX importada (una de varios meses grabando cada segundo ronda los 50 MB). */
-const TRACE_FILE_MAX = 60e6;
 on('change', 'jTraceImport', async el => {
   const f = el.files[0]; el.value = '';
   if (!f) return;
-  if (f.size > TRACE_FILE_MAX) return toast(t('j.gpxin.big', {mb: fmt(TRACE_FILE_MAX / 1e6)}));
+  if (f.size > OPEN_MAX) return toast(t('j.gpxin.big', {mb: fmt(OPEN_MAX / 1e6)}));
   const pts = parseTrack(await f.text());
   if (pts.length < 2) return toast(t('j.gpxin.empty'));
   await loadWorld();

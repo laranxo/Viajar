@@ -79,7 +79,7 @@ export const TUTORIALS = {
   paises: tour('paises', [
     ['paises', 'select[data-ch=country]'],
     ['paises', '.st'],
-    ['paises', 'details summary'], // i18n: no
+    ['paises', '.dat > summary'], // i18n: no
     ['paises', head('paises.seguridad')]
   ]),
   datos: tour('datos', [
