@@ -1073,3 +1073,5 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .now-r{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:0 12px;width:100%;padding:9px 2px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:inherit;font-weight:400}
 .now-r.tight>b{color:var(--warn)}.now-r.bad>b{color:var(--bad)}.now-r>span{color:var(--mut)}.now-r>b{text-align:end}.now-r>small{grid-column:1/-1;text-align:end;color:var(--mut)}.now-r>small:empty{display:none}
 .now>.btns{margin-top:10px}.now-go{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.now-go>button{min-width:0;padding-inline:4px}
+
+.typ{font-size:.8em;color:var(--warn);white-space:nowrap} /* valor típico del tipo de vehículo, aún sin poner el tuyo */

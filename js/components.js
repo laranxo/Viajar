@@ -173,9 +173,9 @@ export const NUM_INPUT = raw('type="text" inputmode="decimal" autocomplete="off"
 /**
  * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]); long: texto a todo el
  * ancho de la fila (nombres, direcciones); url: dirección web; area: texto de varias líneas (notas), los dos también a todo el ancho.
- * attrs: atributos extra ya preparados, p. ej. data-ch.
+ * attrs: atributos extra ya preparados, p. ej. data-ch. note: marca corta junto a la etiqueta («típico»).
  */
-export function field(key, label, value, type = 'number', opts = [], attrs = '') {
+export function field(key, label, value, type = 'number', opts = [], attrs = '', note = '') {
   const id = 'f_' + uid();
   const input = type === 'select'
     ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${options(opts, value)}</select>`
@@ -184,7 +184,7 @@ export function field(key, label, value, type = 'number', opts = [], attrs = '')
       : type === 'area'
         ? html`<textarea id="${id}" data-k="${key}" rows="3" ${raw(attrs)}>${value ?? ''}</textarea>`
         : html`<input id="${id}" data-k="${key}" type="${type === 'long' ? 'text' : type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
-  return html`<div${['long', 'area', 'url'].includes(type) ? raw(' class="wide-field"') : ''}><label for="${id}">${label}</label>${input}</div>`;
+  return html`<div${['long', 'area', 'url'].includes(type) ? raw(' class="wide-field"') : ''}><label for="${id}">${label}${note ? html` <span class="typ">${note}</span>` : ''}</label>${input}</div>`;
 }
 /**
  * Botones de elegir uno (.seg) con su título encima, como un campo: así cada grupo se distingue del de al lado.

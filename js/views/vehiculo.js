@@ -1,31 +1,33 @@
-// Vehículo: todos los datos editables y factores de consumo por terreno.
+// Vehículo: 8 datos imprescindibles a la vista y el resto, editable, en «Más datos» (con los factores de consumo por terreno).
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
-import {missing, hq, ans} from '../helpitems.js';
+import {missing, hq, ans, titled, group} from '../helpitems.js';
 import {S} from '../model.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum, moreMenu, withMenu, dangerItem} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
-import {fmt, fmtDec, sum, uid, toast, toNum, inputNum, list} from '../util.js';
+import {fmt, sum, uid, toast, toNum, inputNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
-import {VTYPES, FUELS, typePreset, setType, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, typePreset, setType, vtype, isAwd, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
 /** Selector de tipo abierto tras pulsar «＋ Añadir mi vehículo». */
 let picking = false;
+/** Lo imprescindible (Manu 2027-01-01), además del tipo, el combustible y los depósitos: lo que más cambia la ruta, los ferris y el gasto. */
+const BASIC = ['length', 'width', 'height', 'mma', 'cons'];
 /**
- * Datos del vehículo en bloques plegables, cada uno con su título (veh.g.*) y su «?», abiertos de serie:
+ * El resto de datos, en bloques plegables dentro de «Más datos», cada uno con su título (veh.g.*) y su «?»:
  * [id del «?», campos: [campo (nombre en veh.f.*), tipo]].
  */
 const GROUPS = [
   ['vehiculo.ident', [['name', 'long'], ['make', 'long'], ['year'], ['engine', 'long'], ['power']]],
-  ['vehiculo.medidas', [['length'], ['width'], ['height'], ['ford'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']]],
-  ['vehiculo.consumo', [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']]],
+  ['vehiculo.medidas', [['weight'], ['scale'], ['axles'], ['ford'], ['tyres', 'text']]],
+  ['vehiculo.consumo', [['reserve'], ['speed'], ['occupants'], ['load']]],
   ['vehiculo.agua', [['water'], ['waterPP'], ['foodDays']]]
 ];
 /** Campos que no tienen sentido sin motor (bici y a pie): motor, potencia, ejes, vadeo, consumo, reserva y carga. */
@@ -34,33 +36,67 @@ const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'ford', 'cons', 'reserv
 const FOOT_HIDE = new Set([...ENGINE_ONLY, 'length', 'width', 'height', 'weight', 'scale', 'tyres']);
 /** Nombre de un campo: sin motor, el peso es el total con el equipaje y el agua, la que se lleva encima. */
 const fieldName = (k, V, engine) => k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : !engine && (k === 'mma' || k === 'water') ? t(`veh.f.${k}.body`) : t(`veh.f.${k}`);
-/**
- * Un bloque de datos del vehículo (GROUPS) con su título: en Medidas, la caravana, la clase de peaje y la de ferri (salen
- * de las medidas); en Consumo, los depósitos (sin motor, «Velocidad y ocupantes» y lo que no paga).
- */
-function group([hid, fields], V, engine) {
-  const id = hid.split('.')[1], ch = 'data-ch="vehicle"', hide = isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
-  const toll = () => html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>`;
-  const extra = id === 'medidas' ? html`${V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${engine ? toll() : ''}`
-    : id === 'consumo' && engine ? field('tanks', t('veh.f.tanks'), V.tanks.map(inputNum).join(' + '), 'text', [], 'data-ch="tanks"') : '';
-  const note = id === 'medidas' ? t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label}) : id === 'consumo' && !engine ? t('veh.bike') : '';
-  return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}${ans(groupAns(id, V, engine))}</h2>
-  <div class="card row">${fields.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${extra}</div>
-  ${note ? html`<p class="small muted">${note}</p>` : ''}`;
+const CH = 'data-ch="vehicle"';
+/** Campos que no lleva este vehículo (sin motor, a pie). */
+const hideOf = (V, engine) => isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
+/** ¿Es el valor típico de su tipo? Se marca como estimado, para saber qué falta por poner de verdad. El de ejemplo, no: son los suyos. */
+const isTypical = (k, V) => { const x = typePreset(V.type)[k]; return !V.example && x != null && inputNum(V[k]) === inputNum(x); };
+/** Un campo del vehículo, con «típico» si lleva el valor de su tipo. */
+const vehField = (k, type, V, engine) => field(k, fieldName(k, V, engine), V[k], type, [], CH, isTypical(k, V) ? t('veh.typical') : '');
+
+/** Lo imprescindible: 8 datos (en bici, el tipo, las medidas y el peso; a pie, el tipo y el peso) y cómo cuentan en rutas y ferris. */
+function basics(V, engine) {
+  const hide = hideOf(V, engine), typical = typePreset(V.type).tanks, mark = !V.example && V.tanks.join() === typical.join() ? t('veh.typical') : '';
+  const used = [...BASIC.filter(k => !hide.has(k) && isTypical(k, V)), ...(engine && mark ? ['tanks'] : [])];
+  return html`${titled('vehiculo.basico')}
+  <div class="card row">
+    <div class="wide-field"><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(typeOpts(), V.type)}</select></div>
+    ${engine ? field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), CH) : ''}
+    ${BASIC.filter(k => !hide.has(k)).map(k => vehField(k, 'number', V, engine))}
+    ${engine ? field('tanks', t('veh.f.tanks'), V.tanks.map(inputNum).join(' + '), 'text', [], 'data-ch="tanks"', mark) : ''}
+  </div>
+  ${used.length ? html`<p class="small">${t('veh.typical.note', {n: used.length})}</p>` : ''}
+  <p class="small muted">${t(`veh.route.${routeProfile(V)}`)}</p>
+  <p class="small muted">${engine ? '' : t('veh.bike') + ' '}${t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label})}</p>`;
 }
 
-/** Lo principal de cada bloque, para leerlo plegado: modelo, medidas, consumo y agua (lo que falte no sale). */
+/** 4x4, alquiler y «Valores típicos». */
+const typeBlock = (V, engine) => html`${titled('vehiculo.tipo', engine && isAwd(V) ? '4x4' : '')}
+  <div class="card row">
+    ${engine ? html`<div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label>
+      <select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>` : ''}
+    ${isFoot(V) ? '' : html`<div><label for="vehRent">${t('veh.rental')}</label>
+      <select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>`}
+    <button data-act="vehPreset">${t('veh.preset')}</button>
+  </div>`;
+
+/** Un bloque de «Más datos» (GROUPS); en Pesos, además, la MMA de la caravana y la clase de peaje. */
+function dataBlock([hid, fields], V, engine) {
+  const id = hid.split('.')[1], hide = hideOf(V, engine), shown = fields.filter(([k]) => !hide.has(k));
+  const toll = () => html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">
+    ${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>`;
+  const extra = id === 'medidas' ? html`${V.type === 'caravana' ? vehField('trailer', 'number', V, engine) : ''}${engine ? toll() : ''}` : '';
+  if (!shown.length) return missing(hid, t('veh.foot'));
+  return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}${ans(groupAns(id, V, engine))}</h2>
+  <div class="card row">${shown.map(([k, type = 'number']) => vehField(k, type, V, engine))}${extra}</div>`;
+}
+
+/** Lo principal de cada bloque, para leerlo plegado: modelo, peso, reserva y agua (lo que falte no sale). */
 function groupAns(id, V, engine) {
   if (id === 'ident') return V.make;
-  if (id === 'medidas') return isFoot(V) || !(V.length && V.width && V.height) ? '' : `${[V.length, V.width, V.height].map(x => fmtDec(+x)).join(' × ')} m`;
-  if (id === 'consumo') return engine && V.cons ? `${fmt(V.cons, 1)} l/100` : '';
+  if (id === 'medidas') return V.weight ? `${fmt(V.weight)} kg` : '';
+  if (id === 'consumo') return engine ? `${fmt(V.reserve)} l` : V.speed ? `${fmt(V.speed)} km/h` : '';
   return V.water ? `${fmt(V.water)} l` : '';
 }
 
-/** Pinta Vehículo: vehículo activo, tipo, datos (en bloques), factores de consumo y convoy. */
+const factorsBlock = (V, engine) => engine ? html`<h2>${t('veh.factors')} ${hq('vehiculo.factores')}</h2>
+  <p class="small muted">${t('veh.factors.note')}</p>
+  <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
+  <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : missing('vehiculo.factores', t('veh.bike'));
+
+/** Pinta Vehículo: vehículo activo, lo imprescindible, «Más datos» y convoy. */
 export function view() {
   const V = S.vehicle, engine = hasEngine(V);
-  const TYPE_OPTS = typeOpts();
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
   <div class="card row">
@@ -69,22 +105,12 @@ export function view() {
       moreMenu([html`<button class="sm" data-act="vehDup">${t('veh.dup')}</button>`, S.vehicles.length > 1 ? dangerItem('vehDel', t('veh.del')) : '']))}
     ${hq('vehiculo.activo', true)}
   </div>
-  ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${TYPE_OPTS.map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}
-  <div class="card row">
-    <div class="wide-field"><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
-    ${engine ? html`${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
-    <div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label><select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>` : ''}
-    ${isFoot(V) ? '' : html`<div><label for="vehRent">${t('veh.rental')}</label>
-      <select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>`}
-    <button data-act="vehPreset">${t('veh.preset')}</button>
-    ${hq('vehiculo.tipo', true)}
-  </div>
-  <p class="small muted">${t(`veh.route.${routeProfile(V)}`)}</p>
-  ${GROUPS.map(g => group(g, V, engine))}
-  ${engine ? html`<h2>${t('veh.factors')} ${hq('vehiculo.factores')}</h2>
-  <p class="small muted">${t('veh.factors.note')}</p>
-  <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
-  <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : missing('vehiculo.factores', t('veh.bike'))}
+  ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${typeOpts().map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}
+  ${basics(V, engine)}
+  ${group('vehiculo.mas', '', html`${dataBlock(GROUPS[0], V, engine)}
+  ${typeBlock(V, engine)}
+  ${GROUPS.slice(1).map(g => dataBlock(g, V, engine))}
+  ${factorsBlock(V, engine)}`)}
   ${convoyBlock()}
   ${askForum('compraventa', t('veh.forum'))}`;
 }
