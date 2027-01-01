@@ -41,13 +41,15 @@ export function view() {
   const isToday = d0 === today();
   // el cuentakilómetros puesto en Mantenimiento cuenta igual que el de un día (odoDays)
   const K = daysWithKm(odoDays(J)), kday = K.find(d => d.date === d0), kprev = K.filter(d => d.date < d0 && d.odo).at(-1);
+  // los km del día, desde el último día apuntado: los mismos que dará Diario
+  const logged = D.filter(d => d.date < d0 && d.odo).sort((a, b) => a.date.localeCompare(b.date)).at(-1), km = logged && kday?.odo > logged.odo ? kday.odo - logged.odo : null;
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
   ${outingAsk()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>
     ${kpi(eur(sum(ex.map(e => e.eur))), t('hoy.spent', {n: ex.length}))}
-    ${kpi(kday?.km != null ? fmt(kday.km) + ' km' : '—', t('hoy.driven'))}
+    ${kpi(km != null ? fmt(km) + ' km' : '—', t('hoy.driven'))}
     ${hq('hoy.dia', true)}
   </div>
 
@@ -181,28 +183,24 @@ on('click', 'hoySpot', async el => {
   if (!spot) toast(t('hoy.locFail'));
   render();
 });
-/** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe) y lo devuelve. */
+/** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe), con su cuentakilómetros en toda la app, y lo devuelve. */
 function formDay() {
-  const d = saveDay(S.days, {journal: journal().id, date, odo: +$('#h_odo').value || null, country: $('#h_c').value,
+  const odo = +$('#h_odo').value || null, was = odoDays().find(d => d.date === date)?.odo;
+  const d = saveDay(S.days, {journal: journal().id, date, odo, country: $('#h_c').value,
     place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}});
   d.notes = $('#h_n').value.trim().slice(0, NOTE_MAX); // el cuadro manda: también se puede dejar vacío
   spot = null;
+  dayOdo(odo, date, was);
   return d;
 }
-/** Guarda «El día» con lo que hay en el formulario. Devuelve el cuentakilómetros puesto (o null). */
-function storeDay() {
-  const odo = +$('#h_odo').value || null, was = daysOf(journal().id).find(d => d.date === date)?.odo;
-  formDay();
-  dayOdo(odo, date, was);
-  return odo;
-}
 on('submit', 'hoyDay', () => {
-  toast(storeDay() ? t('hoy.savedOdo') : t('hoy.savedNoOdo'));
+  toast(+$('#h_odo').value ? t('hoy.savedOdo') : t('hoy.savedNoOdo'));
+  formDay();
   return commit();
 });
 // «Guardar y enviar parte»: guarda el día y lo manda por WhatsApp, SMS… (lo elige el viajero en su móvil)
 on('click', 'hoyReport', async () => {
-  storeDay();
+  formDay();
   await commit();
   const J = journal(), day = daysWithKm(daysOf(J.id)).find(d => d.date === date);
   const r = await shareText(dayReport(day, J), t('hoy.report'));

@@ -8,7 +8,7 @@ import {tripDue} from './maint.js';
 import {daysOf, entriesOf, bumpOdo, FUEL_CAT} from './journal.js';
 import {routeAhead} from './geo.js';
 import {hasEngine} from './vehicles.js';
-import {tripNow, kmBefore, position, lastOdo, startOdo, withReading, fuelNow, litersBetween} from './trip.js';
+import {tripNow, kmBefore, position, lastOdo, startOdo, withReadings, fuelNow, litersBetween} from './trip.js';
 import {WIND_STEPS} from './meteo.js';
 
 /**
@@ -16,48 +16,64 @@ import {WIND_STEPS} from './meteo.js';
  * apuntaste (fuel) con el cuentakilómetros de ese momento (fuelOdo). Lo crea si no existe.
  */
 export const tripSaved = () => { const id = scn().id; S.trip ??= {}; return (S.trip[id] ??= {i: 0, fuel: null}); };
-/** Los días del diario J, con la última lectura puesta en Mantenimiento si es más reciente (J.odo). */
-export const odoDays = (J = journal()) => withReading(daysOf(J.id), J.odo);
+/**
+ * Los días del diario J con las lecturas del cuentakilómetros puestas en Mantenimiento sin apuntar el día (J.readings:
+ * [{odo, date, vehicle}]), las del vehículo del diario (J.vehicle: el último que puso ahí su cuentakilómetros).
+ */
+export const odoDays = (J = journal()) => withReadings(daysOf(J.id), (J.readings || []).filter(r => r.vehicle === J.vehicle));
 /** Último cuentakilómetros del diario activo, se haya puesto en la pantalla que se haya puesto. */
 export const odoNow = () => lastOdo(odoDays());
 
+/** El mayor cuentakilómetros del diario sin contar los que valen was (el que se corrige): lo mínimo que puede ser el bueno. */
+const floorOdo = was => lastOdo(odoDays().filter(d => +d.odo !== was))?.odo || 0;
 /** Cambia por el corregido el cuentakilómetros de referencia de En ruta (al elegir tramo y al apuntar los litros). */
 function fixTrip(was, odo) {
   for (const P of Object.values(S.trip || {})) for (const k of ['odo', 'fuelOdo']) if (+P[k] === was) P[k] = odo;
 }
 /**
- * El cuentakilómetros del día (Hoy): pone al día Mantenimiento. was: el que tenía ese día; si lo corriges a menos y era
- * el de Mantenimiento, se corrige también allí (si no, el error se quedaría para siempre: allí solo sube).
+ * El cuentakilómetros del día date (Hoy), ya guardado: pone al día Mantenimiento. was: el que enseñaba ese día; si lo
+ * corriges a menos y era el de Mantenimiento, se corrige también allí (si no, el error se quedaría: allí solo sube).
  */
 export function dayOdo(odo, date, was = null) {
+  if (!(+odo > 0)) return;
   const m = S.vehicle.maint, J = journal();
-  if (+odo > 0 && +was > +odo) {
+  J.vehicle = S.vehicle.id;
+  if (+was > +odo) {
     if (m && +m.odo === +was) { m.odo = +odo; m.odoDate = date; }
-    if (+J.odo?.odo === +was) delete J.odo;
-    fixTrip(+was, +odo);
+    J.readings = (J.readings || []).filter(r => +r.odo !== +was);
+    if (+odo >= floorOdo(+was)) fixTrip(+was, +odo); // por debajo de lo anterior, el error es este número: la referencia no se toca
   }
   bumpOdo(odo, date);
 }
+/** ¿Es del vehículo activo el cuentakilómetros del diario? Sin saberse (diarios de antes), si es el único o si coinciden. */
+function ownOdo(J, last) {
+  if (!daysOf(J.id).some(d => +d.odo > 0)) return true; // sin días con cuentakilómetros: aún no es de ninguno
+  const known = S.vehicles.some(v => v.id === J.vehicle);
+  return known ? J.vehicle === S.vehicle.id : S.vehicles.length === 1 || +S.vehicle.maint.odo === last;
+}
 /**
  * El cuentakilómetros puesto en Mantenimiento (odo: número o null): vale también para Hoy y En ruta. Si hoy ya está
- * apuntado, cambia su día; si no, queda como lectura del diario (J.odo), sin crear un día que falsee las medias. Si
- * corriges a menos uno que venía de un día, se corrige ese día. Con el cuentakilómetros del diario puesto en otro de
- * tus vehículos, el diario no se toca: es de ese. Devuelve el día corregido que no es hoy, o null.
+ * apuntado, cambia su día; si no, queda como lectura del diario, sin crear un día que falsee las medias. Si corriges a
+ * menos uno que venía de un día anterior, pregunta con ask(día) si se corrige también ese. El diario de otro de tus
+ * vehículos no se toca, y tampoco con un número menor que lo ya recorrido (una errata).
  */
-export function maintOdo(odo, date) {
-  const V = S.vehicle, m = V.maint, was = +m.odo || 0, J = journal(), days = daysOf(J.id), last = odoNow()?.odo;
-  const other = last && S.vehicles.some(v => v !== V && +v.maint?.odo === last) && was !== last;
+export function maintOdo(odo, date, ask = () => true) {
+  const m = S.vehicle.maint, J = journal(), days = daysOf(J.id), last = odoNow()?.odo || 0;
+  const own = ownOdo(J, last), was = +m.odo || (own ? last : 0), day = days.find(d => d.date === date);
   m.odo = odo; m.odoDate = date;
-  if (other) return null;
-  if (!(odo > 0)) { delete J.odo; return null; }
-  const day = days.find(d => d.date === date);
-  let fixed = null;
-  if (odo < was) {
-    for (const d of days) if (+d.odo === was) { d.odo = odo; if (d !== day) fixed = d; }
+  if (!own || !(odo > 0)) return;
+  J.vehicle = S.vehicle.id;
+  let past = [];
+  if (odo < last) {
+    if (was !== last || odo < floorOdo(was)) return;
+    past = days.filter(d => +d.odo === was && d !== day);
+    if (past.length && !ask(past[0])) return;
+    for (const d of past) d.odo = odo;
+    J.readings = (J.readings || []).filter(r => +r.odo !== was);
     fixTrip(was, odo);
   }
-  if (day) { day.odo = odo; delete J.odo; } else if (!fixed) J.odo = {odo, date}; else delete J.odo;
-  return fixed;
+  if (day) day.odo = odo;
+  else if (!past.length) J.readings = [...(J.readings || []).filter(r => r.date !== date && r.vehicle === J.vehicle), {odo, date, vehicle: J.vehicle}];
 }
 
 /** Dónde estás: el tramo elegido más lo recorrido desde entonces según el cuentakilómetros. */

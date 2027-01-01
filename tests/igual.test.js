@@ -5,7 +5,9 @@ import {fresh, toasts} from './helpers.mjs';
 import * as M from '../js/model.js';
 import {today} from '../js/util.js';
 import {handler} from '../js/events.js';
-import {withReading} from '../js/trip.js';
+import {withReadings} from '../js/trip.js';
+import {stopsOf, editStops, clearHistory} from '../js/route.js';
+import {els} from './helpers.mjs';
 import {odoNow, odoDays, dayOdo, maintOdo, tripSaved} from '../js/tripnow.js';
 import {pointBtns, pointMenu, favId} from '../js/pointui.js';
 import {sitePopup, siteRow, favList, allSites} from '../js/sitesui.js';
@@ -22,13 +24,15 @@ import '../js/views/mantenimiento.js';
 const ask = yes => { const q = []; globalThis.confirm = m => { q.push(m); return yes; }; return q; };
 const day = (S, date, odo) => { const d = {id: 'd' + date, journal: M.journal().id, date, odo, country: 'ES', place: {name: '', kind: ''}, notes: ''}; S.days.push(d); return d; };
 
-test('withReading: la lectura suelta cuenta solo si es lo último que se sabe', () => {
-  const D = [{date: '2027-01-01', odo: 1000}, {date: '2027-01-03', odo: null}];
-  assert.equal(withReading(D, null), D);
-  assert.equal(withReading(D, {odo: 900, date: '2027-01-05'}), D, 'menor');
-  assert.equal(withReading(D, {odo: 1100, date: '2026-12-31'}), D, 'anterior a un día con cuentakilómetros');
-  assert.deepEqual(withReading(D, {odo: 1100, date: '2027-01-04'}).at(-1), {date: '2027-01-04', odo: 1100});
-  assert.deepEqual(withReading(D, {odo: 1100, date: '2027-01-03'}).map(d => d.odo), [1000, 1100], 'el día sin cuentakilómetros toma la lectura');
+test('withReadings: las lecturas sueltas cuentan si casan con los días', () => {
+  const D = [{date: '2027-01-01', odo: 1000}, {date: '2027-01-03', odo: null}], R = (odo, date) => withReadings(D, [{odo, date}]);
+  assert.equal(withReadings(D), D);
+  assert.equal(R(900, '2027-01-05'), D, 'menos que un día anterior');
+  assert.equal(R(1100, '2026-12-31'), D, 'más que un día posterior');
+  assert.equal(R(1100, '2027-01-01'), D, 'el día con su cuentakilómetros manda');
+  assert.equal(R(900, '2026-12-31').length, 3, 'la de antes de salir vale');
+  assert.deepEqual(R(1100, '2027-01-04').at(-1), {date: '2027-01-04', odo: 1100});
+  assert.deepEqual(R(1100, '2027-01-03').map(d => d.odo), [1000, 1100], 'el día sin cuentakilómetros toma la lectura');
   assert.equal(D[1].odo, null, 'sin tocar lo guardado');
 });
 
@@ -45,7 +49,6 @@ test('el cuentakilómetros de Mantenimiento llega a Hoy y a En ruta sin crear un
   const d = day(S, today(), 100500);
   maintOdo(100600, today());
   assert.equal(d.odo, 100600, 'con el día de hoy apuntado, cambia ese día');
-  assert.equal(M.journal().odo, undefined);
   maintOdo(null, today());
   assert.equal(odoNow().odo, 100600, 'vaciar Mantenimiento no borra el diario');
 });
@@ -61,11 +64,51 @@ test('corregir a menos un cuentakilómetros mal puesto vale en los dos sentidos'
   assert.equal(m.odo, 100100, 'de Hoy a Mantenimiento');
   assert.deepEqual([tripSaved().odo, tripSaved().fuelOdo], [100100, 100100], 'y la referencia de En ruta');
   bad.odo = m.odo = 1001000;
-  assert.equal(maintOdo(100200, '2026-12-05'), bad, 'de Mantenimiento al día equivocado');
+  const asked = [];
+  maintOdo(100200, '2026-12-05', d => { asked.push(d); return false; });
+  assert.deepEqual([asked[0], bad.odo, m.odo], [bad, 1001000, 100200], 'un día anterior no se cambia sin preguntar');
+  m.odo = 1001000; maintOdo(100200, '2026-12-05', () => true);
   assert.equal(bad.odo, 100200); assert.equal(odoNow().odo, 100200);
+  // vaciar la casilla antes de escribir el bueno no lo impide
+  bad.odo = m.odo = 1001000; maintOdo(null, '2026-12-05'); maintOdo(100250, '2026-12-05', () => true);
+  assert.equal(bad.odo, 100250);
   // un día antiguo corregido a menos no baja Mantenimiento si no venía de él
   m.odo = 100300; dayOdo(99900, '2026-12-01', 100000);
   assert.equal(m.odo, 100300);
+});
+
+test('una errata a menos en Mantenimiento no toca el diario ni En ruta', () => {
+  const S = fresh(), m = S.vehicle.maint;
+  day(S, '2026-12-01', 100000); const d = day(S, '2026-12-02', 100500); m.odo = 100500;
+  Object.assign(tripSaved(), {i: 1, odo: 100500});
+  maintOdo(10600, '2026-12-05', () => assert.fail('ni pregunta'));
+  assert.deepEqual([d.odo, tripSaved().odo, odoNow().odo], [100500, 100500, 100500]);
+  maintOdo(100600, '2026-12-05');
+  assert.equal(odoNow().odo, 100600);
+});
+
+test('la lectura de antes de salir sigue valiendo al apuntar días después', () => {
+  const S = fresh();
+  day(S, '2026-12-20', 99000);
+  maintOdo(100000, '2026-12-31');
+  day(S, '2027-01-02', 100300); dayOdo(100300, '2027-01-02');
+  assert.deepEqual(odoDays().map(d => d.odo).sort(), [100000, 100300, 99000]);
+  maintOdo(100400, '2027-01-03');
+  assert.equal(odoDays().length, 4, 'una lectura por fecha: la nueva no borra la anterior');
+});
+
+test('en Hoy se corrige lo mal puesto en Mantenimiento, también si antes añades una foto', async () => {
+  const S = fresh(), m = S.vehicle.maint;
+  const form = odo => { for (const [k, v] of Object.entries({odo, c: 'ES', name: '', kind: '', n: ''})) els.set('#h_' + k, {value: String(v)}); els.set('#hf', {}); };
+  day(S, '2026-12-01', 100000); m.odo = 100000;
+  maintOdo(1001000, today());
+  Object.assign(tripSaved(), {i: 1, odo: 1001000});
+  hoy.view(); form(100100);
+  await handler('change', 'dayPhoto')({files: [{slice: () => ({arrayBuffer: async () => { throw new Error('x'); }}), name: 'a.jpg'}], value: ''}).catch(() => {});
+  assert.deepEqual([m.odo, tripSaved().odo, odoNow().odo], [100100, 100100, 100100]);
+  await handler('submit', 'hoyDay')();
+  assert.equal(m.odo, 100100);
+  els.clear();
 });
 
 test('el cuentakilómetros de otro vehículo no toca el diario', () => {
@@ -77,6 +120,12 @@ test('el cuentakilómetros de otro vehículo no toca el diario', () => {
   assert.equal(S.vehicle.maint.odo, 200000);
   assert.equal(odoNow().odo, 100000);
   assert.equal(odoDays().length, 1);
+  const d = day(S, today(), 100200);
+  maintOdo(5000, today()); maintOdo(300000, today());
+  assert.equal(d.odo, 100200, 'tampoco el día de hoy');
+  S.vehicleId = S.vehicles[0].id; // aunque su cuentakilómetros no coincida con el del diario, el diario es suyo
+  dayOdo(100200, today()); S.vehicle.maint.odo = 100250; maintOdo(100300, today());
+  assert.equal(d.odo, 100300);
 });
 
 test('la ficha de un punto es la misma en todas partes y en el mismo orden', () => {
@@ -114,6 +163,16 @@ test('cualquier punto se guarda en «Mis sitios» y, con nota, quitarlo pregunta
   assert.equal(S.siteFavs[id], undefined);
 });
 
+test('una gasolinera descargada se guarda y se quita con el mismo identificador', async () => {
+  const S = fresh(), id = 'OSM_node_5', el = {dataset: {id, lat: '40.12', lon: '-3.5', n: '⛽ Repsol'}};
+  await handler('click', 'siteFav')(el);
+  assert.equal(S.siteFavs[id].s.id, id);
+  assert.match(String(favList()), /★ Quitar de mis sitios/);
+  assert.match(sitePopup(S.siteFavs[id].s), /★ Quitar de mis sitios/);
+  await handler('click', 'siteFav')(el);
+  assert.deepEqual(Object.keys(S.siteFavs), []);
+});
+
 test('borrar pregunta siempre: avisos del grupo, caducados y «Volver al original»', async () => {
   const S = fresh(), now = Date.now();
   S.groupAlerts = [{id: 'a', kind: 'queue', lat: 1, lon: 1, at: now, until: now + 1e7, note: 'Larga'}, {id: 'b', kind: 'queue', lat: 1, lon: 1, at: 1, until: 2}];
@@ -148,4 +207,15 @@ test('tus ferris, pasos y lugares se pueden borrar; un lugar en uso, no', async 
   await handler('click', 'ferryDel')(el('ferry', 'UF_1')); await handler('click', 'borderDel')(el('border', 'UB_1')); await handler('click', 'placeDel')(el('place', 'U_1'));
   assert.equal(q.length, 3);
   assert.deepEqual([S.customFerries.length, S.customBorders.length, S.customPlaces.map(p => p.id)], [0, 0, ['U_2']]);
+});
+
+test('un lugar que se puede recuperar con «Deshacer» en la ruta no se borra', async () => {
+  const S = fresh(), sc = M.scn(); clearHistory();
+  S.customPlaces.push({id: 'U_9', name: 'Desvío', country: 'ES', lat: 40, lon: 0, type: 'usuario'});
+  editStops(sc, ids => [...ids, 'U_9']); editStops(sc, ids => ids.filter(x => x !== 'U_9'));
+  assert.ok(!stopsOf(sc).includes('U_9'));
+  ask(true); await handler('click', 'placeDel')({closest: () => ({dataset: {place: 'U_9'}})});
+  assert.equal(S.customPlaces.length, 1);
+  clearHistory(); await handler('click', 'placeDel')({closest: () => ({dataset: {place: 'U_9'}})});
+  assert.equal(S.customPlaces.length, 0);
 });

@@ -58,14 +58,18 @@ export function lastOdo(days) {
 }
 
 /**
- * Los días con la lectura suelta r ({odo, date}: la que pones en Mantenimiento sin apuntar el día) como uno más, si es
- * lo último que se sabe: no hay un cuentakilómetros mayor ni un día posterior con él. Un día de esa fecha sin
- * cuentakilómetros toma el de la lectura; los días guardados no se tocan (devuelve copias).
+ * Los días con las lecturas sueltas ({odo, date}: las que pones en Mantenimiento sin apuntar el día) como unos más. Solo
+ * cuentan las que casan con los días: ni menos que uno anterior ni más que uno posterior. Un día de esa fecha con su
+ * cuentakilómetros manda; sin él, toma el de la lectura. Los días guardados no se tocan (devuelve copias).
  */
-export function withReading(days, r) {
-  if (!(+r?.odo > (lastOdo(days)?.odo || 0)) || !r.date || days.some(d => +d.odo > 0 && d.date >= r.date)) return days;
-  const same = days.some(d => d.date === r.date);
-  return same ? days.map(d => d.date === r.date ? {...d, odo: +r.odo} : d) : [...days, {date: r.date, odo: +r.odo}];
+export function withReadings(days, list = []) {
+  let out = days;
+  for (const r of list) {
+    const odo = +r?.odo; if (!(odo > 0) || !r.date) continue;
+    const ok = out.every(d => !(+d.odo > 0) || (d.date < r.date ? +d.odo <= odo : d.date > r.date && +d.odo >= odo));
+    if (ok) out = out.some(d => d.date === r.date) ? out.map(d => d.date === r.date ? {...d, odo} : d) : [...out, {date: r.date, odo}];
+  }
+  return out;
 }
 
 /**

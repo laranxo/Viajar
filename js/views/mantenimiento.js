@@ -122,8 +122,8 @@ function logForm(x, isNew = false) {
 const task = id => S.vehicle.maint.tasks.find(x => x.id === id);
 const num = v => v === '' ? null : +v;
 on('change', 'mOdo', el => { 
-  const fixed = maintOdo(num(el.value), today());
-  toast(fixed ? t('maint.odoFixed', {date: fdate(fixed.date)}) : t('hoy.savedOdo'));
+  const odo = num(el.value);
+  maintOdo(odo, today(), d => confirm(t('maint.odoFixAsk', {date: fdate(d.date), was: fmt(d.odo), odo: fmt(odo)})));
   return commit();
 });
 on('change', 'mPlan', el => { applyPlan(S.vehicle.maint, el.value); toast(t('maint.planSet')); return commit(); });

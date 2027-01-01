@@ -1,5 +1,6 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html, th} from '../html.js';
+import {inHistory} from '../route.js';
 import {t, labels, dbText} from '../i18n.js';
 import {missing, hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
@@ -221,7 +222,7 @@ on('click', 'borderDel', el => {
   return commitData();
 });
 /** Dónde se usa un lugar tuyo: las rutas y los ferris que pasan por él (con alguno, no se puede borrar). */
-const placeUses = id => [...S.scenarios.filter(sc => sc.origin === id || sc.legs.some(l => l.a === id || l.b === id)).map(sc => sc.name),
+const placeUses = id => [...(inHistory(id) ? [t('pc.place.undo')] : []), ...S.scenarios.filter(sc => sc.origin === id || sc.legs.some(l => l.a === id || l.b === id)).map(sc => sc.name),
   ...DB.ferries.filter(f => f.from === id || f.to === id).map(f => `${place(f.from)?.name} ⇄ ${place(f.to)?.name}`)];
 on('click', 'placeDel', el => {
   const id = row(el, 'data-place').dataset.place, p = S.customPlaces.find(x => x.id === id), uses = placeUses(id);

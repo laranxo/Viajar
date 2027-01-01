@@ -231,7 +231,7 @@ on('click', 'siteFav', (el, e) => {
     delete f[id];
   } else {
     // un sitio descargado, con todo lo que se sabe de él; cualquier otro punto, con su nombre
-    const s = allSites().find(x => x.id === id) || (lat != null ? pointSite({lat, lon, name: n}) : null);
+    const s = allSites().find(x => x.id === id) || (lat != null ? {...pointSite({lat, lon, name: n}), id} : null);
     if (!s) return;
     f[id] = {s, note: '', date: today()}; toast(t('fav.saved'));
   }
