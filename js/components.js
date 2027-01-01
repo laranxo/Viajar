@@ -37,7 +37,7 @@ export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st
 /** Fiabilidad de una fuente (alta, media, baja) en el idioma actual; si no es una de esas, tal cual. */
 export const rel = r => (r && has(`rel.${r}`) ? t(`rel.${r}`) : r) || '—';
 /** «875,00 MAD (≈ 81,02 €)» (js/money.js) en sus dos partes: la cifra y, si la lleva, la equivalencia en tu moneda. */
-const splitRef = v => typeof v === 'string' ? v.split(/ (?=\(≈ )/) : [v];
+export const splitRef = v => typeof v === 'string' ? v.split(/ (?=\(≈ )/) : [v];
 /** Importe en una tabla: la equivalencia en tu moneda, en su propia línea, y ninguna de las dos cifras partida. */
 export const amount = value => {
   const [main, ref] = splitRef(value);

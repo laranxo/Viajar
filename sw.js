@@ -133,7 +133,7 @@ const H = {
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "3ecfe0245a23",
   "js/events.js": "3d6b4335182f",
-  "js/components.js": "e4f724f37b46",
+  "js/components.js": "8715cfbb3b37",
   "js/mapsvg.js": "e3963cbf70be",
   "js/twofinger.js": "c49e61f366e8",
   "js/views/panel.js": "8bc8f57e4d16",

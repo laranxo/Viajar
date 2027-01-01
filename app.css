@@ -334,9 +334,9 @@ details.filt>summary{font-weight:400}
 .hoy-top{grid-template-columns:1.4fr 1fr 1fr!important;align-items:stretch}.hoy-top>div:first-child input{width:100%}.hoy-top .kpi b{font-size:1.125rem}
 :is(#qf,main) .chips.four{grid-template-columns:1fr 1fr} /* las 4 partidas que más usas */
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}
-.bud{width:100%}.bud td{vertical-align:baseline}.bud td.small{white-space:nowrap;padding-inline-start:2px}.bud th{hyphens:auto;white-space:normal}.bud td{padding-inline:6px}
+.bud{width:100%}.bud td{vertical-align:baseline}.bud td.n{white-space:normal}.bud .n small.ref{display:block}.bud td.small{padding-inline-start:2px}.bud th{hyphens:auto;white-space:normal}.bud td{padding-inline:6px}
 .card>h3::first-letter{text-transform:uppercase}
-.pct{display:flex;align-items:center;gap:6px;margin:6px 0}.pct>label{flex:1;margin:0}.pct>input{width:4.5em}.pct>select{width:auto}
+.bud-per{color:var(--mut)}.pct{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.pct>label{flex:1 1 8em;margin:0}.pct>input{width:4.5em}.pct>select{width:auto}
 .exps{padding:4px 12px}.exps>.exp{border-bottom:1px solid var(--line)}.exps>.exp:last-child{border-bottom:0}
 .exp>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.exp-c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exp>summary>b{font-weight:600;text-align:right}.exp[open]>summary .exp-c{white-space:normal;font-weight:600}.exp.inc>summary>b{color:var(--ok)}.exp>.btns{margin-bottom:10px}

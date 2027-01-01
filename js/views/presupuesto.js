@@ -2,16 +2,16 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans, titled, group} from '../helpitems.js';
-import {S, scn, val} from '../model.js';
+import {S, scn, val, save} from '../model.js';
 import {CATS, RECURRENT} from '../defaults.js';
 import {cname, countriesAns, isEurope} from '../countries.js';
 import {expenseCats} from '../cats.js';
 import {compute, parkPass} from '../calc.js';
-import {kpi, warnings, warnList, field, sourcesTable, cols2, options, NUM_INPUT} from '../components.js';
-import {on, commit, setNum} from '../events.js';
-import {HYP as HYP_RULES, MARGIN, NIGHT} from '../valid.js';
+import {kpi, warnings, warnList, field, sourcesTable, cols2, options, amount, splitRef, NUM_INPUT} from '../components.js';
+import {on, commit, render, setNum} from '../events.js';
+import {HYP as HYP_RULES, MARGIN, NIGHT, checkNum} from '../valid.js';
 import {NIGHTS} from '../vehicles.js';
-import {sum, inputNum, $} from '../util.js';
+import {sum, inputNum, toast, $} from '../util.js';
 import {eur} from '../money.js';
 import {pricesNotice} from './combustible.js';
 
@@ -25,10 +25,13 @@ export const greenCardCountries = visited => visited.filter(c => !isEurope(c) &&
 /** En Presupuesto, solo los avisos de dinero y de datos por completar; los demás, en el Panel (sin repetirlos). */
 const MONEY_TOPICS = ['dinero', 'datos'];
 
+/** «956 € – 1221 €»; con otra moneda tuya, su equivalencia debajo, para que quepa en el móvil. */
+const span = ends => { const xs = ends.map(splitRef), ref = xs.map(x => x[1]).filter(Boolean);
+  return html`${xs.map(x => x[0]).join(' – ')}${ref.length ? html`<small class="ref">${ref.join(' – ')}</small>` : ''}`; };
 /** Una partida en una línea: nombre, lo probable y de cuánto a cuánto (si cambia). */
 function budRow(name, k, {opt, pro, des}) {
   const range = [opt, des].map(x => eur(x.cost[k])), same = range.every(x => x === eur(pro.cost[k]));
-  return html`<tr><td>${name}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n"><b>${eur(pro.cost[k])}</b></td><td class="n small muted">${same ? '' : range.join(' – ')}</td></tr>`;
+  return html`<tr><td>${name}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n"><b>${amount(eur(pro.cost[k]))}</b></td><td class="n small muted">${same ? '' : span(range)}</td></tr>`;
 }
 
 /** El multiplicador guardado (0,9) dicho en porcentaje: {pct: 10, less: true}. */
@@ -39,7 +42,7 @@ export const fromPct = (pct, less) => Math.round((1 + (less ? -pct : pct) / 100)
 const marginCard = (h, H) => html`<div class="card"><h3>${t(`bud.k.${h === 'opt' ? 'good' : 'bad'}`)}</h3>
   ${HYP.map(k => { const {pct, less} = toPct(H[k]), zero = !pct, id = `bp_${h}_${k}`;
     return html`<div class="pct"><label for="${id}">${t(`bud.h.${k}`)}</label><input ${NUM_INPUT} id="${id}" value="${inputNum(pct)}" data-ch="margin" data-h="${h}" data-k="${k}"> <span>%</span>
-      <select data-ch="marginSign" data-h="${h}" data-k="${k}" aria-label="${t(`bud.h.${k}`)}">${options([['1', t('bud.less')], ['0', t('bud.more')]], (zero ? h === 'opt' : less) ? '1' : '0')}</select></div>`; })}
+      <select id="bs_${h}_${k}" data-ch="marginSign" data-h="${h}" data-k="${k}" aria-label="${t(`bud.h.${k}`)}">${options([['1', t('bud.less')], ['0', t('bud.more')]], (zero ? h === 'opt' : less) ? '1' : '0')}</select></div>`; })}
   <div class="row">${field('extra', t('bud.h.extra'), H.extra, 'number', [], `data-h="${h}" data-ch="hypExtra"`)}</div></div>`;
 /** Cómo duermes, en pocas palabras: el tipo de noche con más peso. */
 const nightsAns = n => { const k = Object.keys(NIGHTS).sort((a, b) => (+n[b] || 0) - (+n[a] || 0))[0]; return +n[k] ? NIGHTS[k] : ''; };
@@ -53,12 +56,12 @@ export function view() {
   ${cols2(html`${titled('presupuesto.cifras', eur(R.total))}<div class="kpis">
     ${kpi(eur(R.total), t('bud.k.pro'))}${kpi(eur(Rs.opt.total), t('bud.k.good'))}${kpi(eur(Rs.des.total), t('bud.k.bad'))}
   </div>
-  <p class="small muted">${[[R.total / R.occ, 'bud.k.person'], [R.total / R.totalDays, 'hoy.avg.perDay'], [R.kmTotal ? R.total / R.kmTotal : 0, 'bud.k.km', 2], [R.recurrent, 'bud.k.rec'], [R.punctual, 'bud.k.punct']]
+  <p class="small bud-per">${[[R.total / R.occ, 'bud.k.person'], [R.total / R.totalDays, 'hoy.avg.perDay'], [R.kmTotal ? R.total / R.kmTotal : 0, 'bud.k.km', 2], [R.recurrent, 'bud.k.rec'], [R.punctual, 'bud.k.punct']]
     .map(([v, k, d = 0]) => `${eur(v, d)} ${t(k)}`).join(' · ')}</p>
   ${pricesNotice(R)}
   <div class="scroll"><table class="bud"><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.th.range')}</th></tr></thead><tbody>
   ${Object.keys(CATS).filter(k => Object.values(Rs).some(x => x.cost[k])).map(k => budRow(names[k], k, Rs))}
-  <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n small muted">${eur(Rs.opt.total)} – ${eur(Rs.des.total)}</td></tr>
+  <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${amount(eur(R.total))}</b></td><td class="n small muted">${span([eur(Rs.opt.total), eur(Rs.des.total)])}</td></tr>
   </tbody></table></div>`, '', html`${group('presupuesto.ajustar', '', html`<h2>${t('bud.params')} ${hq('presupuesto.parametros')}${ans(nightsAns(st.nights))}</h2>
   <div class="card row">
     ${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', st.nights[k], 'number', [], 'data-ch="nights"'))}
@@ -83,12 +86,22 @@ export function view() {
   ${sourcesTable(R, null, 'presupuesto.fuentes')}`, 'side-rest')}`;
 }
 
-/** Guarda un margen escrito en % con su «menos» o «más». */
-on('change', 'margin', el => { const {h, k} = el.dataset, less = $(`[data-ch=marginSign][data-h=${h}][data-k=${k}]`)?.value !== '0';
-  return setNum(el, MARGIN[less ? 'less' : 'more'], v => { S.settings.hyp[h][k] = fromPct(v, less); }); });
-on('change', 'marginSign', el => { const {h, k} = el.dataset, less = el.value === '1', {pct} = toPct(S.settings.hyp[h][k]);
-  S.settings.hyp[h][k] = fromPct(less ? Math.min(pct, MARGIN.less.max) : pct, less);
-  return pct ? commit() : undefined; }); // con 0 % no cambia nada: se queda elegido para el número que se escriba
+/**
+ * Guarda un margen: el número y su «menos» o «más» se leen juntos (un 120 % solo puede ser «más»). Sin repintar hasta que se
+ * sale de la fila: si no, al pasar del número a la lista se cerraría la lista que se acaba de abrir.
+ */
+function saveMargin({h, k}, raw, less) {
+  const r = checkNum(raw, MARGIN[less ? 'less' : 'more']);
+  if (!r.ok) return toast(t('ev.kept', {label: t(`bud.h.${k}`), msg: r.msg}));
+  S.settings.hyp[h][k] = fromPct(r.v, less);
+  return save();
+}
+on('change', 'margin', el => saveMargin(el.dataset, el.value, $(`#bs_${el.dataset.h}_${el.dataset.k}`)?.value !== '0'));
+on('change', 'marginSign', el => saveMargin(el.dataset, $(`#bp_${el.dataset.h}_${el.dataset.k}`).value, el.value === '1'));
+globalThis.document?.addEventListener?.('focusout', e => {
+  const row = e.target.closest?.('.pct');
+  if (row) setTimeout(() => { if (row.isConnected && !row.contains(document.activeElement)) render(); });
+});
 on('change', 'hypExtra', el => setNum(el, HYP_RULES.extra, v => { S.settings.hyp[el.dataset.h].extra = v; }));
 on('change', 'greenCard', el => {
   const c = el.dataset.c, set = new Set(S.settings.greenCard || []);
