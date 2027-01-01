@@ -4,17 +4,16 @@ import {S, scn} from './model.js';
 import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, sitesAhead, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, updateOsmFuel, sitesProgress} from './osmnet.js';
-import {addButton} from './stopsui.js';
-import {options, link, rel, moreMenu, dangerItem, mapsItem} from './components.js';
+import {pointMenu, pointBtns, favId} from './pointui.js';
+import {options, link, rel, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
-import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf, fdate} from './util.js';
+import {esc, fmt, fmtDec, toast, today, safeUrl, telOf, fdate, sure} from './util.js';
 import {nearestCountry} from './geo.js';
 import {t} from './i18n.js';
 import {envelope} from './convoy.js';
 import {livesIn} from './vehicles.js';
 import {openNote, noteUrl} from './osmnote.js';
-import {gaLink, gaAtSite} from './groupui.js';
-import {goLink} from './goalui.js';
+import {gaAtSite} from './groupui.js';
 import {okBig} from './metered.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
@@ -23,6 +22,8 @@ export const savedSites = () => S.live.osmSites || null;
 export const ioSites = () => S.ioSites?.items?.length ? S.ioSites : null;
 /** Mis sitios (★): {id: {s: copia del sitio, note, date}}. La copia hace que sigan aunque cambie la descarga. */
 export const favs = () => S.siteFavs || {};
+/** Un punto cualquiera (lugar, gasolinera, donde tocaste) como sitio para guardarlo: sin más datos que su nombre. */
+const pointSite = p => ({id: favId(p), cat: 'otros', svc: [], lat: +p.lat, lon: +p.lon, name: p.name || t('goal.kind.point')});
 /** true si has marcado ese sitio como favorito. */
 export const isFav = id => !!favs()[id];
 let both = null;
@@ -113,10 +114,18 @@ export function siteRow({p: s, off}, km, ahead = false) {
     ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}
     ${old ? html`<br><span class="small bad">${old}</span>` : ''}
     ${siteLinks(s).map(x => html`<br><span class="small">${link(x.url, x.label)}</span>`)}</span>
-    ${moreMenu([favBtn(s), mapsItem(s), siteUrl(s) ? link(siteUrl(s), `🗺️ ${t('site.seeOsm')}`, 'btn sm') : '', // i18n: no (clase)
-      isIo(s) ? '' : html`<button class="sm" data-act="siteNote" data-id="${s.id}">⚑ ${t('osmn.title')}</button>`,
-      dangerItem('siteClosed', t('site.markClosed'), `data-id="${esc(s.id)}"`)], {label: t('site.more', {name: siteName(s)})})}</li>`;
+    ${siteMenu(s)}</li>`;
 }
+/** Un sitio como punto del mapa: con su nombre (o lo que es) y su identificador. */
+const asPoint = s => ({id: s.id, lat: s.lat, lon: s.lon, name: siteName(s)});
+/** Lo propio de un sitio en su ficha: verlo y avisar en OpenStreetMap (si es de allí) y marcarlo como cerrado. */
+const siteExtra = s => [siteUrl(s) ? link(siteUrl(s), `🗺️ ${t('site.seeOsm')}`, 'btn sm') : '', // i18n: no (clase)
+  siteUrl(s) ? html`<button class="sm" data-act="siteNote" data-id="${s.id}">⚑ ${t('osmn.title')}</button>` : '',
+  isPoint(s) ? '' : dangerItem('siteClosed', t('site.markClosed'), `data-id="${esc(s.id)}"`)];
+/** ¿Es un punto cualquiera guardado en «Mis sitios» (un lugar, una gasolinera…) y no un sitio descargado? */
+const isPoint = s => s.id.startsWith('PT_');
+/** El «⋯» de un sitio en una lista: lo mismo que en su ventana del mapa. */
+const siteMenu = s => pointMenu(asPoint(s), {extra: siteExtra(s)});
 
 /** Avisos a OpenStreetMap: los enviados, con enlace a su nota, y los que esperan conexión (D-13). */
 function notesLine() {
@@ -124,8 +133,6 @@ function notesLine() {
   if (!N.length) return '';
   return html`<p class="small muted">⚑ ${t('osmn.list', {n: sent.length})}${sent.slice(-5).map(x => html` · ${link(noteUrl(x), fdate(x.date))}`)}${wait ? ` · ${t('osmn.wait', {n: wait})}` : ''}</p>`;
 }
-/** ☆ para guardar el sitio en «Mis sitios» o ★ para quitarlo (en el «⋯» de su fila). */
-const favBtn = s => html`<button class="sm" data-act="siteFav" data-id="${s.id}">${isFav(s.id) ? `★ ${t('fav.remove')}` : `☆ ${t('fav.add')}`}</button>`;
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
 export function sitePopup(s) {
@@ -135,14 +142,11 @@ export function sitePopup(s) {
     siteLinks(s).map(x => `<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('') +
     `${s.phone ? `<br>☎ <a href="tel:${esc(telOf(s.phone))}">${esc(s.phone)}</a>` : ''}` +
     (favs()[s.id]?.note ? `<br>★ ${esc(favs()[s.id].note)}` : '') +
-    `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
-    ` · <a href="#" data-act="siteFav" data-id="${esc(s.id)}">${esc(isFav(s.id) ? '★ ' + t('fav.remove') : '☆ ' + t('fav.add'))}</a>` +
-    (isIo(s) ? '' : ` · <a href="#" data-act="siteNote" data-id="${esc(s.id)}">⚑ ${esc(t('osmn.short'))}</a>`) +
-    gaAtSite(s) + `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})} ${gaLink({lat: s.lat, lon: s.lon, name: `${c.icon} ${siteName(s)}`})}` +
-    ` · ${goLink({lat: s.lat, lon: s.lon, name: siteName(s)})}` +
+    gaAtSite(s) +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
-    (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
-      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.data || savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`); // i18n: no (marca)
+    (isPoint(s) ? '' : isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
+      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.data || savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`) + // i18n: no (marca)
+    pointBtns(asPoint(s), {extra: siteExtra(s)});
 }
 
 /** Texto del botón: el progreso si hay una descarga en marcha (también la automática al abrir la app). */
@@ -190,12 +194,12 @@ export function favsAhead(legs, i, kmIn) {
   return sitesAhead(favMemo.byLeg, legs, i, kmIn, 10, FAV_AHEAD_KM).filter(x => !seen.has(x.p.id) && seen.add(x.p.id))
     .slice(0, 5).map(x => ({...x, note: f[x.p.id]?.note}));
 }
-/** Aviso de En ruta con los míos que vienen: a cuántos km, el desvío, tu nota y 📍 para ir. Nada si no hay ninguno. */
+/** Aviso de En ruta con los míos que vienen: a cuántos km, el desvío, tu nota y su «⋯». Nada si no hay ninguno. */
 export function favAlerts(legs, i, kmIn) {
   const A = favsAhead(legs, i, kmIn);
   return A.length ? html`<div class="warn info" id="favAhead"><b>★ ${t('fav.ahead', {km: FAV_AHEAD_KM})}</b><ul class="dense">${A.map(x => html`<li>${SITE_CATS[x.p.cat]?.icon || '📌'} <b>${siteName(x.p)}</b>
     · ${x.ahead > 0.5 ? t('site.ahead', {km: fmt(x.ahead)}) : t('site.here')}${x.off >= 1 ? t('site.detour', {km: fmt(x.off)}) : ''}${x.note ? html`: «${x.note}»` : ''}
-    <a href="${geoUrl(x.p)}" aria-label="${t('site.openApp')}">📍</a></li>`)}</ul></div>` : '';
+    ${siteMenu(x.p)}</li>`)}</ul></div>` : '';
 }
 
 /** «Mis sitios»: los guardados con ★, estén o no en la ruta, con su nota. */
@@ -204,7 +208,7 @@ export function favList() {
   return html`<details class="filt" id="missitios"><summary class="small">★ ${t('fav.title', {n: list.length})}</summary>
     ${list.length ? html`<ul class="stops dl">${list.map(([id, {s, note}]) => html`<li><span>${SITE_CATS[s.cat]?.icon || '📌'} <b>${siteName(s)}</b>${S.siteMarks?.[id] ? html` <span class="small muted">· ${t('fav.closed')}</span>` : ''}
       <input class="sm" data-ch="siteFavNote" data-id="${id}" value="${note || ''}" placeholder="${t('fav.notePh')}" aria-label="${t('fav.note', {name: siteName(s)})}"></span>
-      ${moreMenu([favBtn(s), mapsItem(s)], {label: t('site.more', {name: siteName(s)})})}</li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
+      ${siteMenu(s)}</li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
 }
 
 on('change', 'ioImport', async el => {
@@ -221,9 +225,16 @@ on('change', 'ioImport', async el => {
 on('click', 'ioDel', () => { if (!confirm(t('io.delAsk'))) return; S.ioSites = null; return commit(); });
 on('click', 'siteFav', (el, e) => {
   e?.preventDefault();
-  const id = el.dataset.id, f = (S.siteFavs ||= {});
-  if (f[id]) delete f[id];
-  else { const s = allSites().find(x => x.id === id); if (!s) return; f[id] = {s, note: '', date: today()}; toast(t('fav.saved')); }
+  const {id, lat, lon, n} = el.dataset, f = (S.siteFavs ||= {});
+  if (f[id]) {
+    if (f[id].note && !sure(`★ ${siteName(f[id].s)}`)) return; // con tu nota: se pregunta, como todo lo que borra algo tuyo
+    delete f[id];
+  } else {
+    // un sitio descargado, con todo lo que se sabe de él; cualquier otro punto, con su nombre
+    const s = allSites().find(x => x.id === id) || (lat != null ? {...pointSite({lat, lon, name: n}), id} : null);
+    if (!s) return;
+    f[id] = {s, note: '', date: today()}; toast(t('fav.saved'));
+  }
   return commit();
 });
 // avisar a OpenStreetMap (D-13): nota anónima en el punto del sitio, en cola si no hay red

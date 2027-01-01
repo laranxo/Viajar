@@ -496,7 +496,7 @@ export default async () => {
     await page.waitForSelector('.leaflet-popup img.mark-ph');
     S = 20; await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
     const ph = L.pts[0].photo;
-    S = 21; page.once('dialog', d => d.accept()); await page.click('.leaflet-popup [data-act=markDel]');
+    S = 21; page.once('dialog', d => d.accept()); await pick('.leaflet-popup [data-act=markDel]');
     S = 22; await until(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
     assert.equal(await page.evaluate(async id => (await import('./js/photos.js')).getPhoto(id), ph), null, 'la foto se borra con el punto');
     // dejarlo como estaba
@@ -552,10 +552,10 @@ export default async () => {
     await pick('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /No hay avisos en ese texto/);
     await page.click('#helpPanel [data-help=close]');
-    // en el mapa: su icono y su ficha, con «Ya no está»
+    // en el mapa: su icono y su ficha, con «Borrar el aviso»
     S = 7; await page.waitForSelector('.leaflet-container .ga-ic');
     await page.locator('.leaflet-container .ga-ic').first().dispatchEvent('click');
-    await page.waitForSelector('.leaflet-popup [data-act=gaDel]');
+    await page.waitForSelector('.leaflet-popup [data-act=gaDel]', {state: 'attached'});
     assert.match(await page.textContent('.leaflet-popup'), /Cola larga[\s\S]*Una hora <b>de espera<\/b>/);
     // Navegar con voz: el dato «Avisos del grupo» lo lista y, a menos de 2 km, vibra, lo escribe y lo dice
     S = 8; await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.voice = true; await save(); });
@@ -571,7 +571,7 @@ export default async () => {
     S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
     await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
     // quitar desde la lista
-    S = 12; await goStub('mapa'); await pick('.ga-list [data-act=gaDel]');
+    S = 12; await goStub('mapa'); page.once('dialog', d => d.accept()); await pick('.ga-list [data-act=gaDel]');
     await until(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
   } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta

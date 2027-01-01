@@ -43,13 +43,13 @@ export function view() {
       <div class="wide-field"><label>${t('doc.f.notes')}</label><textarea rows="2" data-ch="docSet" data-id="${d.id}" data-k="notes">${d.notes || ''}</textarea></div>
     </div>
     ${callBtn(d.phone, true)}
-    ${d.files?.length ? html`<p class="small">${d.files.map((f, i) => html`<span class="docf">${isPdfId(f) ? PDF_TAG : '🖼'} ${i + 2} <button class="sm" data-act="docFileDel" data-id="${d.id}" data-f="${f}" aria-label="${t('u.remove')}">✕</button></span> `)}</p>` : ''}
+    ${d.files?.length ? html`<p class="small">${d.files.map((f, i) => html`<span class="docf">${isPdfId(f) ? PDF_TAG : '🖼'} ${i + 2} <button class="sm" data-act="docFileDel" data-id="${d.id}" data-f="${f}" aria-label="${t('u.delete')}">✕</button></span> `)}</p>` : ''}
     ${s.st === 'viaje' || s.st === 'vencido' ? html`<div class="warn bad">${t('doc.renew', {st: txt})}</div>` : ''}
     <div class="btns">
       <label class="btn sm" for="dp_${d.id}">📷 ${d.photo ? t('doc.photo.change') : t('doc.photo')}</label><input type="file" id="dp_${d.id}" accept="image/*" capture="environment" data-ch="docPhoto" data-id="${d.id}" hidden>
       ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">📂 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
       ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}
-      ${dangerItem('docDel', t('u.remove'), `data-id="${esc(d.id)}"`)}
+      ${dangerItem('docDel', t('u.delete'), `data-id="${esc(d.id)}"`)}
     </div>
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>

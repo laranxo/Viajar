@@ -187,6 +187,10 @@ export function mergeSync(st, pkg, sent = {}) {
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
   for (const sc of state.scenarios || []) if (sc.autoName && !sc.name) sc.name = names.get(sc.id) || ''; // el que se ve; cambia solo con las paradas
+  // un lugar que el otro borró pero que aquí se usa en una ruta o un ferri se queda: sin él, esos tramos no se calculan
+  const places = new Set((state.customPlaces || []).map(p => p.id));
+  const used = new Set([...(state.scenarios || []).flatMap(sc => [sc.origin, ...(sc.legs || []).flatMap(l => [l.a, l.b])]), ...(state.customFerries || []).flatMap(f => [f.from, f.to])]);
+  for (const p of st.customPlaces || []) if (used.has(p.id) && !places.has(p.id)) { state.customPlaces.push(p); n.removed--; }
   // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil
   const id = x => n.ids[x] ?? x;
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);

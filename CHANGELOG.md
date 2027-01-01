@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.373.0 · 2027-01-01
+- El cuentakilómetros es uno solo: puesto en Hoy, en un repostaje o en Mantenimiento, cambia en todas partes, también en En ruta. Si corriges uno mal escrito, se corrige en todas. (PR 310)
+- La misma ficha para cualquier punto del mapa y de las listas: «🎯 Ir aquí», «＋ Añadir a la ruta» y, en «⋯», guardarlo en «Mis sitios», avisar al grupo o abrirlo en tu app de mapas. Ahora también en gasolineras, fronteras, paradas y avisos del grupo. (PR 310)
+- Borrar se hace siempre igual: dice «Borrar» y pregunta antes, también al volver al dato original. Puedes borrar los ferris, pasos y lugares que añadiste. (PR 310)
+
 ## 2.372.0 · 2027-01-01
 - Nueva pantalla «Guardar y compartir», arriba de Ajustes: guardar una copia, pasar a otro móvil, enviar el viaje a alguien y abrir un archivo. «Abrir un archivo» reconoce cuál es (copia, diario, viaje, GPX, gastos…) y te dice qué va a cambiar antes de hacerlo. (PR 309)
 - La ficha de cada país se lee en cuatro preguntas: seguridad, entrar, conducir y dinero. Cada una responde sin abrirla (días de visado y de aduana, precio del combustible, cambio) y lo tuyo está en «Mis datos propios». Toca un dato para corregirlo o avisar de un error; la fuente sigue siempre a la vista. (PR 309)

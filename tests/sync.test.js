@@ -252,3 +252,13 @@ test('el nombre y los días que salen solos no tapan los que escribió el otro',
   send(b, a);
   assert.deepEqual([at(a).days, at(a).name], [{ES: 3, MA: 9}, 'Mi viaje']);
 });
+
+test('un lugar tuyo que el otro borró se queda si aquí lo usa una ruta; si no, se borra', () => {
+  const A = phone('Ana'), B = phone('Bea'), P = id => ({id, name: id, country: 'ES', lat: 40, lon: 0, type: 'usuario', region: ''});
+  A.st.customPlaces.push(P('U_1'), P('U_2'));
+  send(A, B); send(B, A);
+  A.st.customPlaces = [];
+  B.st.scenarios[0].legs.push({a: 'U_1', b: 'RAK', terrain: 'convencional'});
+  send(A, B);
+  assert.deepEqual(B.st.customPlaces.map(p => p.id), ['U_1']);
+});

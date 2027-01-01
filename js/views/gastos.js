@@ -156,7 +156,12 @@ on('click', 'splitDone', el => {
   J.settled = [...J.settled || [], {from, to, eur, date: today()}];
   return commit();
 });
-on('click', 'splitUndo', el => { const J = journal(); J.settled = (J.settled || []).filter((_, i) => i !== +el.dataset.i); return commit(); });
+on('click', 'splitUndo', el => {
+  const J = journal(), x = J.settled?.[+el.dataset.i];
+  if (!x || !sure(t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)}))) return;
+  J.settled = (J.settled || []).filter((_, i) => i !== +el.dataset.i);
+  return commit();
+});
 on('click', 'splitShare', async () => {
   const J = journal(), people = peopleOf(J);
   const text = splitSummary(`${t('split.title')} · ${jName(J)}`, splitOf(J, entriesOf(J.id)), people, v => eur(v, 2), t);

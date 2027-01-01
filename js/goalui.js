@@ -27,9 +27,6 @@ export const goalName = g => g.name || (g.kind === 'back' ? t('goal.kind.back') 
 /** Título del dato: «Hacia …», «Volver a la pista» o «Seguir hasta …». */
 export const goalTitle = g => g.kind === 'back' ? t('goal.kind.back') : g.kind === 'skip' ? t('goal.skipTo', {name: goalName(g)}) : t('odo.to', {name: goalName(g)});
 
-/** Enlace «🎯 Ir aquí» para las fichas del mapa (texto HTML ya escapado). p: {lat, lon, name}. */
-export const goLink = p => `<a href="#" data-act="goHere" data-lat="${+p.lat}" data-lon="${+p.lon}" data-n="${esc(p.name || '')}">🎯 ${esc(t('goal.here'))}</a>`;
-
 /** Lo que hay debajo del destino: el camino por carretera (con conexión) y quitarlo. */
 export const goalButtons = g => html`${g.road ? html`<p class="small">🛣 ${t('goal.road.res', {km: fmt(g.road.km), h: fmt(g.road.hours, 1), engine: g.road.engine})}</p>` : ''}
   <div class="btns">${g.road ? '' : html`<button class="sm" data-act="goalRoad">🛣 ${t('goal.road')}</button>`}<button class="sm" data-act="goalOff">✕ ${t('goal.off')}</button></div>`;

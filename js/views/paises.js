@@ -1,15 +1,16 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html, th} from '../html.js';
+import {inHistory} from '../route.js';
 import {t, labels, dbText} from '../i18n.js';
 import {missing, hq, ans, group} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, val, place, allPlaces, baseValue, doubt, logDbChange, correctionsText} from '../model.js';
 import {cname, ccur, isHome, schengenSince} from '../countries.js';
 import {movePlace} from '../geo.js';
-import {badge, datumValue, isRate, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
+import {badge, datumValue, isRate, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel, dangerItem} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
-import {fmt, fmtDec, fdate, today, uid, toast, parseValue, inputNum, sure, days} from '../util.js';
+import {fmt, fmtDec, fdate, today, uid, toast, parseValue, inputNum, sure, sureReset, days} from '../util.js';
 import {eur, homeParen, homeCur, convert, cash} from '../money.js';
 import {ferryPrice, fuelEur, FERRY_HIGH_M} from '../calc.js';
 import {checkLatLon} from '../valid.js';
@@ -53,7 +54,7 @@ function ferryCard(f) {
     <details><summary class="small">${t('pc.f.edit')}</summary><div class="row" data-ferry="${f.id}">
       ${field('operators', t('pc.f.operators'), f.operators, 'long')}${field('price_camper_from_eur', t('pc.f.price'), f.price_camper_from_eur)}${field('ref_len', t('pc.f.refLen'), f.ref_len)}${field('price_high_eur', t('pc.f.priceHigh'), f.price_high_eur)}${field('high_max_len', t('pc.f.highLen'), f.high_max_len)}${field('hours', t('pc.f.hours'), f.hours)}
       ${field('frequency', t('pc.f.freq'), f.frequency, 'long')}${field('season', t('pc.f.season'), f.season, 'long')}${field('notes', t('exp.th.notes'), f.notes, 'area')}
-      <button class="sm" data-act="ferrySave">${t('ws.save')}</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">${t('ws.reset')}</button>` : ''}</div></details></div>`;
+      <button class="sm" data-act="ferrySave">${t('ws.save')}</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">${t('ws.reset')}</button>` : ''}${f.source === 'usuario' ? dangerItem('ferryDel', t('u.delete')) : ''}</div></details></div>`;
 }
 
 /** Un dato: valor, estado, notas y fuente a la vista; al tocarlo salen «Corregir» y «Avisar» (Manu 2027-01-01). */
@@ -165,7 +166,7 @@ export function view() {
   ${schengenLine(c)}
   ${borders.length ? borders.map(b => html`<div class="warn ref ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. <span class="nl">${b.notes}</span> ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
     <details><summary class="small">${t('pc.edit')}</summary><div class="row" data-border="${b.id}">${field('status', t('fuel.sup.state'), b.status, 'select', borderStates())}${field('notes', t('exp.th.notes'), b.notes, 'area')}
-    <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
+    <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}${b.source === 'usuario' ? dangerItem('borderDel', t('u.delete')) : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
   <details class="card"><summary>${t('pc.b.add')}</summary><div class="row" id="nb">
     ${field('b', t('pc.b.neighbour'), '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', t('pc.b.name'), '', 'long')}
     ${field('status', t('fuel.sup.state'), 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), '', 'area')}<button class="sm pri" data-act="borderAdd" data-c="${c}">${t('u.add')}</button></div></details>
@@ -185,7 +186,7 @@ export function view() {
     ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', t('u.name'), p.name, 'long')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
       ${field('type', t('veh.type'), p.type, 'select', placeTypes)}
       ${field('fuel', t('er.fuel'), p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', t('pc.pl.fuelYes')], ['escaso', t('pc.pl.fuelScarce')], ['no', t('pc.pl.fuelNo')]])}
-      <button class="sm" data-act="placeSave">${t('ws.save')}</button><a class="btn sm" href="#mapa" data-act="placeMap" data-id="${p.id}">${t('ruta.seeMap')}</a></div>`)}
+      <button class="sm" data-act="placeSave">${t('ws.save')}</button><a class="btn sm" href="#mapa" data-act="placeMap" data-id="${p.id}">${t('ruta.seeMap')}</a>${S.customPlaces.some(x => x.id === p.id) ? dangerItem('placeDel', t('u.delete')) : ''}</div>`)}
   </details>
 
   <h2>${t('pc.new')} ${hq('paises.nuevo')}</h2>
@@ -220,21 +221,44 @@ on('click', 'ovSave', el => {
   logDbChange({id, date: today(), from: baseValue(id), to: S.overrides[id].value});
   return commit();
 });
-on('click', 'ovReset', el => { delete S.overrides[row(el, 'data-id').dataset.id]; return commit(); });
+on('click', 'ovReset', el => { if (!sureReset()) return; delete S.overrides[row(el, 'data-id').dataset.id]; return commit(); });
 on('click', 'ferrySave', el => { const r = row(el, 'data-ferry'); S.edit.ferries[r.dataset.ferry] = readFields(r); return commitData(); });
-on('click', 'ferryReset', el => { delete S.edit.ferries[row(el, 'data-ferry').dataset.ferry]; return commitData(); });
+on('click', 'ferryReset', el => { if (!sureReset()) return; delete S.edit.ferries[row(el, 'data-ferry').dataset.ferry]; return commitData(); });
 on('click', 'ferryAdd', () => {
   const o = readFields(document.getElementById('nf'));
   if (o.from === o.to) return toast(t('pc.f.samePort'));
   S.customFerries.push({id: 'UF_' + uid(), frequency: '', season: '', source: 'usuario', source_name: t('ws.mine'), url: '', consulted: today(), source_type: 'U', reliability: '', status: 'usuario', ...o});
   return commitData();
 });
+on('click', 'ferryDel', el => {
+  const id = row(el, 'data-ferry').dataset.ferry, f = S.customFerries.find(x => x.id === id);
+  if (!f || !sure(`${place(f.from)?.name || f.from} ⇄ ${place(f.to)?.name || f.to}`)) return;
+  S.customFerries = S.customFerries.filter(x => x !== f); delete S.edit.ferries[id];
+  return commitData();
+});
 on('click', 'borderSave', el => { const r = row(el, 'data-border'); S.edit.borders[r.dataset.border] = readFields(r); return commitData(); });
-on('click', 'borderReset', el => { delete S.edit.borders[row(el, 'data-border').dataset.border]; return commitData(); });
+on('click', 'borderReset', el => { if (!sureReset()) return; delete S.edit.borders[row(el, 'data-border').dataset.border]; return commitData(); });
 on('click', 'borderAdd', el => {
   const o = readFields(document.getElementById('nb'));
   if (!o.name) return toast(t('u.noName'));
   S.customBorders.push({id: 'UB_' + uid(), a: el.dataset.c, source: 'usuario', source_name: t('ws.mine'), url: '', consulted: today(), source_type: 'U', reliability: '', ...o});
+  return commitData();
+});
+on('click', 'borderDel', el => {
+  const id = row(el, 'data-border').dataset.border, b = S.customBorders.find(x => x.id === id);
+  if (!b || !sure(S.edit.borders[id]?.name || b.name)) return;
+  S.customBorders = S.customBorders.filter(x => x !== b); delete S.edit.borders[id];
+  return commitData();
+});
+/** Dónde se usa un lugar tuyo: las rutas y los ferris que pasan por él (con alguno, no se puede borrar). */
+const placeUses = id => [...(inHistory(id) ? [t('pc.place.undo')] : []), ...S.scenarios.filter(sc => sc.origin === id || sc.legs.some(l => l.a === id || l.b === id)).map(sc => sc.name),
+  ...DB.ferries.filter(f => f.from === id || f.to === id).map(f => `${place(f.from)?.name} ⇄ ${place(f.to)?.name}`)];
+on('click', 'placeDel', el => {
+  const id = row(el, 'data-place').dataset.place, p = S.customPlaces.find(x => x.id === id), uses = placeUses(id);
+  if (!p) return;
+  if (uses.length) return toast(t('pc.place.used', {list: [...new Set(uses)].join(', ')}));
+  if (!sure(p.name)) return;
+  S.customPlaces = S.customPlaces.filter(x => x !== p); delete S.edit.places[id];
   return commitData();
 });
 on('click', 'placeSave', el => {
@@ -322,7 +346,7 @@ on('click', 'safetySave', el => {
   S.safetySeen[box.dataset.c] = v.updated;
   return commitData();
 });
-on('click', 'safetyReset', el => { delete S.edit.safety[el.closest('[data-c]').dataset.c]; return commitData(); });
+on('click', 'safetyReset', el => { if (!sureReset()) return; delete S.edit.safety[el.closest('[data-c]').dataset.c]; return commitData(); });
 on('click', 'dbRegionGet', el => {
   if (!navigator.onLine) return toast(t('upd.offline'));
   if (!S.settings.regions.includes(el.dataset.r)) S.settings.regions.push(el.dataset.r);
