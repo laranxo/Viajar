@@ -85,7 +85,7 @@ const H = {
   "js/views/papeles.js": "3353b607a558",
   "js/views/diario.js": "74dd77ecda06",
   "js/views/hoy.js": "d74d058cc41d",
-  "js/quickexp.js": "f7d7f5005b9b",
+  "js/quickexp.js": "9675465ab6ae",
   "js/install.js": "97b57a5631cc",
   "js/photos.js": "671034099c22",
   "js/profiles.js": "46e42df720bd",
