@@ -3,21 +3,21 @@ import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans, titled} from '../helpitems.js';
 import {S, DB, journal, jName, journalScn} from '../model.js';
-import {startCountry, cname, ccur} from '../countries.js';
+import {cname, currencies} from '../countries.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, ownCsv} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {PAY, money, entriesOf, daysOf, daily, forecast, planLifePerDay, lastUsed} from '../journal.js';
+import {PAY, money, entriesOf, daysOf, daily, forecast, planLifePerDay, suggested} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {catsOf, expenseCats, incomeCats, kindOfEntry, catName, addCat} from '../cats.js';
 import {catsLink} from '../catsui.js';
 import {calcCard} from '../fxcalc.js';
 import {quickForm} from '../quickexp.js';
-import {addExpense} from '../expenses.js';
+import {addExpense, editExpense} from '../expenses.js';
 import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, amount, options, NUM_INPUT, paged, mapsItem} from '../components.js';
+import {kpi, options, NUM_INPUT, routeCountryOptions, paged, mapsItem} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, esc, fmt, fdate, list, today, toast, shortName, toNum, shareText, sure} from '../util.js';
+import {$, fmt, inputNum, fdate, list, today, toast, shortName, toNum, shareText, sure} from '../util.js';
 import {eur, paid, cash, homeCur} from '../money.js';
 import {peopleOf, parsePeople, balances, weightOf, splitSummary} from '../split.js';
 
@@ -37,7 +37,7 @@ export function view() {
   const D = daysOf(J.id), g = forecast(daily(all, D), R, all, realConsumption(all, D)), byCat = {}, M = money(all, st.budget);
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st);
-  const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
+  const last = suggested(all, D);
   return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
   ${titled('gastos.cifras', eur(g.spent))}
   <div class="kpis">
@@ -48,8 +48,8 @@ export function view() {
   </div>
   ${g.ready ? forecastLine(g) : ''}
   <h2>${t('hq.gastos.apuntar.t')}</h2>
-  ${quickForm({J, date: today(), country, cur: ccur(country), last: lastUsed(all, D), corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas', cats: false})}
-  ${calcCard(country, 'gastos.calc')}
+  ${quickForm({J, date: today(), country: last.country, cur: last.cur, last, corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas', cats: false})}
+  ${calcCard(last.country, 'gastos.calc')}
   <div class="btns">${catsLink()}${hq('gastos.partidas')}</div>
   <h2>${t('exp.vs')} <span class="small muted">· ${shortName(sc.name)}</span> ${hq('gastos.real')}${ans(t('fold.a.of', {a: eur(g.spent), b: eur(R.total)}))}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.th.cat')}</th><th class="n">${t('exp.th.real')}</th><th class="n">${t('exp.th.plan')}</th><th class="n">${t('exp.th.realDay')}</th><th class="n">${t('hoy.th.plan')}</th></tr></thead><tbody>
@@ -65,14 +65,14 @@ export function view() {
 }
 
 /** Un apunte en una línea (fecha, partida e importe); al tocarla se abre con lo demás y sus botones. */
-const expRow = (e, st) => html`<details class="exp${e.kind === 'ingreso' ? ' inc' : ''}" ${catEdit === e.id ? 'open' : ''}><summary><span class="small muted">${fdate(e.date, 'dm')}</span>
+const expRow = (e, st) => editing === e.id ? html`<div class="exp">${editForm(e, st)}</div>` : html`<details class="exp${e.kind === 'ingreso' ? ' inc' : ''}" data-id="${e.id}"><summary><span class="small muted">${fdate(e.date, 'dm')}</span>
     <span class="exp-c">${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</span>${e.photo ? '📷' : ''}<b class="nobr">${cash(e.amount, e.cur, 2)}</b></summary>
   <p class="small">${[fdate(e.date), e.cur !== homeCur() && paid(e), `${cname(e.country)} ${e.city || ''}`.trim(), PAY[e.pay],
     e.by && (e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})),
     e.liters && `${fmt(e.liters, 1)} l`, e.odo && `${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}`,
     e.cur !== 'EUR' && `${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}`].filter(Boolean).join(' · ')}</p>
   ${e.notes ? html`<p>${e.notes}</p>` : ''}
-  <div class="btns">${catEdit === e.id ? catSelect(e, st) : html`<button class="sm" data-act="expCatEdit" data-id="${e.id}">✎ ${t('exp.catEdit')}</button>`}
+  <div class="btns"><button class="sm pri" data-act="expEdit" data-id="${e.id}">✎ ${t('u.edit')}</button>
     ${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}">📷 ${t('exp.seePhoto')}</button>` : ''}${e.lat != null ? mapsItem(e) : ''}
     <button class="sm danger" data-act="expDel" data-id="${e.id}">✕ ${t('hoy.del')}</button></div></details>`;
 
@@ -80,14 +80,34 @@ const expRow = (e, st) => html`<details class="exp${e.kind === 'ingreso' ? ' inc
 let imp = null;
 const impCtx = st => ({countries: DB.countries, cats: expenseCats(st), income: incomeCats(st), defCur: 'EUR'});
 
-/** Apunte cuya partida se está cambiando (abierto y ✎, en la lista). */
-let catEdit = null;
-const catSelect = (e, st) => html`<select data-ch="expCat" data-id="${e.id}" aria-label="${t('hoy.th.cat')}">${options(Object.entries(catsOf(st, kindOfEntry(e), {pick: true, keep: e.cat})), e.cat)}</select>`;
-on('click', 'expCatEdit', el => { catEdit = el.dataset.id; render(); });
-on('change', 'expCat', el => {
-  const e = S.expenses.find(x => x.id === el.dataset.id);
-  if (e) e.cat = el.value;
-  catEdit = null;
+/** Apunte que se está corrigiendo (abierto y «✎ Editar», en la lista). */
+let editing = null;
+/** Formulario para corregir un apunte: conserva su país y su moneda, con los países de la ruta en uso los primeros. */
+function editForm(e, st) {
+  return html`<form id="ef" data-sub="expSave" data-id="${e.id}">
+    <div class="row">
+      <div><label for="e_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="e_amt" value="${inputNum(e.amount)}" required data-in="conv" data-conv="amt"></div>
+      <div><label for="e_cur">${t('hoy.cur')}</label><select id="e_cur" data-ch="conv" data-conv="cur">${options([...new Set([...currencies(), e.cur])].map(c => [c, c]), e.cur)}</select></div>
+    </div>
+    <div class="row">
+      <div><label for="e_c">${t('hoy.country')}</label><select id="e_c" data-ch="conv" data-conv="country">${e.country ? '' : html`<option value="">—</option>`}${routeCountryOptions(e.country)}</select></div>
+      <div><label for="e_cat">${t('hoy.th.cat')}</label><select id="e_cat">${options(Object.entries({...catsOf(st, kindOfEntry(e), {pick: true, keep: e.cat}), [e.cat]: catName(e, st)}), e.cat)}</select></div>
+      <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${e.date}" required></div>
+      <div><label for="e_pay">${t('hoy.pay')}</label><select id="e_pay">${options([['', '—'], ...Object.entries(PAY)], e.pay || '')}</select></div>
+    </div>
+    <div class="wide-field"><label for="e_n">${t('hoy.noteOpt')}</label><input id="e_n" value="${e.notes || ''}"></div>
+    <div class="btns"><button class="pri">${t('u.save')}</button><button type="button" data-act="expEditNo">${t('u.cancel')}</button></div></form>`;
+}
+on('click', 'expEdit', el => { editing = el.dataset.id; render(); });
+on('click', 'expEditNo', () => { editing = null; render(); });
+on('submit', 'expSave', async form => {
+  const e = S.expenses.find(x => x.id === form.dataset.id), amount = toNum($('#e_amt').value);
+  if (!(amount > 0)) return toast(t('hoy.needAmount'));
+  form.querySelectorAll('button').forEach(b => { b.disabled = true; }); // buscar el cambio del día puede tardar unos segundos
+  if (e) await editExpense(e, {amount, cur: $('#e_cur').value, country: $('#e_c').value, cat: $('#e_cat').value, date: $('#e_date').value || e.date,
+    pay: $('#e_pay').value, notes: $('#e_n').value.trim()});
+  if (editing === form.dataset.id) editing = null;
+  toast(t('ws.saved'));
   return commit();
 });
 
