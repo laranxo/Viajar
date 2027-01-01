@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.375.0 · 2027-01-01
+- Visado de Mongolia y Bielorrusia al día: las dos han prorrogado la entrada sin visado de hasta 30 días, al menos hasta el 31-12-2027. En Mongolia sale como dato dudoso, porque las fuentes no coinciden en la fecha final. (PR 311)
+
 ## 2.372.0 · 2027-01-01
 - Nueva pantalla «Guardar y compartir», arriba de Ajustes: guardar una copia, pasar a otro móvil, enviar el viaje a alguien y abrir un archivo. «Abrir un archivo» reconoce cuál es (copia, diario, viaje, GPX, gastos…) y te dice qué va a cambiar antes de hacerlo. (PR 309)
 - La ficha de cada país se lee en cuatro preguntas: seguridad, entrar, conducir y dinero. Cada una responde sin abrirla (días de visado y de aduana, precio del combustible, cambio) y lo tuyo está en «Mis datos propios». Toca un dato para corregirlo o avisar de un error; la fuente sigue siempre a la vista. (PR 309)
