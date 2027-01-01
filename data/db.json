@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-22.6",
+  "version": "2027-01-01.1",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Ucrania, Bielorrusia, Rusia, Chipre, Malta, microestados, Japón, Corea del Sur, China, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán, Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria, Yemen), el subcontinente indio (India, Nepal, Pakistán), el sudeste asiático (Tailandia, Malasia, Laos, Camboya, Vietnam, Indonesia) y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -29044,6 +29044,12 @@
    "type": "A",
    "consulted": "2026-12-12"
   },
+  "maec_ad": {
+   "name": "MAEC – Recomendaciones de viaje Andorra (vigentes a 01-01-2027, act. 04-12-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Andorra",
+   "type": "A",
+   "consulted": "2026-12-12"
+  },
   "aeat_ad": {
    "name": "Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)",
    "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf",
@@ -37156,6 +37162,48 @@
    "reliability": "media",
    "status": "confirmado",
    "notes": "90 días en cualquier periodo de 180 (Vansloth).",
+   "history": []
+  },
+  {
+   "id": "AD.visados.visado.ES",
+   "country": "AD",
+   "category": "visados",
+   "key": "visado",
+   "label": "Visado",
+   "value": "No; se entra por España o Francia (DNI o pasaporte)",
+   "unit": "",
+   "currency": "",
+   "nationality": "ES",
+   "source": "maec_ad",
+   "source_name": "MAEC – Recomendaciones de viaje Andorra (vigentes a 01-01-2027, act. 04-12-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Andorra",
+   "consulted": "2027-01-01",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "",
+   "history": []
+  },
+  {
+   "id": "AD.visados.coste.ES",
+   "country": "AD",
+   "category": "visados",
+   "key": "coste",
+   "label": "Coste del visado",
+   "value": 0,
+   "unit": "",
+   "currency": "EUR",
+   "nationality": "ES",
+   "source": "maec_ad",
+   "source_name": "MAEC – Recomendaciones de viaje Andorra (vigentes a 01-01-2027, act. 04-12-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Andorra",
+   "consulted": "2027-01-01",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "",
    "history": []
   },
   {
@@ -93827,6 +93875,60 @@
    "region": ""
   },
   {
+   "id": "MAD",
+   "name": "Madrid",
+   "country": "ES",
+   "lat": 40.42,
+   "lon": -3.7,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ZAZ",
+   "name": "Zaragoza",
+   "country": "ES",
+   "lat": 41.65,
+   "lon": -0.88,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ILD",
+   "name": "Lleida",
+   "country": "ES",
+   "lat": 41.62,
+   "lon": 0.62,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "PNE",
+   "name": "Área de servicio de Pina de Ebro (AP-2)",
+   "country": "ES",
+   "lat": 41.5242,
+   "lon": -0.3953,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SEU",
+   "name": "La Seu d'Urgell",
+   "country": "ES",
+   "lat": 42.36,
+   "lon": 1.46,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ELT",
+   "name": "El Tarter",
+   "country": "AD",
+   "lat": 42.58,
+   "lon": 1.65,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
    "id": "ZAG",
    "name": "Zagreb",
    "country": "HR",
@@ -102005,6 +102107,66 @@
     "AL": 10,
     "ME": 4,
     "HR": 7
+   }
+  },
+  {
+   "id": "R_AD_SKI",
+   "name": "Esquí en Andorra (Madrid … Zaragoza … Lleida … El Tarter, ida y vuelta)",
+   "legs": [
+    [
+     "MAD",
+     "ZAZ",
+     "autopista"
+    ],
+    [
+     "ZAZ",
+     "PNE",
+     "autopista"
+    ],
+    [
+     "PNE",
+     "ILD",
+     "autopista"
+    ],
+    [
+     "ILD",
+     "SEU",
+     "convencional"
+    ],
+    [
+     "SEU",
+     "ELT",
+     "montana"
+    ],
+    [
+     "ELT",
+     "SEU",
+     "montana"
+    ],
+    [
+     "SEU",
+     "ILD",
+     "convencional"
+    ],
+    [
+     "ILD",
+     "PNE",
+     "autopista"
+    ],
+    [
+     "PNE",
+     "ZAZ",
+     "autopista"
+    ],
+    [
+     "ZAZ",
+     "MAD",
+     "autopista"
+    ]
+   ],
+   "days": {
+    "ES": 5,
+    "AD": 5
    }
   },
   {

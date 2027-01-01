@@ -3,6 +3,7 @@
 // con sus fuentes, y así nunca se queda viejo. Sale en Ruta (bajo «Cargar ruta base») y en el Cuaderno de ruta.
 // La ficha pintada está en js/routeinfoui.js y la descarga en js/online.js (loadRouteInfo).
 import {DB, baseRoutes} from './model.js';
+import {getLang} from './i18n.js';
 import {cname} from './countries.js';
 import {today} from './util.js';
 import {departureMonths, monthScore} from './climate.js';
@@ -23,6 +24,11 @@ export function baseRoute(sc) {
 }
 /** Ficha de la ruta base de un escenario, o null. */
 export const sheetOf = sc => { const r = baseRoute(sc); return r && info?.routes[r.id] ? {r, ...info.routes[r.id]} : null; };
+
+/** Texto de una ficha ({es, en, …}) en el idioma de la app, en español si falta. */
+export const inLang = o => o?.[getLang()] || o?.es || '';
+/** Temporada de la ruta base de un escenario, si solo tiene sentido en unos meses (esquí): {months, note}, o null. */
+export const seasonOf = sc => { const s = sheetOf(sc)?.season; return s ? {months: s.months, note: inLang(s.note)} : null; };
 
 /** Lo que se calcula de la ruta: km por tipo de vía, fronteras, ferris y meses de salida con menos avisos de clima. */
 export function routeFacts(R, from = today()) {

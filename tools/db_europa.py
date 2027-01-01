@@ -12,6 +12,7 @@ SRC = {
  "tolls_fuel": ("Tolls.eu – Fuel prices in Europe (07-12-2026)", "https://tolls.eu/fuel-prices", "F"),
  "eu_euro": ("Unión Europea – Países que utilizan el euro", "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es", "A"),
  "eu_ad_eur": ("EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)", "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)", "A"),
+ "maec_ad": ("MAEC – Recomendaciones de viaje Andorra (vigentes a 01-01-2027, act. 04-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Andorra", "A"),
  "aeat_ad": ("Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)", "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf", "A"),
  "nafta_ba": ("Nafta.hr – Fuel prices Bosnia and Herzegovina (12-12-2026)", "https://nafta.hr/en/fuel-prices-bosnia-and-herzegovina/", "C"),
  "nafta_me": ("Nafta.hr – Fuel prices Montenegro (precio oficial semanal del Ministerio de Energía, vigente hasta 07-12-2026)", "https://nafta.hr/en/fuel-prices-montenegro/", "C"),
@@ -181,6 +182,8 @@ def add(g):
         d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "wiki_visa_es", "confirmado", "media", "", nat="ES")
         d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", "wiki_visa_es", "confirmado", "media",
           "90 días en cualquier periodo de 180 (Vansloth)." if c == "TR" else "", nat="ES")
+    d("AD", "visados", "visado", "Visado", "No; se entra por España o Francia (DNI o pasaporte)", "", "", "maec_ad", "confirmado", "alta", "", nat="ES", on="2027-01-01")
+    d("AD", "visados", "coste", "Coste del visado", 0, "", "EUR", "maec_ad", "confirmado", "alta", "", nat="ES", on="2027-01-01")
     # Turquía suma las estancias: 90 días dentro de cualquier periodo de 180 (calc.js, visaWindows; B-07)
     d("TR", "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", "wiki_visa_es", "confirmado", "media",
       "90 días en cualquier periodo de 180 (Vansloth).", nat="ES")
@@ -314,6 +317,10 @@ def add(g):
         ("ANC", "Ancona", "IT", 43.62, 13.51, "puerto"), ("BRI", "Bari", "IT", 41.14, 16.86, "puerto"), ("BDS", "Brindisi", "IT", 40.64, 17.95, "puerto"),
         ("VCE", "Venecia (Fusina)", "IT", 45.42, 12.26, "puerto"), ("ROM", "Roma", "IT", 41.90, 12.50, "ciudad"), ("TRS", "Trieste", "IT", 45.65, 13.78, "ciudad"),
         ("LJU", "Liubliana", "SI", 46.05, 14.51, "ciudad"),
+        ("MAD", "Madrid", "ES", 40.42, -3.70, "ciudad"), ("ZAZ", "Zaragoza", "ES", 41.65, -0.88, "ciudad"), ("ILD", "Lleida", "ES", 41.62, 0.62, "ciudad"),
+        ("PNE", "Área de servicio de Pina de Ebro (AP-2)", "ES", 41.5242, -0.3953, "ciudad"),
+        ("SEU", "La Seu d'Urgell", "ES", 42.36, 1.46, "ciudad"),
+        ("ELT", "El Tarter", "AD", 42.58, 1.65, "ciudad"),
         ("ZAG", "Zagreb", "HR", 45.81, 15.98, "ciudad"), ("SPU", "Split", "HR", 43.50, 16.44, "puerto"), ("DBV", "Dubrovnik", "HR", 42.65, 18.09, "ciudad"),
         ("SJJ", "Sarajevo", "BA", 43.86, 18.41, "ciudad"), ("MOS", "Mostar", "BA", 43.34, 17.81, "ciudad"),
         ("KOT", "Kotor", "ME", 42.42, 18.77, "ciudad"), ("BAR", "Bar", "ME", 42.09, 19.09, "puerto"), ("TGD", "Podgorica", "ME", 42.44, 19.26, "ciudad"),
@@ -444,6 +451,13 @@ def add(g):
         {"id": "R_ADR_NAV", "name": "Navidad en Albania, Montenegro y Croacia, 3 semanas (Durrës … Sarandë … Kotor … Split … Cetinje … Durrës)",
          "legs": al_sur + [["VLO", "SHK", c]] + me_costa + hr_sur + [["DBV", "HNO", c]] + me_vuelta, "days": {"AL": 10, "ME": 4, "HR": 7}},
     ]
+
+    # Esquí en Andorra (pedida por Manu, 2027-01-01): por la A-2, la AP-2 (sin peaje en este tramo)
+    # y la C-14, entrando por España para evitar el puerto de Envalira. Parada en el área de servicio de Pina (AP-2, km 47,7;
+    # el punto, en el lado hacia Lleida: la vuelta reutiliza los km de la ida). Solo una parada en Andorra, para que las noches caigan en El Tarter.
+    ski = [["MAD", "ZAZ", "autopista"], ["ZAZ", "PNE", "autopista"], ["PNE", "ILD", "autopista"], ["ILD", "SEU", c], ["SEU", "ELT", m]]
+    g["routes"].append({"id": "R_AD_SKI", "name": "Esquí en Andorra (Madrid … Zaragoza … Lleida … El Tarter, ida y vuelta)",
+                        "legs": ski + [[b, a, t] for a, b, t in reversed(ski)], "days": {"ES": 5, "AD": 5}})
 
     # ---------- Seguridad (MAEC) ----------
     g["safety"].update({

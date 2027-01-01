@@ -37,7 +37,7 @@ test('cada ruta base, cargada en Ruta, cuadra: sin aviso y con tantos días por 
 
 test('las rutas de invierno y las largas conservan sus días por país con el Xeito', async () => {
   fresh();
-  for (const id of ['R_AL_SUR', 'R_AL_KOR', 'R_ME_INV', 'R_HR_SUR', 'R_ADR_NAV', 'R_MA', 'R_US', 'R_CA', 'R_MX']) {
+  for (const id of ['R_AL_SUR', 'R_AL_KOR', 'R_ME_INV', 'R_HR_SUR', 'R_ADR_NAV', 'R_AD_SKI', 'R_MA', 'R_US', 'R_CA', 'R_MX']) {
     await load(id);
     const r = DB.routes.find(x => x.id === id);
     for (const [c, d] of Object.entries(r.days)) assert.equal(scn().days[c], d, `${id}: ${c}`);
