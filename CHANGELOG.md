@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.368.1 · 2027-01-01
+- Al cambiar de ruta, «Apuntar gasto», Gastos, el historial de Mantenimiento y la calculadora de cambio proponen el país de salida y la moneda de la ruta nueva, no los del viaje anterior. (PR 307)
+- Un gasto ya apuntado se puede corregir entero: en Gastos › Apuntes, «✎ Editar» cambia el importe, la moneda, el país, la partida, la fecha, el pago y la nota. (PR 307)
+- Al elegir el país de un gasto, los de tu ruta salen los primeros y se propone su moneda. (PR 307)
+
 ## 2.368.0 · 2027-01-01
 - Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
 
