@@ -1,35 +1,41 @@
 // «＋ Nueva ruta» (Manu 2027-01-01: «hay que simplificar la creación de una ruta nueva»): una sola forma de empezar una
-// ruta, en Ruta y en Escenarios. Dos caminos: con tus paradas (la app pregunta de dónde sales y a dónde vas, y pone sola
-// el nombre y los días por país) o desde una de las rutas que trae la app. La ruta que tenías no se toca.
+// ruta, en Ruta y en Escenarios. Tres botones (Manu 2027-01-01): una vacía (la app pregunta de dónde sales y a dónde vas, y
+// pone sola el nombre y los días por país), una copia de la actual o una de las que trae la app. La que tenías no se toca.
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {S, DB, scn, newScenario} from './model.js';
 import {options} from './components.js';
 import {on, commit, render} from './events.js';
 import {canAdd, LIMITS} from './apoyo.js';
+import {allowAdd} from './apoyoui.js';
 import {applyRoute, autoRoute} from './route.js';
 import {setVisitOpen} from './fold.js';
 import {act} from './stats.js';
-import {$} from './util.js';
+import {$, uid, toast} from './util.js';
 
-/** ¿Está abierta la tarjeta «Nueva ruta» en Ruta? Y la ruta ya hecha elegida en ella: se conserva si la pantalla se repinta. */
-let open = false, pick = '';
+/** ¿Está abierta la tarjeta «Nueva ruta» en Ruta? ¿Y su lista de rutas ya hechas? Y la elegida en ella: se conserva si la pantalla se repinta. */
+let open = false, list = false, pick = '';
 /** Cierra la tarjeta (al salir de Ruta). */
-export const closeNewRoute = () => { open = false; pick = ''; };
+export const closeNewRoute = () => { open = false; list = false; pick = ''; };
 
 /** Botón «＋ Nueva ruta»; '' con la tarjeta ya abierta. */
 export const newRouteBtn = () => open ? '' : html`<button class="pri" data-act="newRoute">＋ ${t('newr.t')}</button>`;
 
-/** Tarjeta con los dos caminos, arriba en Ruta; '' si no se ha pulsado el botón. */
+/** Tarjeta con los tres caminos, arriba en Ruta; '' si no se ha pulsado el botón. */
 export function newRouteCard() {
   if (!open) return '';
+  const room = canAdd('escenarios', S.scenarios.length); // sin sitio, la nueva sustituye a la actual: no hay copia que valga
   return html`<div class="card welcome newr" id="newr"><h3>${t('newr.t')}</h3>
-    <p class="small muted">${canAdd('escenarios', S.scenarios.length) ? t('newr.keep', {name: scn().name}) : t('newr.full', {n: LIMITS.escenarios, name: scn().name})}</p>
-    <div class="row"><button class="pri" data-act="newRouteMine">${t('newr.mine')}</button></div>
-    <label for="newrBase">${t('newr.base')}</label>
-    <select id="newrBase" data-ch="newrBase">${options(DB.routes.map(r => [r.id, r.name]), pick)}</select>
-    <div class="row"><button data-act="newRouteBase">${t('newr.use')}</button><button data-act="newRouteClose">${t('u.cancel')}</button></div></div>`;
+    <p class="small muted">${room ? t('newr.keep', {name: scn().name}) : t('newr.full', {n: LIMITS.escenarios, name: scn().name})}</p>
+    ${choice('newRouteEmpty', t('newr.empty'), t('newr.empty.d'))}
+    ${room ? choice('scnDup', t('scn.dup'), t('newr.copy.d', {name: scn().name})) : ''}
+    ${choice('newRouteList', t('newr.base'), t('newr.base.d'), html`aria-expanded="${String(list)}"`)}
+    ${list ? html`<div class="row"><select id="newrBase" data-ch="newrBase" aria-label="${t('newr.base')}">${options(DB.routes.map(r => [r.id, r.name]), pick)}</select>
+      <button class="pri" data-act="newRouteBase">${t('newr.use')}</button></div>` : ''}
+    <div class="row"><button data-act="newRouteClose">${t('u.cancel')}</button></div></div>`;
 }
+/** Un camino de la tarjeta: botón ancho con su nombre y, debajo, una línea que dice qué hace. */
+const choice = (act, name, what, attr = '') => html`<button class="choice" data-act="${act}" ${attr}><b>${name}</b><span class="small muted">${what}</span></button>`;
 
 /** La ruta base que sigue tal cual entre las tuyas: ni sus paradas, noches y días (fit), ni su nombre, notas o motor han cambiado. */
 const untouched = r => r && S.scenarios.find(x => x.base === r.id && x.fit != null && x.name === r.name && !x.notes && !x.engine && !x.avoid);
@@ -58,7 +64,8 @@ on('click', 'newRoute', () => {
 });
 on('click', 'newRouteClose', () => { closeNewRoute(); render(); });
 on('change', 'newrBase', el => { pick = el.value; });
-on('click', 'newRouteMine', async () => {
+on('click', 'newRouteList', () => { list = !list; render(); $(list ? '#newrBase' : '[data-act=newRouteList]')?.focus(); }); // i18n: no (selector)
+on('click', 'newRouteEmpty', async () => {
   if (!mayReplace()) return;
   startRoute(); closeNewRoute();
   setVisitOpen('ruta.paradas', true); // «Paradas» sigue abierto al aparecer los demás bloques
@@ -70,4 +77,14 @@ on('click', 'newRouteBase', () => {
   if (!untouched(r) && !mayReplace()) return;
   startRoute(r); closeNewRoute();
   return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
+});
+// «Copiar la actual», aquí y en Escenarios: se pasa a la copia, con su propio nombre
+on('click', 'scnDup', () => {
+  if (!allowAdd('escenarios', S.scenarios.length)) return;
+  const c = structuredClone(scn());
+  Object.assign(c, {id: uid(), name: t('scn.copy', {name: c.name})}); delete c.autoName;
+  S.scenarios.push(c); S.active = c.id;
+  closeNewRoute();
+  toast(t('newr.copied', {name: c.name}));
+  return commit();
 });
