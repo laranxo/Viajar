@@ -173,7 +173,7 @@ aquí** en su grupo.
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
 | `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
-| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): vacía, copia de la actual o una ya hecha; la usa también el primer uso. |
+| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): vacía, copia de la actual o una ya hecha; la usa también el primer uso. «Mis rutas» (Ruta): las guardadas, con sus km y días, para cambiar de una a otra. |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15) y evita que Leaflet repinte un mapa ya quitado. |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |

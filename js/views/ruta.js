@@ -14,7 +14,7 @@ import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfoui.js';
 import {hadLegs} from '../route.js';
-import {newRouteBtn, newRouteCard, closeNewRoute} from '../newrouteui.js';
+import {newRouteBtn, newRouteCard, myRoutesBtn, myRoutesCard, closeNewRoute} from '../newrouteui.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
 import {limitsView} from '../limitsui.js';
@@ -119,10 +119,11 @@ function stagesView(R) {
 export function view() {
   const sc = scn(), R = compute(sc), started = sc.legs.length > 0; // con salida y llegada ya hay ruta que calcular
   return html`<h1>${t('nav.tab.ruta')}</h1>
-  ${newRouteCard()}
+  ${newRouteCard()}${myRoutesCard()}
   <div class="card row">
     <div class="wide-field"><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}"></div>
     ${newRouteBtn()}
+    ${myRoutesBtn()}
     <a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a>
     ${hq('ruta.nombre', true)}
   </div>
@@ -143,7 +144,7 @@ const routeDetail = (sc, R) => html`${reliefView(R)}
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
     <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
   ${sc.autoDays ? html`<p class="small muted">${t('ruta.days.auto')}</p>` : ''}`;
-/** Al salir de Ruta: «Nueva ruta» a medias se cierra. */
+/** Al salir de Ruta: «Nueva ruta» y «Mis rutas» se cierran. */
 export function leave() { closeNewRoute(); }
 
 on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return commit(); });

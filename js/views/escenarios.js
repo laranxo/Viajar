@@ -38,7 +38,6 @@ export function view() {
   ${bars(sensitivity(base.s).map(x => ({label: x.lab, v: x.d, text: '+' + eur(x.d)})))}`;
 }
 
-on('click', 'scnUse', el => { S.active = el.dataset.id; return commit(); });
 on('click', 'scnDel', el => {
   if (S.scenarios.length < 2) return toast(t('scn.keepOne'));
   if (!sure(S.scenarios.find(x => x.id === el.dataset.id)?.name)) return;
