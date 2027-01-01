@@ -6,7 +6,7 @@ import {hq} from './helpitems.js';
 import {S} from './model.js';
 import {LAND_RULES, LAND_SRC} from './land.js';
 import {updateLand} from './osmnet.js';
-import {fdate, toast, here, esc} from './util.js';
+import {fdate, toast, locate, esc} from './util.js';
 import {link} from './components.js';
 import {on, commit} from './events.js';
 import {localizeDom} from './units.js';
@@ -26,7 +26,7 @@ export function landResult(L) {
 
 /** Bloque de En ruta: «¿Puedo dormir aquí?» para donde estás, con el último resultado guardado. */
 export const landView = () => html`<h2 id="er-land">🏕 ${t('land.title')} ${hq('enruta.terreno')}</h2>
-  <div class="btns"><button class="sm" data-act="landHere">📍 ${t('land.here')}</button></div>
+  <div class="btns"><button class="sm" data-act="landHere">📍 ${t('stops.hereBtn')}</button></div>
   ${landResult(S.live.land)}
   <p class="small muted">${t('land.note')}</p>`;
 
@@ -43,8 +43,8 @@ async function check(p) {
 
 on('click', 'landHere', async el => {
   el.disabled = true; el.textContent = t('land.checking');
-  const p = await here();
-  if (!p) { toast(t('stops.noGps')); return commit(); }
+  const p = await locate();
+  if (!p) return commit();
   await check(p);
   return commit();
 });

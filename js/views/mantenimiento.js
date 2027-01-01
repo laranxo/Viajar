@@ -7,10 +7,10 @@ import {S, startOf, DB, scn, journal} from '../model.js';
 import {currencies} from '../countries.js';
 import {compute} from '../calc.js';
 import {maintOdo, odoNow} from '../tripnow.js';
-import {options, field, actionBar, routeCountryOptions, rowBtns} from '../components.js';
+import {options, field, actionBar, countryOptions, rowBtns} from '../components.js';
 import {openForm} from '../formui.js';
 import {on, commit} from '../events.js';
-import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug, sure} from '../util.js';
+import {fmt, today, uid, toast, shortName, fdate, days, download, slug, sure} from '../util.js';
 import {cash} from '../money.js';
 import {PLANS, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
 import {entriesOf, daysOf, suggested} from '../journal.js';
@@ -112,7 +112,7 @@ function openLog(x, isNew = false) {
       ${field('cur', t('hoy.cur'), x.cur || L.cur, 'select', [...new Set([...currencies(), x.cur || L.cur])].map(c => [c, c]))}</div>
     <div class="row">${field('note', t('j.th.note'), x.note || '', 'long')}</div>
     ${linked ? html`<p class="small muted">${t('maint.log.inExpenses')}</p>` : html`<div class="row"><label class="btn"><input type="checkbox" data-k="toExpense" ${isNew || !x.cost ? 'checked' : ''}> ${t('maint.log.toExpense')}</label>
-      ${field('country', t('hoy.country'), null, 'opts', routeCountryOptions(L.country))}</div>`}`,
+      ${field('country', t('hoy.country'), null, 'opts', countryOptions(L.country))}</div>`}`,
   save: f => saveLog(x, f, isNew)});
 }
 /**

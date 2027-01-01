@@ -45,7 +45,7 @@ test('añadir o cambiar de vehículo no cambia las noches (solo las propone el p
   assert.deepEqual(S.settings.siteCats, VTYPES.moto.sites, 'los sitios, como antes, sí');
   assert.deepEqual(S.settings.nights, {camping: 10, libre: 90, hotel: 0}, 'la moto de un amigo para el convoy no cambia cómo duermes');
   assert.ok(!('nights' in S.vehicle), 'el vehículo nuevo no lleva noches');
-  await handler('change', 'vehSel')({value: first, dataset: {}});
+  await click('vehUse', {id: first});
   assert.equal(S.vehicleId, first);
   assert.deepEqual(S.settings.nights, {camping: 10, libre: 90, hotel: 0});
   const conf = globalThis.confirm; globalThis.confirm = () => true;

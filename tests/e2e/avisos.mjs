@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Tiempo y avisos (NWS, Canadá, EFFIS), unidades, restricciones, dónde dormir, mascotas, parques, plan de regreso y tipos de vehículo.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {assert, errors, gc, go, keepOpen, ok, page, started, W, saveWin} from './comun.mjs';
+import {assert, errors, gc, go, keepOpen, ok, page, started, W, saveWin, useVeh} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -363,7 +363,7 @@ export default async () => {
   });
 
   await ok('cambiar el tipo a moto: el combustible pasa a gasolina, y al volver a camión, a gasóleo', async () => { try {
-    await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
+    await useVeh('v1');
     assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasoleo');
     await page.selectOption('#vehType', 'moto'); await page.waitForTimeout(300);
     assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasolina');
@@ -373,9 +373,9 @@ export default async () => {
 
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
-    const n = await page.locator('#vehSel option').count();
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicles.length), n = await count();
     await page.click('[data-act=vehAdd]'); await page.selectOption(W('type'), 'moto'); await saveWin();
-    assert.equal(await page.locator('#vehSel option').count(), n + 1);
+    assert.equal(await count(), n + 1);
     assert.equal(await page.inputValue('#vehType'), 'moto');
     assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasolina');
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '20');
@@ -396,10 +396,10 @@ export default async () => {
     const hotel = await page.inputValue('input[data-ch=nights][data-k=hotel]');
     assert.notEqual(hotel, '60', 'añadir una moto no cambia cómo duermes (las noches típicas de moto son 60 % hotel)');
     await page.fill('input[data-ch=nights][data-k=hotel]', '10'); await page.press('input[data-ch=nights][data-k=hotel]', 'Tab'); await page.waitForTimeout(300);
-    await go('vehiculo'); await page.selectOption('#vehSel', {index: 0}); await page.waitForTimeout(300);
+    await useVeh(0);
     await go('presupuesto');
     assert.equal(await page.inputValue('input[data-ch=nights][data-k=hotel]'), '10', 'cambiar de vehículo no cambia cómo duermes');
-    await go('vehiculo'); await page.selectOption('#vehSel', {index: n}); await page.waitForTimeout(300);
+    await useVeh(n);
     await go('mantenimiento');
     assert.match(await page.textContent('main'), /Cadena[^]*limpiar, engrasar y tensar/);
     assert.match(await page.textContent('main'), /Plan orientativo/);
@@ -422,7 +422,7 @@ export default async () => {
     await page.selectOption('#vehType', 'moto'); await page.selectOption('#vehAwd', '0'); await page.waitForTimeout(300);
     await go('combustible');
     assert.match(await page.textContent('main'), /Combustible al salir/);
-    await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
+    await useVeh('v1');
     assert.equal(await page.inputValue('#vehType'), 'camion', 'el Xeito sigue siendo camión');
   });
 
@@ -450,7 +450,7 @@ export default async () => {
     assert.match(await page.textContent('label[for=vehAwd]'), /no según el tipo/, 'el camión camper no es 4x4 salvo que lo elijas');
     assert.match(await page.textContent('main'), /Tu vehículo cuenta como camión/);
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '200');
-    await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
+    await useVeh('v1');
   });
 
   await ok('a pie: ruta a pie, sin medidas ni combustible, 20 km al día, ferri de pasajero, refugios y equipo de montaña', async () => { try {
@@ -474,7 +474,7 @@ export default async () => {
     assert.match(await page.textContent('main'), /Impermeabilizar botas y chubasquero/);
     assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de calzado y montaña/);
     assert.deepEqual(errors, []);
-  } finally { await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300); } });
+  } finally { await useVeh('v1'); } });
 
   await ok('viaje en grupo: el camper y la moto van con el Xeito; Combustible compara la autonomía de todos', async () => {
     await go('vehiculo');

@@ -6,9 +6,9 @@ import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {moreMenu, withMenu, dangerItem} from './components.js';
 import {S, save} from './model.js';
-import {on, commit, render} from './events.js';
+import {on, commit} from './events.js';
 import {showPanel} from './panel.js';
-import {esc, fmt, fdate, days, here, toast, shareText, sure} from './util.js';
+import {esc, fmt, fdate, days, locate, toast, shareText, sure} from './util.js';
 import {pointMenu, pointBtns} from './pointui.js';
 import {fix, fresh, driving} from './drive.js';
 import {speak, canSpeak} from './voice.js';
@@ -79,8 +79,8 @@ export function openAlertForm(p) {
 
 /** Crea un aviso donde estás (el GPS de Navegar si es reciente; si no, se pide uno). */
 async function alertHere() {
-  const f = fresh() ? fix : await here();
-  if (!f) return toast(t('ga.noGps'));
+  const f = fresh() ? fix : await locate();
+  if (!f) return;
   openAlertForm({lat: +(+f.lat).toFixed(5), lon: +(+f.lon).toFixed(5), name: ''});
 }
 

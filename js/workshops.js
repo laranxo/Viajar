@@ -5,7 +5,7 @@ import {html} from './html.js';
 import {t, labels} from './i18n.js';
 import {S, DB, datum, scn, place} from './model.js';
 import {cname} from './countries.js';
-import {badge, link, field, doubtNote, rel, dangerItem} from './components.js';
+import {badge, link, field, doubtNote, rel, dangerItem, countryOptions} from './components.js';
 import {openForm} from './formui.js';
 import {on, commit, commitData, render} from './events.js';
 import {uid, today, toast, fdate, telOf, fmt, esc} from './util.js';
@@ -65,19 +65,18 @@ const src = w => w.source === 'usuario' ? t('ws.mine') : html`${link(w.url, w.so
 /** País que se está viendo: el elegido o el primero de la ruta. */
 function current(b = myBrand()) {
   const {route, others} = workshopCountries(b), all = route.concat(others);
-  return {route, others, c: all.includes(sel) ? sel : all[0]};
+  return {all, c: all.includes(sel) ? sel : all[0]};
 }
 
 /** Bloque de recambios y talleres del país elegido (Mantenimiento): fichas de la base, tuyas y de OpenStreetMap. */
 export function workshopsView() {
-  const b = myBrand(), {route, others, c} = current(b);
+  const b = myBrand(), {all, c} = current(b);
   if (!c) return '';
   const sum = b && datum(`${c}.mantenimiento.${b.id}`), list = workshopsOf(c, b), osm = osmOf(c, b);
   const L = {name: t('u.name'), kind: t('veh.type'), city: t('j.x.city'), phone: t('ws.phone'), address: t('ws.address'), notes: t('exp.th.notes'), src: t('fuel.th.src')};
   const head = html`<thead><tr>${Object.values(L).map(x => html`<th>${x}</th>`)}<th></th></tr></thead>`;
   return html`<h2 id="talleres">${t('ws.title')} ${hq('mantenimiento.talleres')}</h2>
-  <div class="row tight">${route.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="wsCountry" data-c="${x}">${cname(x)}</button>`)}
-    <select data-ch="wsCountry" aria-label="${t('ws.other')}"><option value="">${t('ws.other')}…</option>${others.map(x => html`<option value="${x}" ${x === c ? 'selected' : ''}>${cname(x)}</option>`)}</select></div>
+  <div class="row tight"><select data-ch="wsCountry" aria-label="${t('hoy.country')}">${countryOptions(c, all)}</select></div>
   ${brandCard(b, c)}
   ${sum ? html`<p class="small"><b>${sum.value ?? t('ws.pending')}</b>${sum.notes ? html`. ${sum.notes}` : ''} ${sum.source ? html`<span class="muted">(${link(sum.url, sum.source_name)})</span>` : ''}</p>${doubtNote(sum)}` : ''}
   ${list.length ? html`<div class="scroll"><table class="stack">${head}<tbody>
@@ -87,12 +86,11 @@ export function workshopsView() {
       <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('u.edit')}</button>`}${
         w.source === 'usuario' ? dangerItem('wsDel', t('u.delete'), `data-id="${esc(w.id)}"`) : ''}</div></td></tr>`)}
   </tbody></table></div>` : html`<p class="muted">${t('ws.none', {c: cname(c)})}</p>`}
-  <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? t('hoy.locating') : (b ? t('ws.osmBrand', {kind: SHOP_LABELS[shopKind(S.vehicle)], b: b.name}) : t('ws.osm', {kind: SHOP_LABELS[shopKind(S.vehicle)]}))}</button><button class="sm" data-act="wsNew">${t('ws.new')}</button></div>
+  <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? t('map.searching') : (b ? t('ws.osmBrand', {kind: SHOP_LABELS[shopKind(S.vehicle)], b: b.name}) : t('ws.osm', {kind: SHOP_LABELS[shopKind(S.vehicle)]}))}</button><button class="sm" data-act="wsNew">${t('ws.new')}</button></div>
   ${osm ? html`<p class="small muted">${t('ws.osm.saved', {n: osm.items.length, kind: SHOP_LABELS[osm.kind || 'camion'], c: cname(c), date: fdate(osm.date)})}${osm.data ? ' ' + t('site.dataDate', {date: fdate(osm.data)}) : ''}${osm.total > osm.items.length ? ' ' + (osm.brand ? t('ws.osm.cutBrand', {n: fmt(osm.total)}) : t('ws.osm.cut', {n: fmt(osm.total)})) : ''}${osm.brand ? ' ' + t('ws.osm.savedBrand', {n: osm.items.filter(w => w.mark).length, b: b.name}) : ''}</p>` : ''}`;
 }
 
-on('click', 'wsCountry', el => { sel = el.dataset.c; render(); });
-on('change', 'wsCountry', el => { if (el.value) { sel = el.value; render(); } });
+on('change', 'wsCountry', el => { sel = el.value; render(); });
 /** La ventana de un taller: la misma para «＋ Taller propio» y para «✎ Editar»; uno de la base se puede volver al original. */
 function openShop(w = {}) {
   const c = w.country || current().c;

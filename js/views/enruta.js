@@ -10,7 +10,7 @@ import {compute} from '../calc.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
-import {$, fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, inputNum, hoursAgo, today} from '../util.js';
+import {fmt, toast, here, locate, haversine, fdate, month, list, days, shareText, numOrNull, inputNum, hoursAgo, today} from '../util.js';
 import {hiddenBlocks} from '../menu.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
@@ -336,7 +336,7 @@ on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dat
 /** Manda el plan (con la posición si hay GPS) y lo marca enviado: desde ahí En ruta cuenta las horas que faltan. */
 on('click', 'retSend', async () => {
   if (!S.ret.due) return toast(t('ret.needDue'));
-  const R = compute(scn()), W = whereNow(R, tripSaved()), L = R.legs[W.i], pos = await here();
+  const R = compute(scn()), W = whereNow(R, tripSaved()), L = R.legs[W.i], pos = await locate({need: false});
   const r = await shareText(retText(S.ret, {from: L?.A.name, to: L?.B.name, veh: S.vehicle.name, occ: R.occ, pos, cc: L?.A.country, cname}), t('ret.title'));
   if (r === 'cancel') return;
   if (r === 'fail') return toast(t('hoy.report.fail'));
@@ -345,7 +345,7 @@ on('click', 'retSend', async () => {
   return commit();
 });
 on('click', 'retOk', async () => {
-  const pos = await here(), place = pos ? `${pos.lat}, ${pos.lon}` : '';
+  const pos = await locate({need: false}), place = pos ? `${pos.lat}, ${pos.lon}` : '';
   const r = await shareText(okText({place}), t('ret.title'));
   if (r === 'cancel') return;
   if (r === 'fail') return toast(t('hoy.report.fail'));

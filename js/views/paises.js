@@ -7,7 +7,7 @@ import {askForum} from '../forum.js';
 import {S, DB, datum, val, place, allPlaces, baseValue, doubt, logDbChange, correctionsText, applyUserEdits} from '../model.js';
 import {cname, ccur, isHome, schengenSince} from '../countries.js';
 import {movePlace, forgetRoutes} from '../geo.js';
-import {badge, datumValue, isRate, link, field, placeOptions, options, doubtNote, aboutData, rel, rowBtns} from '../components.js';
+import {badge, datumValue, isRate, link, field, placeOptions, doubtNote, aboutData, rel, rowBtns, countryOptions} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {openForm} from '../formui.js';
 import {on, commit, commitData, render} from '../events.js';
@@ -22,13 +22,6 @@ import {brandOf, otherBrandDatum} from '../brands.js';
 import {REGION_ORDER, regionMissing} from '../regions.js';
 
 const CATEGORIES = labels('pc.cat', ['economia', 'combustible', 'visados', 'aduanas', 'seguros', 'carreteras', 'vida', 'mantenimiento']); // i18n: claves pc.cat.*
-/** Grupos del selector de país, en orden (nombre en pc.reg.*); los que no encajan van a «Añadidos por ti». */
-const REGIONS = REGION_ORDER;
-const regionOf = c => REGIONS.includes(DB.countries[c]?.region) ? DB.countries[c].region : 'usuario';
-const countrySelect = (list, sel) => html`<select data-ch="country" aria-label="${t('hoy.country')}">${REGIONS.map(r => {
-  const xs = list.filter(x => regionOf(x) === r);
-  return xs.length ? html`<optgroup label="${t(`pc.reg.${r}`)}">${options(xs.map(x => [x, cname(x)]), sel)}</optgroup>` : '';
-})}</select>`;
 /** Estado de un paso (se guarda como en la base: abierta, cerrada…) y su nombre (pc.bst.*). */
 const BORDER_IDS = ['abierta', 'restringida', 'cerrada', 'desconocida'];
 const borderState = s => BORDER_IDS.includes(s) ? t(`pc.bst.${s}`) : s;
@@ -131,7 +124,7 @@ const ownCount = c => Object.keys(S.overrides).filter(id => id.startsWith(c + '.
 
 /** Pinta Países: la ficha del país en cuatro preguntas (seguridad, entrar, conducir y dinero) y lo que añades tú. */
 export function view() {
-  const order = REGIONS, list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
+  const list = Object.keys(DB.countries).sort((a, b) => REGION_ORDER.indexOf(DB.countries[a].region) - REGION_ORDER.indexOf(DB.countries[b].region));
   // sin elegir, el primer país de destino: los de salida también se ven y se corrigen, pero no son el destino
   const c = selected && list.includes(selected) ? selected : list.find(x => !isHome(x)) || list[0];
   const nat = S.settings.nationality;
@@ -148,7 +141,7 @@ export function view() {
     return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}`
       : gaps ? missing('paises.datos', gap(cat), {title, fold: cat}) : ''; });
   return html`<h1>${t('pc.title')}</h1>
-  <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">${t('pc.add')}</button>${hq('paises.pais')}</div>
+  <div class="row"><select data-ch="country" aria-label="${t('hoy.country')}">${countryOptions(c)}</select><button class="sm" data-act="cAddOpen">${t('pc.add')}</button>${hq('paises.pais')}</div>
   ${askForum('noticias', t('pc.forum'))}
   ${DB.countries[c]?.custom ? html`<div class="warn info">${t('pc.custom')} <button class="sm" data-act="cDel" data-c="${c}">${t('pc.del')}</button></div>` : ''}
   ${correctionsLine()}
@@ -236,7 +229,7 @@ on('click', 'ferryDel', el => {
 function openBorder(b, c) {
   const own = b?.source === 'usuario';
   openForm({title: b && !own ? b.name : b ? t('pc.b.edit') : t('pc.b.add'), help: 'paises.fronteras', done: commitData, base: b && !own, reset: b && !own && undoOf(S.edit.borders, b.id), body: html`
-    ${b && !own ? '' : html`<div class="row">${b ? '' : field('b', t('pc.b.neighbour'), '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', t('pc.b.name'), b?.name || '', 'long')}</div>`}
+    ${b && !own ? '' : html`<div class="row">${b ? '' : field('b', t('pc.b.neighbour'), null, 'opts', countryOptions('', NEIGHBOURS))}${field('name', t('pc.b.name'), b?.name || '', 'long')}</div>`}
     <div class="row">${field('status', t('fuel.sup.state'), b?.status || 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), b?.notes || '', 'area')}</div>`,
   save: o => {
     if (o.name != null && !o.name.trim()) { toast(t('u.noName')); return false; }

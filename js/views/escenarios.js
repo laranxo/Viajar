@@ -24,7 +24,7 @@ const pct = (a, b) => b ? fmt((a - b) / b * 100, 1) + ' %' : '—';
 export function view() {
   const list = S.scenarios.map(s => ({s, R: compute(s)}));
   const base = list.find(x => x.s.id === S.active) || list[0];
-  return html`<h1>${t('nav.tab.escenarios')}</h1>
+  return html`<h1>${t('scn.title')}</h1>
   <div class="btns">${newRouteBtn()}<button data-act="scnDup">${t('scn.dup')}</button>${hq('escenarios.botones')}</div>
   <div>${titled('escenarios.tabla', fmt(list.length))}
   <p class="small muted">${t('scn.legend')}</p>

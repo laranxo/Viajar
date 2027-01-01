@@ -9,13 +9,14 @@ import {isFull} from './consumo.js';
 import {TERRAINS} from './defaults.js';
 import {catsOf, kindOfEntry, catName} from './cats.js';
 import {editExpense} from './expenses.js';
-import {getPhoto, delPhoto, showPhoto} from './photos.js';
-import {field, fullOptions, mapsItem, rowBtns, routeCountryOptions} from './components.js';
+import {getPhoto, putPhoto, compress, showPhoto} from './photos.js';
+import {dropPhotos} from './profiles.js';
+import {field, fullOptions, mapsItem, rowBtns, countryOptions, photoMenu} from './components.js';
 import {peopleOf} from './split.js';
-import {openForm} from './formui.js';
+import {openForm, commitTyped} from './formui.js';
 import {convText} from './fxcalc.js';
 import {routeOptions} from './tripui.js';
-import {on, commit} from './events.js';
+import {on} from './events.js';
 import {$, esc, fmt, fdate, list, toast, sure} from './util.js';
 import {paid, cash, homeCur} from './money.js';
 
@@ -30,7 +31,7 @@ export const expRow = (e, {note = false} = {}) => html`<details class="exp${e.ki
     e.liters && `${fmt(e.liters, 1)} l`, e.odo && `${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}`,
     e.cur !== 'EUR' && `${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}`].filter(Boolean).join(' · ')}</p>
   ${e.notes ? html`<p>${e.notes}</p>` : ''}
-  ${rowBtns('expEdit', e.id, 'expDel', html`${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}">📷 ${t('exp.seePhoto')}</button>` : ''}${e.lat != null ? mapsItem(e) : ''}`)}</details>`;
+  ${rowBtns('expEdit', e.id, 'expDel', html`${photoMenu({act: 'expPhoto', id: `ep_${e.id}`, key: e.id, text: t('hoy.ticket'), has: !!e.photo, see: 'photoSee', del: 'expPhotoDel'})}${e.lat != null ? mapsItem(e) : ''}`)}</details>`;
 
 /** La ventana de un apunte: lo mismo que al apuntarlo, relleno. Con su país y su moneda, aunque ya no estén en la ruta. */
 function form(e) {
@@ -44,7 +45,7 @@ function form(e) {
     <div class="convline"><span class="small" data-conv="out" aria-live="polite">${convText({amount: e.amount, cur: e.cur, rate: e.rate, country: e.country})}</span></div>
     <div class="row">
       ${field('cat', t('hoy.th.cat'), e.cat, 'select', Object.entries(cats), 'data-ch="expCat"')}${field('date', t('hoy.date'), e.date, 'date')}
-      ${field('country', t('hoy.country'), null, 'opts', html`${e.country ? '' : html`<option value="">—</option>`}${routeCountryOptions(e.country)}`, 'data-ch="conv" data-conv="country"')}
+      ${field('country', t('hoy.country'), null, 'opts', html`${e.country ? '' : html`<option value="">—</option>`}${countryOptions(e.country)}`, 'data-ch="conv" data-conv="country"')}
       ${field('pay', t('hoy.pay'), e.pay || '', 'select', [['', '—'], ...Object.entries(PAY)])}
     </div>
     <div class="row" id="expFuel" ${fuel ? '' : 'hidden'}>${field('liters', t('hoy.liters'), e.liters)}
@@ -75,7 +76,19 @@ export function openExpense(id) {
 }
 on('click', 'expEdit', el => openExpense(el.dataset.id));
 on('change', 'expCat', el => { $('#expFuel').hidden = el.value !== FUEL_CAT; });
-on('click', 'expDel', async el => { if (!sure()) return; S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
+on('click', 'expDel', async el => { if (!sure()) return; S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await dropPhotos([el.dataset.id]); return commitTyped(); });
+/** El ticket de un apunte ya guardado: ponerlo, cambiarlo o borrarlo cuando quieras. */
+on('change', 'expPhoto', async el => {
+  const e = S.expenses.find(x => x.id === el.dataset.id), f = el.files[0]; if (!e || !f) return;
+  try { await putPhoto(e.id, await compress(f)); } catch { return toast(t('doc.photo.fail')); }
+  e.photo = true; toast(t('doc.photo.saved'));
+  return commitTyped();
+});
+on('click', 'expPhotoDel', async el => {
+  const e = S.expenses.find(x => x.id === el.dataset.id); if (!e || !sure()) return;
+  e.photo = false; await dropPhotos([e.id]);
+  return commitTyped();
+});
 on('click', 'photoSee', async el => {
   const p = await getPhoto(el.dataset.id), e = S.expenses.find(x => x.id === el.dataset.id);
   if (p) showPhoto(p, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`); else toast(t('doc.photo.none'));

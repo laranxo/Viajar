@@ -12,10 +12,10 @@ import {expenseCats, incomeCats, kindOfCat, catName} from './cats.js';
 import {catsLink} from './catsui.js';
 import {addExpense, tripNow} from './expenses.js';
 import {peopleOf, lastPayer} from './split.js';
-import {compress} from './photos.js';
-import {options, routeCountryOptions, fullOptions, NUM_INPUT} from './components.js';
+import {compress, showPhoto} from './photos.js';
+import {options, countryOptions, fullOptions, photoMenu, NUM_INPUT} from './components.js';
 import {on, commit} from './events.js';
-import {$, fmt, fdate, today, toast, here, toNum} from './util.js';
+import {$, fmt, fdate, today, toast, locate, toNum, sure} from './util.js';
 
 /** Foto del próximo ticket (se guarda con el apunte) y pantalla donde se eligió: la de Hoy no pasa a un apunte de Gastos. */
 let photo = null, photoAt = '';
@@ -55,7 +55,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     </div>
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span></div>
     <p class="small muted" id="q_def">${defText(dated && date, country, people.length > 1 && lastPayer(entriesOf(J.id), people))}</p>
-    <label class="chk small"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label>
+    <label class="chk small"><input type="checkbox" id="q_loc"> 📍 ${t('stops.hereBtn')}</label>
     <p class="small muted">${t('hoy.tapCat')}</p>
     <div id="q_fuel" class="fuelbox" hidden>
       <p class="small">${t('hoy.fuelHint')}</p>
@@ -73,10 +73,10 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     ${cats ? html`<div class="row tight">${catsLink()}</div>` : ''}
     ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
-    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden></div>
+    <div class="btns">${ticket()}</div>
     <div class="row">
       ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" value="${date}"></div>` : ''}
-      <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${routeCountryOptions(country)}</select></div>
+      <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
       <div><label for="q_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
@@ -93,11 +93,18 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
 const syncDef = () => { const d = $('#q_date'); $('#q_def').textContent = defText(d && (d.value || today()), $('#q_c').value, $('#q_by')?.value); };
 globalThis.document?.addEventListener?.('change', e => { if (e.target.closest?.('#qf')) syncDef(); });
 
+/** El botón del ticket del apunte que aún no está guardado: cámara o galería y, si ya hay, verla o borrarla. */
+const ticket = () => photoMenu({act: 'hoyPhoto', id: 'q_photo', text: t('hoy.ticket'), has: !!myPhoto(), see: 'hoyPhotoSee', del: 'hoyPhotoDel', cls: 'q-ph'}); // i18n: no (clase)
+const showTicket = () => { const el = $('#qf .q-ph'); if (el) el.outerHTML = String(ticket()); syncDef(); }; // i18n: no (selector)
+on('click', 'hoyPhotoSee', () => showPhoto(myPhoto(), t('hoy.ticket')));
+on('click', 'hoyPhotoDel', () => { if (!sure()) return; photo = null; showTicket(); });
 // sin repintar: se perdería lo ya escrito (importe, nota, la fecha de Gastos…); solo se marca el botón con ✓
 on('change', 'hoyPhoto', async el => {
   const f = el.files[0]; if (!f) return;
-  try { photo = await compress(f); photoAt = screenHash(); toast(t('hoy.photoOk')); const lb = $('label[for=q_photo]'); if (lb) lb.textContent = `📷 ${t('hoy.ticket')} ✓`; syncDef(); } catch { toast(t('doc.photo.fail')); }
+  try { photo = await compress(f); photoAt = screenHash(); toast(t('hoy.photoOk')); showTicket(); } catch { toast(t('doc.photo.fail')); }
 });
+/** ¿Se está guardando un apunte? (con «📍 Donde estoy» puede tardar unos segundos). */
+let saving = false;
 on('submit', 'quick', async (form, e) => {
   const cat = e.submitter?.value, box = $('#q_fuel');
   if (!cat) return toast(t('hoy.needCat'));
@@ -113,9 +120,9 @@ on('submit', 'quick', async (form, e) => {
     rate: toNum($('#q_rate').value) || null, odo, sleep,
     ...(fuel ? {liters: toNum($('#q_l').value) || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value} : {}),
     pay: $('#q_pay').value, notes: $('#q_n').value.trim(), ...payerOf('q')};
-  const pos = loc ? await here() : null;
-  if (loc && !pos) toast(t('hoy.locFail'));
-  await addExpense({...x, pos}, img);
+  if (saving) return; // esperando al GPS: otro toque no lo apunta dos veces
+  saving = true;
+  try { await addExpense({...x, pos: loc ? await locate({timeout: 10000}) : null}, img); } finally { saving = false; }
   photo = null;
   const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
   toast((kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v)) + ($('#q_dodo') && (odo || sleep) ? ' ' + t('exp.toDiary') : ''));

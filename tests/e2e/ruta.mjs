@@ -55,15 +55,15 @@ export default async () => {
     const active = () => page.evaluate(async () => { const M = await import('./js/model.js'); return {id: M.S.active, sel: document.querySelector('#scnSel').value}; });
     await go('ruta');
     const was = (await active()).id;
-    await page.click('main [data-act=myRoutes]'); await page.waitForSelector('#mine');
+    await page.click('main [data-act=mine]'); await page.waitForSelector('#mine');
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-current')), 'true');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar');
     const b = page.locator('#mine [data-act=scnUse]').first(), id = await b.getAttribute('data-id');
     await b.click(); await page.waitForSelector('#mine', {state: 'detached'});
     assert.notEqual(id, was); assert.deepEqual(await active(), {id, sel: id});
-    await page.click('main [data-act=myRoutes]'); await page.click(`#mine [data-id="${was}"]`); await page.waitForSelector('#mine', {state: 'detached'});
+    await page.click('main [data-act=mine]'); await page.click(`#mine [data-id="${was}"]`); await page.waitForSelector('#mine', {state: 'detached'});
     assert.equal((await active()).id, was);
-    await page.click('main [data-act=myRoutes]'); await page.click('#mine a[href="#escenarios"]'); await page.waitForSelector('table.cmp', {state: 'attached'});
+    await page.click('main [data-act=mine]'); await page.click('#mine a[href="#escenarios"]'); await page.waitForSelector('table.cmp', {state: 'attached'});
     await go('panel');
     assert.deepEqual(errors, []);
   });

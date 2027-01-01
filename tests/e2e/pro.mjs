@@ -76,7 +76,7 @@ export default async () => {
     // encendida (solo en la prueba): no deja pasar de 2 y avisa, sin borrar los que ya hay
     await page.evaluate(async () => (await import('./js/apoyo.js')).setProOn(true));
     await pick('[data-act=scnDup]'); await page.waitForTimeout(200);
-    assert.match(await page.textContent('#toast'), /versión gratis permite 2 escenarios/);
+    assert.match(await page.textContent('#toast'), /versión gratis permite 2 rutas/);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 2, 'no se quita ninguno');
     await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(false); const m = await import('./js/model.js'); m.S.scenarios.splice(-2); m.S.active = m.S.scenarios[0].id; });
   });

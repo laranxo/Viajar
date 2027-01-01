@@ -10,7 +10,7 @@ import {TERRAINS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
-import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
+import {fmt, fdate, hoursAgo, locate, hm, mapLink, shareText, toast, toNum} from './util.js';
 import {getPhoto, isImage} from './photos.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
 import {link, NUM_INPUT, moreMenu} from './components.js';
@@ -583,8 +583,8 @@ globalThis.addEventListener?.('keydown', e => {
   odoSet(k === 'zero' ? odoReset : o => odoAdjust(o, k === 'up' ? 1 : -1));
 });
 on('click', 'driveShare', async () => {
-  const p = fresh() ? fix : await here();
-  if (!p) return toast(t('drv.share.noGps'));
+  const p = fresh() ? fix : await locate();
+  if (!p) return;
   const lat = (+p.lat).toFixed(5), lon = (+p.lon).toFixed(5);
   await shareText(t('drv.share.text', {lat, lon, url: mapLink({lat, lon})}), t('drv.share'));
 });

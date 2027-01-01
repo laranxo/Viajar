@@ -34,7 +34,7 @@ aquí** en su grupo.
 
 | Módulo | Qué hace |
 |---|---|
-| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado): carga y guardado, datos con fuente (`datum`, `val`, `doubt`), lugares, diarios y escenarios. |
+| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado): carga y guardado, datos con fuente (`datum`, `val`, `doubt`), lugares, diarios y rutas (en el código, `scenarios`). |
 | `js/defaults.js` | Valores de serie: `TERRAINS`, `CATS`, el vehículo de ejemplo (`defaultVehicle`, `typedVehicle`), `defaultSettings` y `emptyState`. |
 | `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
 | `js/valid.js` | Reglas de los campos numéricos (sin DOM), reparación de valores imposibles y `safeIds` (ids que llegan de fuera, sin caracteres de HTML). |
@@ -176,7 +176,8 @@ aquí** en su grupo.
 | `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
 | `js/routeformui.js` | Pantalla «Nueva ruta», igual para los tres botones: borrador con nombre, salida y llegada, paradas, fecha y días, y «Crear ruta». |
 | `js/tripui.js` | Cada ruta, un viaje: aviso al cambiar de ruta y pregunta «¿De qué ruta son estos apuntes?» para el diario de antes. |
-| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y Escenarios): los tres botones (vacía, copia de la actual o una ya hecha); la usa también el primer uso. «Mis rutas» (Ruta): las guardadas, con sus km y días, para cambiar de una a otra. |
+| `js/mineui.js` | «Mis rutas», «Mis vehículos» y «Mis diarios»: el botón y la lista para elegir cuál se usa, iguales en las tres pantallas. |
+| `js/newrouteui.js` | «＋ Nueva ruta» (Ruta y «Comparar rutas»): los tres botones (vacía, copia de la actual o una ya hecha); la usa también el primer uso. «Mis rutas» (Ruta): las guardadas, con sus km y días, para cambiar de una a otra. |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15) y evita que Leaflet repinte un mapa ya quitado. |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |
@@ -190,9 +191,9 @@ aquí** en su grupo.
 | `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
 | `js/driveui.js` | Pantalla del modo conducción (con o sin mapa, `driveMap()`; aviso de que el GPS se para con la pantalla apagada) con los datos elegidos en su orden (llegada con luz, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. Los cálculos, en `js/driveplan.js`. |
 | `js/speedlimits.js` | Límites de velocidad genéricos por país y clase de vehículo con su fuente oficial (Comisión Europea, GOV.UK); sin dato donde no hay fuente (`SPEED`, `speedClass()`, `speedLimits()`). |
-| `js/tripexport.js` | Ruta del escenario en GPX (OsmAnd) y KML (Organic Maps) con paradas, ferris, repostajes, noches, ★ Mis sitios, restricciones y fronteras por grupos (D-07). |
-| `js/trippack.js` | «📦 Paquete del viaje»: el escenario (paradas con coordenadas, tramos, días) y las pistas que se ven, sin nada personal, y su lectura limpia. Sin DOM. |
-| `js/trippackui.js` | Botones «📦 Guardar paquete del viaje» y «Abrir paquete» en Mapa: lo abre como escenario nuevo. |
+| `js/tripexport.js` | Tu ruta en GPX (OsmAnd) y KML (Organic Maps) con paradas, ferris, repostajes, noches, ★ Mis sitios, restricciones y fronteras por grupos (D-07). |
+| `js/trippack.js` | «📦 Paquete del viaje»: la ruta (paradas con coordenadas, tramos, días) y las pistas que se ven, sin nada personal, y su lectura limpia. Sin DOM. |
+| `js/trippackui.js` | Botones «📦 Guardar paquete del viaje» y «Abrir paquete» en Mapa: lo abre como ruta nueva. |
 | `js/ice.js` | Ficha de emergencia (ICE, D-04): campos, líneas con contenido e imagen para la pantalla de bloqueo. |
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
@@ -220,12 +221,12 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 
 | Pantalla | Qué es |
 |---|---|
-| `js/views/panel.js` | (Ruta) Resumen del escenario activo, mapa esquemático y avisos. |
+| `js/views/panel.js` | (Ruta) Resumen de la ruta en uso, mapa esquemático y avisos. |
 | `js/views/mapa.js` | (Ruta) La única pantalla con mapa interactivo: ✏️ Planificar (capas, buscador, paradas, sitios, mapas sin conexión y pistas GPX con color, ocultar e invertir; a pantalla completa con hoja de pestañas) y 🧭 Navegar (el modo conducción con tu posición en el mapa). «Mapas y pistas» va en `js/mapsui.js` y los fondos y capas en `js/mapdefs.js`. |
 | `js/views/ruta.js` | (Ruta) Paradas y tramos, relieve, etapas por días y días por país. |
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
-| `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
-| `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
+| `js/views/escenarios.js` | (Ruta) «Comparar rutas»: las guardadas, lado a lado, y las variables con más impacto. |
+| `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: la ruta entera para leer, imprimir o guardar en PDF. |
 | `js/views/guardar.js` | (Ajustes, sin pestaña: botón arriba de Ajustes) Guardar y compartir: copia, otro móvil, enviar el viaje y abrir cualquier archivo. |
 | `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |

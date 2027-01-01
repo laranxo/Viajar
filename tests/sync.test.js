@@ -262,3 +262,16 @@ test('un lugar tuyo que el otro borró se queda si aquí lo usa una ruta; si no,
   send(A, B);
   assert.deepEqual(B.st.customPlaces.map(p => p.id), ['U_1']);
 });
+
+test('el ticket de un gasto y la foto de un papel son de cada móvil: borrarlos en uno no los quita en el otro', () => {
+  const A = phone('Ana'), B = phone('Bea'), photos = st => [st.expenses.find(e => e.id === 'a1').photo, st.docs.find(d => d.id === 'd1').photo];
+  A.st.docs = [{id: 'd1', name: 'Pasaporte', photo: true}]; B.st.docs = [];
+  A.st.expenses.push(exp('a1', {photo: true}));
+  send(A, B); send(B, A); send(A, B);
+  assert.deepEqual(photos(B.st).map(Boolean), [false, false], 'la imagen no viaja: no dice que la hay');
+  assert.deepEqual(photos(A.st), [true, true]);
+  B.st.expenses.find(e => e.id === 'a1').photo = false; B.st.docs[0].photo = false; B.st.docs[0].name = 'Pasaporte de Ana';
+  send(B, A);
+  assert.deepEqual(photos(A.st), [true, true], 'sigue en el móvil que la tiene');
+  assert.equal(A.st.docs[0].name, 'Pasaporte de Ana');
+});

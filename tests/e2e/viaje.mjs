@@ -119,16 +119,65 @@ export default async () => {
     await page.click('[data-act=jNew]'); await page.fill(W('name'), 'Diario E2E'); await saveWin();
     const jid = await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.days.push({id: 'jdE2E', journal: S.journalId, date: '2031-05-01', country: 'ES'}); return S.journalId; });
     page.once('dialog', d => d.accept());
-    await page.click('[data-act=jDel]'); await page.waitForTimeout(300);
+    await pick('[data-act=jDel]'); await page.waitForTimeout(300);
     const after = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {j: S.journalId, has: S.journals.length, day: S.days.some(d => d.id === 'jdE2E')}; });
     assert.notEqual(after.j, jid); assert.equal(after.day, false, 'sus días se van con él');
     assert.ok(after.has >= 1);
   });
 
+  await ok('«Mis vehículos» y «Mis diarios», como «Mis rutas»: una lista con su resumen; tocar uno lo usa', async () => {
+    await go('vehiculo');
+    const was = await page.evaluate(async () => { const M = await import('./js/model.js'), was = [M.S.vehicleId, M.S.journalId], j = M.journal();
+      M.S.vehicles.push({...structuredClone(M.S.vehicle), id: 'vLista', name: 'Coche de la lista', type: 'coche'});
+      M.S.journals.push({...structuredClone(j), id: 'jLista', name: 'Diario de la lista'}); await M.save(); (await import('./js/events.js')).render(); return was; });
+    for (const [tab, act, id, name] of [['vehiculo', 'vehUse', 'vLista', 'Coche de la lista'], ['diario', 'jUse', 'jLista', 'Diario de la lista']]) {
+      await go(tab); await page.click('main [data-act=mine]'); await page.waitForSelector('#mine');
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-current')), 'true');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar');
+      await page.click('#mine .row [data-act=mineClose]'); await page.waitForSelector('#mine', {state: 'detached'});
+      await page.click('main [data-act=mine]');
+      const b = page.locator(`#mine [data-act=${act}][data-id="${id}"]`);
+      assert.match(await b.textContent(), new RegExp(name)); await b.click();
+      await page.waitForSelector('#mine', {state: 'detached'});
+      assert.equal(await page.textContent('main .inuse'), name);
+    }
+    assert.deepEqual(await page.evaluate(async () => { const {S} = await import('./js/model.js'); return [S.vehicleId, S.journalId]; }), ['vLista', 'jLista']);
+    await page.evaluate(async ([v, j]) => { const M = await import('./js/model.js');
+      M.useJournal(j); M.useVehicle(v); M.S.vehicles = M.S.vehicles.filter(x => x.id !== 'vLista'); M.S.journals = M.S.journals.filter(x => x.id !== 'jLista'); await M.save(); (await import('./js/events.js')).render(); }, was);
+  });
+
+  await ok('fotos: en un gasto y un documento ya guardados se añade, se ve, se cambia y se borra después', async () => {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const big = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d'); for (let i = 0; i < 200; i++) { g.fillStyle = `hsl(${i * 37} 80% 50%)`; g.fillRect(i, 0, 1, 200); } return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+    await go('papeles'); // aquí se rellenan los documentos de serie
+    await page.evaluate(async () => { const {S, journal, save} = await import('./js/model.js');
+      S.expenses.push({id: 'eFoto', journal: journal().id, date: '2031-06-01', cat: 'comida', amount: 5, cur: 'EUR', eur: 5, country: 'ES'}); (S.docs ??= []).push({id: 'dFoto', type: 'otro', name: 'Con foto'}); await save(); });
+    const photoOf = (list, id) => page.evaluate(async ([l, i]) => (await import('./js/model.js')).S[l].find(x => x.id === i).photo || '', [list, id]);
+    for (const [tab, list, id, field, see, del] of [['gastos', 'expenses', 'eFoto', 'ep_eFoto', 'photoSee', 'expPhotoDel'], ['papeles', 'docs', 'dFoto', 'dp_dFoto', 'docPhotoSee', 'docPhotoDel']]) {
+      await go('panel'); await go(tab);
+      assert.equal(await page.locator(`[data-act=${see}][data-id="${id}"]`).count(), 0, 'sin foto no hay nada que ver');
+      await page.setInputFiles(`#${field}_cam`, {name: 'a.png', mimeType: 'image/png', buffer: png});
+      await page.waitForSelector(`[data-act=${see}][data-id="${id}"]`, {state: 'attached'});
+      assert.ok(await photoOf(list, id));
+      const key = list === 'docs' ? 'doc_' + id : id, size = k => page.evaluate(async k => (await (await import('./js/photos.js')).getPhoto(k))?.size || 0, k), sizeA = await size(key); assert.ok(sizeA);
+      await page.setInputFiles(`#${field}`, {name: 'b.png', mimeType: 'image/png', buffer: big});
+      // cambiarla: se guarda con la misma clave, así que se mira que lo guardado sea otra imagen
+      await until(async ([k, n]) => { const b = await (await import('./js/photos.js')).getPhoto(k); return b && b.size !== n; }, [key, sizeA]);
+      assert.ok(await photoOf(list, id));
+      const open = () => page.evaluate(s => { for (let d = document.querySelector(s)?.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }, `[data-act=${del}][data-id="${id}"]`);
+      await open(); page.once('dialog', d => d.accept()); await page.click(`[data-act=${del}][data-id="${id}"]`);
+      await page.waitForSelector(`[data-act=${see}][data-id="${id}"]`, {state: 'detached'});
+      assert.equal(await photoOf(list, id), '');
+    }
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.expenses = S.expenses.filter(e => e.id !== 'eFoto'); S.docs = S.docs.filter(d => d.id !== 'dFoto'); await save(); (await import('./js/events.js')).render(); });
+  });
+
   await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC; Reino Unido por la izquierda y con ETA; tasa suiza de pesados', async () => {
     await go('paises');
     const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
-    assert.deepEqual(groups.slice(0, 7), ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Resto de Europa (fuera de la UE)', 'Europa del Este (fuera de la UE)', 'Balcanes (fuera de la UE)', 'Turquía']);
+    assert.equal(groups[0], 'De tu ruta');
+    const zones = ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Resto de Europa (fuera de la UE)', 'Europa del Este (fuera de la UE)', 'Balcanes (fuera de la UE)', 'Turquía']; // una zona entera en la ruta no se repite
+    assert.deepEqual(groups.filter(g => zones.includes(g)), zones.filter(z => groups.includes(z)), 'en su orden'); assert.ok(groups.length > 5);
     await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);

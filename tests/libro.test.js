@@ -173,7 +173,7 @@ test('Hoy: hasta 6 fotos por día, cada una con ver y quitar, y el texto largo d
   assert.match(v, /<img data-ph="dia_a" alt="">/);
   assert.match(v, /data-act="dayPhotoDel" data-id="dia_a"/);
   assert.match(v, /data-act="dayPhotoSee" data-id="dia_a"/);
-  assert.match(v, /<input type="file" id="h_photo" accept="image\/\*" multiple data-ch="dayPhoto" hidden>/);
+  assert.match(v, /<input type="file" id="h_photo" accept="image\/\*" multiple data-ch="dayPhoto" data-id="" hidden>/);
   assert.match(v, /<textarea id="h_n" rows="3" maxlength="4000">Llegada a Tánger\.\nCena en el puerto\.<\/textarea>/);
   assert.match(v, /data-hq="hoy\.fotos"/);
   S.days[0].photos = Array.from({length: DAY_MAX}, (_, i) => 'dia_' + i);

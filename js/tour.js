@@ -71,7 +71,7 @@ export const TUTORIALS = {
     ['enruta', '.kpis']
   ]),
   diario: tour('diario', [
-    ['diario', '#j_sel'],
+    ['diario', '[data-act=jNew]'],
     ['diario', '[data-act=dayEdit]'],
     ['diario', '.chart-cfg'],
     ['diario', '[data-act=jXlsx]']

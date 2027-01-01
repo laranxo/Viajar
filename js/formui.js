@@ -64,6 +64,8 @@ function keepTyped() {
   const was = [...globalThis.document?.querySelectorAll?.(sel) || []].filter(x => x.type !== 'file' && dirty(x)).map(x => [x.id, x.value, x.checked]);
   return () => { for (const [id, value, checked] of was) { const x = document.getElementById(id); if (x && !dirty(x)) Object.assign(x, x.type === 'checkbox' ? {checked} : {value}); } };
 }
+/** Guarda y repinta sin perder lo que hubiera a medio escribir en la pantalla. */
+export async function commitTyped() { const back = keepTyped(), ok = await commit(); back(); return ok; }
 /** Guarda o repinta como pida la ventana w, sin perder lo que hubiera a medias debajo. */
 async function finish(w) { const back = keepTyped(), ok = await (w.done || commit)(); back(); return ok; }
 
