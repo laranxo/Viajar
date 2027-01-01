@@ -3755,7 +3755,7 @@
   "help.vehiculo.tip.12": "Depósito de agua, agua por persona y día y días de víveres se usan en Combustible › Agua y víveres.",
   "help.vehiculo.tip.13": "Viaje en grupo: marca en «Viaje en grupo (convoy)» los otros vehículos que van con el activo; Combustible y el Panel avisan si alguno no llega o no es 4x4, y los sitios útiles miden con el más grande.",
   "help.vehiculo.tip.14": "A pie: el relieve suma una hora por cada 600 m de subida (regla de Naismith) y solo avisa de la altitud; los km al día salen de tu velocidad media (4 km/h → 20 km); se buscan refugios de montaña y el equipaje propone botas, bastones y mochila.",
-  "help.enruta.what": "La pantalla del día durante el viaje. Arriba, «Ahora»: la siguiente parada, si llegas a la próxima gasolinera segura, la próxima frontera y el tiempo; debajo, los avisos de viento, tormentas e incendios, y en «Más», el resto. Avanza sola con el cuentakilómetros que apuntas en Hoy.",
+  "help.enruta.what": "La pantalla del día durante el viaje. Avanza sola con el cuentakilómetros que apuntas en Hoy.\n- Arriba, «Ahora»: la siguiente parada, si llegas a la próxima gasolinera segura, la próxima frontera y el tiempo.\n- Debajo, los avisos de viento, tormentas e incendios.\n- En «Más», el resto.",
   "help.enruta.step.1": "Apunta el cuentakilómetros en Hoy (o en un repostaje): En ruta suma los km hechos desde la salida y pasa sola de tramo.",
   "help.enruta.step.2": "Si te desvías del plan, elige en «Estoy en» el tramo donde estás o pulsa «Llegué ▶»: desde ahí sigue contando con el cuentakilómetros.",
   "help.enruta.step.3": "Si sabes los litros que llevas, apúntalos; si no, se usa tu último lleno apuntado o, sin él, la simulación.",

@@ -34,7 +34,7 @@ export default async () => {
       await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.live.meteo = null; M.S.settings.hiddenBlocks = ['enruta.sitios']; (await import('./js/events.js')).render(); });
       assert.equal(await page.locator('.now-go button').count(), 2, 'sin el botón de un bloque oculto');
       await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.settings.hiddenBlocks = []; await M.save(); });
-    } finally { await keepOpen(true); }
+    } finally { await keepOpen(true); await go('panel'); }
   });
 
   await ok('Preparar sin conexión: lista que se comprueba sola, descargar lo que falta y copia', async () => {

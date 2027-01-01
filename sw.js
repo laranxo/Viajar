@@ -59,7 +59,7 @@ const H = {
   "js/maxi.js": "4f4e77793155",
   "js/scrollnav.js": "e07496841468",
   "js/trip.js": "9d148ca470a5",
-  "js/views/enruta.js": "81463139cac8",
+  "js/views/enruta.js": "108f0fe2d4fe",
   "js/consumo.js": "765b740f91ad",
   "js/newcountry.js": "0a712d9ef130",
   "js/journal.js": "a4a21c6aee16",

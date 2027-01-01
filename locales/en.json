@@ -3755,7 +3755,7 @@
   "help.vehiculo.tip.12": "Water tank, water per person per day and days of food are used in Fuel › Water and food.",
   "help.vehiculo.tip.13": "Group trip: in “Group trip (convoy)” select the other vehicles travelling with the active one; Fuel and the Dashboard warn if any won't make it or isn't 4x4, and useful places measure with the biggest one.",
   "help.vehiculo.tip.14": "On foot: the relief adds one hour for every 600 m of climbing (Naismith's rule) and only warns about altitude; the km per day come from your average speed (4 km/h → 20 km); mountain huts are searched and the packing list suggests boots, poles and a backpack.",
-  "help.enruta.what": "The screen for the day during the trip. At the top, “Now”: the next stop, whether you reach the next reliable fuel station, the next border and the weather; below, the wind, storm and fire warnings, and in “More”, the rest. It moves forward by itself with the odometer you log in Today.",
+  "help.enruta.what": "The screen for the day during the trip. It moves forward by itself with the odometer you log in Today.\n- At the top, “Now”: the next stop, whether you reach the next reliable fuel station, the next border and the weather.\n- Below, the wind, storm and fire warnings.\n- In “More”, the rest.",
   "help.enruta.step.1": "Log the odometer in Today (or in a refuel): On the road adds up the km done since departure and moves on to the next leg by itself.",
   "help.enruta.step.2": "If you leave the plan, choose the leg you're on in “I'm on” or press “Arrived ▶”: from there it keeps counting with the odometer.",
   "help.enruta.step.3": "If you know the litres you have, log them; if not, your last logged fill-up is used or, without one, the simulation.",

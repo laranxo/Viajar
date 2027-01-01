@@ -66,7 +66,7 @@ const nowRow = (id, label, value, note, cls = '') => html`<button class="now-r $
   <span>${label}</span><b>${value}</b><small>${note}</small></button>`;
 
 /** Los tres botones de debajo de «Ahora»: [id del bloque, icono, clave, su «?»]; sin el de un bloque oculto en Ajustes › Menú. */
-const GO = [['er-land', '🏕', 'er.now.sleep', 'enruta.terreno'], ['er-sites', '📍', 'er.now.sites', 'enruta.sitios'], ['er-ret', '🆘', 'er.now.sos', 'enruta.regreso']];
+const GO = [['er-land', '🏕', 'er.now.sleep', 'enruta.terreno'], ['er-sites', '📍', 'er.now.sites', 'enruta.sitios'], ['er-ret', '🆘', 'er.now.sos', 'enruta.regreso']]; // i18n: claves er.now.*
 
 /**
  * «Ahora» (Manu 2027-01-01), siempre abierta: siguiente parada, si llega el combustible, la próxima frontera y el tiempo de hoy
