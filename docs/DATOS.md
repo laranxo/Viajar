@@ -21,7 +21,7 @@ worker* la pide **red primero**, así que una base nueva llega a todos sin versi
 | `schengen` | Los 29 países del espacio Schengen con el año en que entraron de pleno (`since`, p. ej. `HR: 2023`), los 27 de la UE (`eu`, unión aduanera) y fuente; también los que no están en la app, para reconocer los que añade el usuario. Lo usan Fronteras, Países y `model.isSchengen` / `schengenSince` / `isEU` (también como `countries.XX.schengen` y `countries.XX.eu`). |
 | `ferries` | Líneas de ferri: puertos, navieras, horas, temporada y precios por tipo de vehículo con su base de cálculo. |
 | `tolls` | Peajes por tramo y clase de vehículo (`classes`); con `by_length` (límites en m) se cobra por el largo y `moto` aparte (`vehicles.tollPrice`). |
-| `routes` | Rutas de ejemplo; un perfil nuevo empieza con un escenario por cada una. |
+| `routes` | Rutas de ejemplo; un perfil nuevo empieza con un escenario por cada una. `kmDay` (opcional): los km al día para los que está pensada, si no son los del vehículo; solo valen si el vehículo los hace en 10 h y no se añaden otras paradas. |
 | `fuel_points` | Gasolineras conocidas en zonas con poco combustible (Sáhara, Mauritania). |
 | `climate` | Estaciones climáticas: máximas y mínimas de cada mes (normales 1991-2020) y lluvia, viento, sol y punto de rocío de NASA POWER. |
 | `seasons` | Fenómenos de temporada (harmattan…) con meses, países y texto. |

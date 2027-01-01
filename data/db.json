@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2027-01-01.1",
+  "version": "2027-01-01.2",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Ucrania, Bielorrusia, Rusia, Chipre, Malta, microestados, Japón, Corea del Sur, China, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán, Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria, Yemen), el subcontinente indio (India, Nepal, Pakistán), el sudeste asiático (Tailandia, Malasia, Laos, Camboya, Vietnam, Indonesia) y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -102164,9 +102164,10 @@
      "autopista"
     ]
    ],
+   "kmDay": 800,
    "days": {
-    "ES": 5,
-    "AD": 5
+    "ES": 1,
+    "AD": 4
    }
   },
   {

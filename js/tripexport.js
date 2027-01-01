@@ -39,7 +39,7 @@ async function tripGeo(sc) {
     [r.A, r.B].forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); add('stop', p, p.name, p.type); } });
   });
   R.refuels.forEach(x => add('fuel', x.place, t('map.gpx.refuel', {l: Math.round(x.liters)}), x.place.name));
-  for (const s of stages(R.legs, stageKm(), S.settings.start)) if (s.at && !s.rest) add('night', s.at, t('geo.night', {n: s.day, to: s.to}), s.sleep?.[0]?.name || '');
+  for (const s of stages(R.legs, stageKm(sc), S.settings.start)) if (s.at && !s.rest) add('night', s.at, t('geo.night', {n: s.day, to: s.to}), s.sleep?.[0]?.name || '');
   for (const f of Object.values(favs())) add('fav', f.s, '★ ' + siteName(f.s), f.note || '');
   for (const x of limitsOf(R.legs)) add('limit', x, x.issues.map(issueText).join(' · '), x.name);
   for (const x of crossings(R.legs)) {
