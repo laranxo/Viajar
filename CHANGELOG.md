@@ -9,10 +9,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.369.0 · 2027-01-01
-- Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla. (PR 306)
+- Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla, con «Editar» y «Borrar». (PR 306)
 - Presupuesto sin multiplicadores: lo probable, si va bien y si va mal arriba, una línea por partida (sin las de 0 €) y los márgenes en palabras, como «gastos de vida, 10 % menos». Las casillas están en «Ajustar», en dos grupos. (PR 306)
 - En ruta abre con «Ahora»: la siguiente parada, si llegas con el combustible, la próxima frontera y el tiempo de hoy, sin abrir nada. Debajo, «Dormir aquí», «Sitios cerca» y «Emergencia», y todo lo demás en «Más». En el plan de regreso, lo primero es el número de emergencias. (PR 306)
 - Vehículo empieza por lo imprescindible: 8 datos (tipo, combustible, largo, ancho, alto, MMA, consumo y depósitos). El resto está en «Más datos», y lo que aún lleva el valor típico de tu tipo de vehículo sale marcado como «típico». (PR 306)
+
+## 2.368.1 · 2027-01-01
+- Al cambiar de ruta, «Apuntar gasto», Gastos, el historial de Mantenimiento y la calculadora de cambio proponen el país de salida y la moneda de la ruta nueva, no los del viaje anterior. (PR 307)
+- Un gasto ya apuntado se puede corregir entero: en Gastos › Apuntes, «✎ Editar» cambia el importe, la moneda, el país, la partida, la fecha, el pago y la nota. (PR 307)
+- Al elegir el país de un gasto, los de tu ruta salen los primeros y se propone su moneda. (PR 307)
 
 ## 2.368.0 · 2027-01-01
 - Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)

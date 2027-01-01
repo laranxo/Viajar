@@ -3,7 +3,7 @@
 // su noche, el mantenimiento y la foto del ticket. Sin DOM: las pantallas leen el formulario y llaman a addExpense().
 import {S, journal, val} from './model.js';
 import {ccur, fxRate} from './countries.js';
-import {PAY, FUEL_CAT, dayFromExpense, bumpOdo} from './journal.js';
+import {PAY, FUEL_CAT, dayFromExpense, tripMark, bumpOdo} from './journal.js';
 import {catsOf, kindOfCat} from './cats.js';
 import {dayRates} from './online.js';
 import {putPhoto} from './photos.js';
@@ -26,12 +26,45 @@ export async function rateFor({date, country, cur, rate}, online = navigator.onL
   return {rate: fxRate(cur, country), rateKind: 'pendiente'};
 }
 
+/** Pasa al diario lo que un apunte dice del día: cuentakilómetros, noche, sitio y país. */
+const toDay = (e, newId) => dayFromExpense(S.days, {journal: e.journal, scenario: e.scenario, date: e.date, country: e.country, odo: e.odo, sleep: e.sleep,
+  place: e.city, lat: e.lat, lon: e.lon}, newId);
+
+/** Rehace el día de una fecha creado por gastos (no los guardados a mano) tras corregir la fecha o el país de e. */
+function redoDay(e, date) {
+  const i = S.days.findIndex(d => d.journal === e.journal && d.date === date && d.from === 'gasto');
+  if (i >= 0) {
+    const [old] = S.days.splice(i, 1), from = S.expenses.filter(x => x.journal === e.journal && x.date === date);
+    // mismo id (salidas unidas a él) y sus fotos; si ese día ya no tiene de dónde salir, pasa a la fecha nueva
+    for (const x of from.some(x => x.odo || x.sleep) ? from : [e]) {
+      const d = toDay(x, () => old.id);
+      if (d?.id === old.id && old.photos) Object.assign(d, {photos: old.photos}, old.photoAt && {photoAt: old.photoAt});
+    }
+  }
+  if (e.date !== date) toDay(e);
+}
+
+/**
+ * Corrige un apunte ya guardado. x: {date, country, cat, amount, cur, notes, pay}. El cambio guardado se queda si no cambian la
+ * moneda ni el día (o si lo pusiste tú); si no, se busca de nuevo. El día del Diario que salió de él se rehace.
+ */
+export async function editExpense(e, x) {
+  const date = e.date, moved = x.country !== e.country, rate = e.rate || (e.eur ? e.amount / e.eur : null); // sin cambio guardado: el que sale de sus euros
+  const keep = x.cur === e.cur && (rate || x.amount === e.amount) && (e.rateKind === 'propio' || x.date === date && !(moved && e.rateKind === 'paralelo'));
+  const r = keep ? {rate, rateKind: e.rateKind} : await rateFor(x);
+  if (!keep || x.amount !== e.amount) Object.assign(e, r, {eur: r.rate ? x.amount / r.rate : null});
+  Object.assign(e, {date: x.date, country: x.country, cat: x.cat, amount: x.amount, cur: x.cur, notes: x.notes, pay: PAY[x.pay] ? x.pay : null});
+  if (moved) e.scenario = tripMark(e.date);
+  if ((moved || e.date !== date) && (e.odo || e.sleep)) redoDay(e, date);
+  return e;
+}
+
 /** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. Devuelve el apunte. */
 export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind, sleep, by, forWhom}, photo = null) {
   const r = await rateFor({date, country, cur, rate});
   const income = kind === 'ingreso' || kindOfCat(S.settings, cat) === 'ingreso';
   const known = catsOf(S.settings, income ? 'ingreso' : 'gasto');
-  const e = {id: uid(), journal: journal().id, kind: income ? 'ingreso' : 'gasto', date, country, city,
+  const e = {id: uid(), journal: journal().id, scenario: tripMark(date), kind: income ? 'ingreso' : 'gasto', date, country, city,
     cat: known[cat] ? cat : income ? 'otros_ing' : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
     eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo, pay: PAY[pay] ? pay : null, ...(pos || {})};
   if (odo) e.odo = odo;
@@ -41,7 +74,7 @@ export async function addExpense({date, country, city, cat, amount, cur, rate, l
   if (by) e.by = by; // gastos repartidos (js/split.js): quién pagó y, si no es de todos, para quién
   if (forWhom) e.for = [forWhom];
   // el diario recibe el cuentakilómetros y la noche (camping, área…) sin apuntarlo dos veces
-  dayFromExpense(S.days, {journal: e.journal, date, country, odo, sleep, place: city, lat: e.lat, lon: e.lon});
+  toDay(e);
   // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
   bumpOdo(odo, date);
   if (photo) await putPhoto(e.id, photo);

@@ -316,6 +316,8 @@ export const ownName = n => DEFAULT_JOURNAL.includes(n) ? '' : n;
 export const jName = j => j?.name || t('j.default');
 /** Escenario activo (o el primero, si el activo ya no existe). */
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
+/** Con qué viaje se apunta algo: la ruta en uso o, si se cambió entera por otra en el mismo escenario (applyRoute), su marca propia. */
+export const tripKey = (sc = scn()) => sc?.trip || sc?.id || null;
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */
 export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
 
