@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.376.0 · 2027-01-01
+- Datos de enero al día: precio del gasóleo y de la gasolina en la Unión Europea, Marruecos, Mauritania, Túnez y Egipto, visados y su coste, ferris a Marruecos, Túnez y Argelia, y 12 fichas de seguridad del Ministerio de Asuntos Exteriores. (PR 313)
+- Aviso rojo si tu ruta pasa por Guerguerat: Exteriores no recomienda ir por tierra de Marruecos a Mauritania. (PR 313)
+
 ## 2.375.0 · 2027-01-01
 - Cada ruta es ahora un viaje entero: lleva su diario, sus gastos, su presupuesto («Dinero disponible» y cómo duermes) y su vehículo. Al elegir otra, cambia todo; al volver, sigue como estaba. (PR 312)
 - Lo que ya tenías apuntado no se mueve solo: la app te pregunta una vez de qué ruta es, en Hoy, Gastos y Diario. Si no son de ninguna, los dejas aparte. (PR 312)
