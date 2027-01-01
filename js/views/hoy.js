@@ -4,7 +4,7 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
-import {ccur} from '../countries.js';
+import {ccur, cname} from '../countries.js';
 import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, suggested, tripMark, daily, averages, planLifePerDay, dayReport} from '../journal.js';
 import {expenseCats, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
@@ -55,14 +55,15 @@ export function view() {
   <h2>${t('hoy.theDay')} ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
     <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${day?.odo || ''}" placeholder="${prev?.odo ? t('hoy.odoPrev', {n: prev.odo}) : ''}"></div>
-    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c">${routeCountryOptions(day?.country || country)}</select></div>
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
+    <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
+    <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, day?.country || country)}</summary><div class="row">
+    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c" data-ch="dayCountry">${routeCountryOptions(day?.country || country)}</select></div>
     <div><label for="h_name">${t('hoy.site')}</label><input id="h_name" value="${day?.place?.name || ''}" placeholder="${t('hoy.siteEg')}"></div>
     <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? t('hoy.loc.saved') : t('hoy.loc.take')}</button></div>
     <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><textarea id="h_n" rows="3" maxlength="${NOTE_MAX}">${day?.notes || ''}</textarea></div>
     ${dayPhotos(day)}
-    <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div>
-  </div></form>
+    </div></details></form>
 
   <h2>${isToday ? t('hoy.listToday', {n: list.length}) : t('hoy.listDay', {n: list.length})} ${hq('hoy.lista')}</h2>
   ${list.length ? html`<div class="card"><ul class="hoy-list">${list.map(e => html`<li class="${e.kind === 'ingreso' ? 'inc' : ''}">
@@ -73,6 +74,13 @@ export function view() {
   ${pace(J, E, D, d0, st)}
   <div class="btns"><a class="btn" href="#gastos">${t('hoy.allExp')}</a><a class="btn" href="#diario">${t('hoy.diary')}</a></div>`;
 }
+
+/** ¿Está abierto «Más» de «El día»? Se mira en la pantalla de ahora: al repintar (una foto, la ubicación) sigue como estaba. */
+const moreOpen = () => $('#hf details.fx')?.open; // i18n: no (selector)
+/** Lo que se guardará con «Más» cerrado, en su título: el país y, si ya los hay, el sitio, la nota y las fotos. */
+const dayHas = (day, country) => { const n = day?.photos?.length;
+  return html` <b>· <span id="h_cn">${cname(country)}</span>${[day?.place?.name, day?.notes && '📝', n && `📷 ${n}`].filter(Boolean).map(x => ` · ${x}`)}</b>`; };
+on('change', 'dayCountry', el => { $('#h_cn').textContent = cname(el.value); });
 
 /** Largo máximo del texto del día: da para una página del diario (D-06) sin hacer pesado el estado. */
 export const NOTE_MAX = 4000;

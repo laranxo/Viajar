@@ -3,7 +3,7 @@
 import {labels} from './i18n.js';
 import {today} from './util.js';
 import {defaultMaint, genericMaint} from './maint.js';
-import {typePreset} from './vehicles.js';
+import {typePreset, estKeys} from './vehicles.js';
 import {STATE_VERSION} from './migrate.js';
 
 // Nombres en locales/ («terrain.*», «cat.*»); las claves de los objetos son los identificadores que se guardan.
@@ -11,9 +11,9 @@ export const TERRAINS = labels('terrain', ['autopista', 'convencional', 'montana
 export const CATS = labels('cat', ['combustible', 'peajes', 'ferris', 'visados', 'aduanas', 'seguros', 'vida', 'mantenimiento', 'generales', 'imprevistos']); // i18n: claves cat.*
 export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
 
-/** Vehículo nuevo de un tipo (js/vehicles.js) con sus valores típicos, sin marca ni datos del de ejemplo, y su plan de mantenimiento genérico. */
+/** Vehículo nuevo de un tipo (js/vehicles.js) con sus valores típicos (marcados como estimados, est), sin marca ni datos del de ejemplo, y su plan de mantenimiento genérico. */
 export const typedVehicle = (k, name) => ({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, scale: null,
-  maint: genericMaint(k), ...typePreset(k), name});
+  maint: genericMaint(k), ...typePreset(k), est: estKeys(k), name});
 /** Vehículo de ejemplo (el Xeito): valores con los que empieza quien aún no ha creado el suyo. */
 export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos del usuario, que los cambia)
   id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207, // i18n: no

@@ -86,13 +86,13 @@ export default async () => {
       await page.selectOption('#scnSel', 'tSKI'); await until(() => document.querySelector('#q_cur')?.value === 'EUR');
       assert.deepEqual(await seen(), {hoy: ['EUR', 'ES', 'EUR'], gastos: ['EUR', 'ES', 'EUR']});
       // el gasto ya guardado conserva lo suyo; «Editar» está a la vista y, al cambiar el país, propone su moneda
-      await page.click('[data-act=expEdit][data-id=tMAD]');
+      await page.click('.exp[data-id=tMAD] summary'); await page.click('[data-act=expEdit][data-id=tMAD]');
       assert.deepEqual([await page.inputValue('#e_amt'), await page.inputValue('#e_cur'), await page.inputValue('#e_c')], ['50', 'MAD', 'MA']);
       await page.selectOption('#e_c', 'AD'); assert.equal(await page.inputValue('#e_cur'), 'EUR');
       await page.fill('#e_amt', '12,5'); await page.fill('#e_n', 'Forfait');
       if (process.env.SHOT) { await page.locator('#ef').scrollIntoViewIfNeeded(); await page.screenshot({path: process.env.SHOT}); }
       await page.click('#ef button.pri'); await until(() => !document.querySelector('#ef'));
-      assert.match(await page.textContent('tr[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
+      assert.match(await page.textContent('.exp[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
     } finally {
       await page.evaluate(async was => { const {S, save} = await import('./js/model.js'); const J = S.journals.find(j => j.name === 'Moneda');
         S.expenses = S.expenses.filter(e => e.journal !== J?.id); S.journals = S.journals.filter(j => j !== J);
@@ -107,6 +107,15 @@ export default async () => {
     const fuel = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.filter(e => e.cat === 'combustible'));
     const before = (await fuel()).length;
     assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
+    assert.equal(await page.locator('#qf > .chips .chip').count(), 4, 'las 4 partidas que más usas, a la vista');
+    assert.ok(await page.locator('#qf details.fx .chip:not(.inc)').count() > 3, 'las demás, en «Más»');
+    // lo que se va a guardar, a la vista aunque «Más» esté cerrado: país, y en Gastos la fecha; sin fecha, hoy
+    await page.selectOption('#h_c', 'PT'); assert.match(await page.textContent('#h_cn'), /Portugal/);
+    await go('gastos'); await page.fill('#q_date', '2026-01-05'); await page.selectOption('#q_c', 'PT');
+    await page.waitForFunction(() => /5 ene 2026 · Portugal/.test(document.querySelector('#q_def').textContent));
+    await page.fill('#q_date', ''); await page.fill('#q_amt', '7.25'); await page.locator('#qf > .chips .chip:not([data-fuel])').first().click(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(async () => { const {S, save} = await import('./js/model.js'), {today} = await import('./js/util.js'), e = S.expenses.pop(); await save(); return e.amount === 7.25 && e.country === 'PT' && e.date === today(); }), 'sin fecha no se bloquea: se apunta con la de hoy');
+    await go('hoy');
     assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
     await page.fill('#q_amt', '120'); await page.check('#q_loc');
     await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);

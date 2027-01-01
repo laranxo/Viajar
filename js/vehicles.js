@@ -72,13 +72,26 @@ export function travelProfile(st, type) {
 }
 
 /** Valores típicos de un tipo de vehículo (medidas, consumo, depósitos…), copia propia para poder cambiarlos. */
-export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone(VTYPES[type].v)});
+export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone((VTYPES[type] || VTYPES.camion).v)});
+/** Datos con número típico de un tipo: los que se marcan como estimados (V.est) hasta que pones los tuyos. */
+export const estKeys = type => Object.entries((VTYPES[type] || VTYPES.camion).v).filter(([k, x]) => x != null && !['nights', 'fuel'].includes(k)).map(([k]) => k);
+/** ¿Lleva aún el valor típico que puso la app? Con uno guardado de antes no se sabe: sin marca. */
+export const isEst = (V, k) => Array.isArray(V.est) && V.est.includes(k);
+/** El dato ya es tuyo: deja de estar marcado como estimado (sin k, todos). */
+export const ownData = (V, k) => { if (Array.isArray(V.est)) V.est = k ? V.est.filter(x => x !== k) : []; };
 /**
  * Cambia el tipo de un vehículo. El combustible pasa al típico del tipo nuevo (la moto y el coche, gasolina) salvo que lo
- * hayas elegido tú en Vehículo (fuelMine) o el tipo nuevo no lleve motor.
+ * hayas elegido tú en Vehículo (fuelMine) o el tipo nuevo no lleve motor. Los datos aún estimados (V.est) pasan a los del tipo
+ * nuevo; los tuyos no se tocan.
  */
 export function setType(V, type) {
   if (!V.fuelMine && VTYPES[type] && VTYPES[type].kind !== 'bike' && VTYPES[type].kind !== 'foot') V.fuel = typePreset(type).fuel;
+  if (Array.isArray(V.est)) {
+    const P = typePreset(type);
+    for (const k of V.est) V[k] = P[k] ?? null;
+    V.est = estKeys(type).filter(k => V.est.includes(k) || V[k] == null);
+    for (const k of V.est) V[k] = P[k];
+  }
   V.type = type;
   return V;
 }

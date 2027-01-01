@@ -25,7 +25,7 @@ export function landResult(L) {
 }
 
 /** Bloque de En ruta: «¿Puedo dormir aquí?» para donde estás, con el último resultado guardado. */
-export const landView = () => html`<h2>🏕 ${t('land.title')} ${hq('enruta.terreno')}</h2>
+export const landView = () => html`<h2 id="er-land">🏕 ${t('land.title')} ${hq('enruta.terreno')}</h2>
   <div class="btns"><button class="sm" data-act="landHere">📍 ${t('land.here')}</button></div>
   ${landResult(S.live.land)}
   <p class="small muted">${t('land.note')}</p>`;
