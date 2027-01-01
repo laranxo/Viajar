@@ -67,7 +67,8 @@ aquí** en su grupo.
 | `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |
 | `js/odo.js` | Cuentakilómetros parcial con − y +, cronómetro y brújula hacia el siguiente punto del modo conducción (fase 4 de Navegar; sin conexión). |
 | `js/goal.js` | Ir hacia un punto por rumbo y distancia, y qué hacer al salirte de una pista (volver por lo más corto o seguir hasta su siguiente punto); sin conexión ni DOM. |
-| `js/goalui.js` | «🎯 Ir aquí» en las fichas del mapa, el destino guardado en este móvil y su camino por carretera (OSRM u ORS, con conexión). |
+| `js/pointui.js` | La ficha de cualquier punto del mapa, igual en todas partes: 🎯 Ir aquí, ＋ Añadir a la ruta y, en «⋯», ☆, 📢, 📍 y lo propio. |
+| `js/goalui.js` | El destino de «🎯 Ir aquí»: el guardado en este móvil y su camino por carretera (OSRM u ORS, con conexión). |
 | `js/fit.js` | ¿Puede ir tu vehículo por una pista? Apto, dudoso, no apto o sin dato por trozos, con smoothness, tracktype, ancho y los límites de OSM (sin conexión ni DOM). |
 | `js/fitui.js` | «🚦 ¿Apta para mi vehículo?» en Mapas y pistas, los trozos en ámbar y rojo en el mapa y el siguiente en Navegar. |
 | `js/power.js` | Potencia del móvil para el mapa: Ligero, Normal o Completo (automático por núcleos, memoria, ahorro de datos, batería y tirones al pintar; se puede forzar en Ajustes). |

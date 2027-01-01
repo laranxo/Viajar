@@ -635,6 +635,7 @@ export default async () => {
     await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
     await page.$eval('#missitios', d => { d.open = true; }); // sigue abierta tras repintar
+    page.once('dialog', d => d.accept()); // con nota: pregunta
     await pick('#missitios [data-act=siteFav]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');

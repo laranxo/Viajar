@@ -81,6 +81,10 @@ test('Gastos: peso, «Hecho», quitarla y compartir el resumen', async () => {
   assert.equal(journal().settled.length, 1);
   assert.match(String(gastos.view()), /Estáis en paz/);
   assert.match(String(gastos.view()), /Transferencias hechas \(1\)/);
+  globalThis.confirm = () => false;
+  await handler('click', 'splitUndo')({dataset: {i: '0'}});
+  assert.equal(journal().settled.length, 1, 'pregunta antes: si dices que no, sigue');
+  globalThis.confirm = () => true;
   await handler('click', 'splitUndo')({dataset: {i: '0'}});
   assert.deepEqual(journal().settled, []);
   let sent = '';

@@ -6,6 +6,7 @@ import {askForum} from '../forum.js';
 import {S, DB, scn, journal} from '../model.js';
 import {currencies, ccur} from '../countries.js';
 import {compute} from '../calc.js';
+import {maintOdo} from '../tripnow.js';
 import {options, field, readFields, actionBar, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug} from '../util.js';
@@ -55,7 +56,7 @@ export function view() {
   ${m.tasks.length && (m.odo == null || m.odo === '') ? html`<div class="warn">${t('maint.needOdo')}</div>` : ''}
   <div>${titled('mantenimiento.km')}
   <div class="card mgrid">
-    <div><label for="m_odo">${t('maint.odo')}</label><input id="m_odo" type="number" inputmode="numeric" data-ch="mOdo" value="${m.odo ?? ''}"></div>
+    <div><label for="m_odo">${t('hoy.odo')}</label><input id="m_odo" type="number" inputmode="numeric" data-ch="mOdo" value="${m.odo ?? ''}"></div>
     ${m.tasks.some(x => x.svc) ? html`<div><label for="m_plan">${t('maint.plan')}</label><select id="m_plan" data-ch="mPlan">${options(Object.entries(PLANS).map(([k, p]) => [k, p.name]), m.plan)}</select></div>
     <div><label for="m_s">${t('maint.sulphur')}</label><select id="m_s" data-ch="mSulphur">${options([['0', t('u.no')], ['1', t('maint.sulphur.yes')]], m.sulphur ? '1' : '0')}</select></div>` : ''}
   </div></div>
@@ -120,7 +121,11 @@ function logForm(x, isNew = false) {
 
 const task = id => S.vehicle.maint.tasks.find(x => x.id === id);
 const num = v => v === '' ? null : +v;
-on('change', 'mOdo', el => { const m = S.vehicle.maint; m.odo = num(el.value); m.odoDate = today(); return commit(); });
+on('change', 'mOdo', el => { 
+  const fixed = maintOdo(num(el.value), today());
+  toast(fixed ? t('maint.odoFixed', {date: fdate(fixed.date)}) : t('hoy.savedOdo'));
+  return commit();
+});
 on('change', 'mPlan', el => { applyPlan(S.vehicle.maint, el.value); toast(t('maint.planSet')); return commit(); });
 on('change', 'mSulphur', el => { S.vehicle.maint.sulphur = el.value === '1'; return commit(); });
 on('change', 'mTask', el => { const x = task(el.dataset.id), k = el.dataset.k; x[k] = ['lastKm', 'every', 'months'].includes(k) ? num(el.value) : el.value; return commit(); });

@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.371.0 · 2027-01-01
+- El cuentakilómetros es uno solo: puesto en Hoy, en un repostaje o en Mantenimiento, cambia en todas partes, también en En ruta. Si corriges uno mal escrito, se corrige en todas. (PR 000)
+- La misma ficha para cualquier punto del mapa y de las listas: «🎯 Ir aquí», «＋ Añadir a la ruta» y, en «⋯», guardarlo en «Mis sitios», avisar al grupo o abrirlo en tu app de mapas. Ahora también en gasolineras, fronteras, paradas y avisos del grupo. (PR 000)
+- Borrar se hace siempre igual: dice «Borrar» y pregunta antes, también al volver al dato original. Puedes borrar los ferris, pasos y lugares que añadiste. (PR 000)
+
 ## 2.370.0 · 2027-01-01
 - Capa nueva «Pistas de esquí» en Mapa › Mapas y pistas: guarda las estaciones que quieras, una a una, y verás sus pistas con nombre y color y sus remontes, también sin conexión. Salen las cercanas a tu ruta y puedes buscar cualquier otra por su nombre. (PR 305)
 - Eliges qué se ve: esquí alpino, remontes, esquí de fondo, y travesía y raquetas. (PR 305)

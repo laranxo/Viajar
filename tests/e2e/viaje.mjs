@@ -22,6 +22,12 @@ export default async () => {
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
     await go('mantenimiento');
     assert.equal(await page.inputValue('#m_odo'), '100500');
+    // el cuentakilómetros es uno: puesto en Mantenimiento, sale en Hoy sin apuntar el día
+    await page.fill('#m_odo', '100700'); await page.dispatchEvent('#m_odo', 'change'); await page.waitForTimeout(300);
+    await go('hoy');
+    assert.equal(await page.inputValue('#h_odo'), '100700');
+    assert.equal(await page.textContent('label[for=h_odo]'), 'Cuentakilómetros');
+    await go('mantenimiento'); await page.fill('#m_odo', '100500'); await page.dispatchEvent('#m_odo', 'change'); await page.waitForTimeout(300);
   });
 
   await ok('diario: día con km, ingreso, gráfico configurable y Excel', async () => {

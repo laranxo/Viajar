@@ -5,9 +5,9 @@ import {html} from './html.js';
 import {t, labels} from './i18n.js';
 import {S, DB, datum, scn, place} from './model.js';
 import {cname} from './countries.js';
-import {badge, link, field, readFields, doubtNote, rel} from './components.js';
+import {badge, link, field, readFields, doubtNote, rel, dangerItem} from './components.js';
 import {on, commit, commitData, render} from './events.js';
-import {uid, today, toast, fdate, telOf, fmt} from './util.js';
+import {uid, today, toast, fdate, telOf, fmt, esc, sureReset} from './util.js';
 import {updateOsmShops} from './osmnet.js';
 import {okBig} from './metered.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
@@ -93,7 +93,7 @@ export function workshopsView() {
     ${list.map(w => html`<tr><td data-l="${L.name}">${w.name}</td><td data-l="${L.kind}">${KINDS[w.kind] || w.kind}</td><td data-l="${L.city}">${w.city}</td><td data-l="${L.phone}">${tel(w.phone)}</td>
       <td data-l="${L.address}" class="wide">${w.address}</td><td data-l="${L.notes}" class="wide small">${w.notes}${doubtNote(w)}</td>
       <td data-l="${L.src}" class="wide small muted">${badge(w.status)} ${src(w)}</td>
-      <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('ws.fix')}</button>`}${w.source === 'usuario' ? html`<button class="sm" data-act="wsDel" data-id="${w.id}">${t('u.remove')}</button>` : ''}</div></td></tr>
+      <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">✎ ${t('ws.fix')}</button>`}${w.source === 'usuario' ? dangerItem('wsDel', t('u.delete'), `data-id="${esc(w.id)}"`) : ''}</div></td></tr>
       ${editing === w.id ? html`<tr><td class="wide" colspan="8">${form(w)}</td></tr>` : ''}`)}
   </tbody></table></div>` : html`<p class="muted">${t('ws.none', {c: cname(c)})}</p>`}
   ${adding ? form() : ''}
@@ -112,7 +112,7 @@ on('click', 'wsSave', el => {
   editing = null; toast(t('ws.saved'));
   return commitData();
 });
-on('click', 'wsReset', el => { delete S.edit.workshops[el.dataset.id]; editing = null; return commitData(); });
+on('click', 'wsReset', el => { if (!sureReset()) return; delete S.edit.workshops[el.dataset.id]; editing = null; return commitData(); });
 on('click', 'wsAdd', () => {
   const o = readFields(document.getElementById('wsf'));
   if (!o.name) return toast(t('u.noName'));

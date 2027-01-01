@@ -80,7 +80,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
       <div><label for="q_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
-      ${dated ? html`<div><label for="q_dodo">${t('exp.odo')}</label><input type="number" inputmode="numeric" id="q_dodo" placeholder="${t('exp.optional')}"></div>
+      ${dated ? html`<div><label for="q_dodo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="q_dodo" placeholder="${t('exp.optional')}"></div>
       <div><label for="q_sleep">${t('exp.sleep')}</label><select id="q_sleep">${options([['', t('u.no')], ...Object.entries(SLEEP)])}</select></div>` : ''}
     </div>
     <p class="small">${t('hoy.income')}</p>

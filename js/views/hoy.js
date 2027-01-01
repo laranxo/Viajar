@@ -5,10 +5,11 @@ import {t} from '../i18n.js';
 import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
 import {ccur, cname, startCountry} from '../countries.js';
-import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
+import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
 import {expenseCats, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
+import {odoDays, dayOdo} from '../tripnow.js';
 import {quickForm} from '../quickexp.js';
 import {calcCard} from '../fxcalc.js';
 import {compressDay, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
@@ -33,28 +34,30 @@ let date = null, spot = null;
 export function view() {
   const J = journal(), st = S.settings, d0 = date ||= today(), sc = journalScn(J);
   const E = entriesOf(J.id), D = daysOf(J.id), last = lastUsed(E, D);
-  const day = daysWithKm(D).find(d => d.date === d0), prev = daysWithKm(D).filter(d => d.date < d0 && d.odo).at(-1);
+  const day = daysWithKm(D).find(d => d.date === d0);
   // sin nada apuntado: el país de salida de la ruta del viaje (no uno fijo)
   const country = day?.country || last.country || startCountry(sc), cur = last.country === country && last.cur ? last.cur : ccur(country);
   const list = E.filter(e => e.date === d0), ex = list.filter(e => e.kind !== 'ingreso');
   const isToday = d0 === today();
+  // el cuentakilómetros puesto en Mantenimiento cuenta igual que el de un día (odoDays)
+  const K = daysWithKm(odoDays(J)), kday = K.find(d => d.date === d0), kprev = K.filter(d => d.date < d0 && d.odo).at(-1);
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
   ${outingAsk()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>
     ${kpi(eur(sum(ex.map(e => e.eur))), t('hoy.spent', {n: ex.length}))}
-    ${kpi(day?.km != null ? fmt(day.km) + ' km' : '—', t('hoy.driven'))}
+    ${kpi(kday?.km != null ? fmt(kday.km) + ' km' : '—', t('hoy.driven'))}
     ${hq('hoy.dia', true)}
   </div>
 
   <h2>${t('hoy.add')} ${hq('hoy.gasto')}</h2>
-  ${quickForm({J, date: d0, country, cur, last, odo: day?.odo || prev?.odo || '', city: day?.place?.name || '', more: 'hoy.mas'})}
+  ${quickForm({J, date: d0, country, cur, last, odo: kday?.odo || kprev?.odo || '', city: day?.place?.name || '', more: 'hoy.mas'})}
   ${calcCard(country, 'hoy.calc')}
 
   <h2>${t('hoy.theDay')} ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
-    <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${day?.odo || ''}" placeholder="${prev?.odo ? t('hoy.odoPrev', {n: prev.odo}) : ''}"></div>
+    <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${kday?.odo || ''}" placeholder="${kprev?.odo ? t('hoy.odoPrev', {n: kprev.odo}) : ''}"></div>
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
     <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
     <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, country)}</summary><div class="row">
@@ -188,9 +191,9 @@ function formDay() {
 }
 /** Guarda «El día» con lo que hay en el formulario. Devuelve el cuentakilómetros puesto (o null). */
 function storeDay() {
-  const odo = +$('#h_odo').value || null;
+  const odo = +$('#h_odo').value || null, was = daysOf(journal().id).find(d => d.date === date)?.odo;
   formDay();
-  bumpOdo(odo, date);
+  dayOdo(odo, date, was);
   return odo;
 }
 on('submit', 'hoyDay', () => {

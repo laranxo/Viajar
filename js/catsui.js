@@ -7,7 +7,7 @@ import {S} from './model.js';
 import {catRows, catsOf, addCat, renameCat, setHidden, mergeCat, removeCat, isBase, FIXED, FALLBACK} from './cats.js';
 import {options, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, toast} from './util.js';
+import {$, toast, sure} from './util.js';
 import {goTo} from './nav.js';
 
 const KINDS = ['gasto', 'ingreso'];
@@ -61,7 +61,7 @@ on('change', 'catMerge', el => {
 });
 on('click', 'catDel', el => {
   const {kind, k} = el.dataset, n = used(k);
-  if (n && !confirm(t('cats.del.confirm', {name: nameOf(kind, k), count: t('cats.n', {n}), to: nameOf(kind, FALLBACK[kind])}))) return;
+  if (!(n ? confirm(t('cats.del.confirm', {name: nameOf(kind, k), count: t('cats.n', {n}), to: nameOf(kind, FALLBACK[kind])})) : sure(nameOf(kind, k)))) return;
   removeCat(S, kind, k);
   return commit();
 });

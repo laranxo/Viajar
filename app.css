@@ -1075,3 +1075,10 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .now>.btns{margin-top:10px}.now-go{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.now-go>button{min-width:0;padding-inline:4px}
 
 .typ{font-size:.8em;color:var(--warn);white-space:nowrap} /* valor típico del tipo de vehículo, aún sin poner el tuyo */
+/* Ficha de un punto del mapa (js/pointui.js): los botones al pie, de dos en dos; el «⋯» se abre dentro de la ficha, debajo de ellos, y no flotando */
+.pt-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;width:min(250px,62vw)}
+.pt-acts>button{flex:1 1 calc(50% - 30px);margin:0;padding-inline:6px}.pt-acts>.smenu{margin:0}
+.pt-acts>details.smenu[open]{flex:1 1 100%}.pt-acts>.smenu>summary{width:fit-content;margin:0}
+.pt-acts>details.smenu .menu{position:static;width:auto;margin-top:6px;padding:0;border:0;box-shadow:none;white-space:normal;background:none}
+.leaflet-popup .pt-acts .menu :is(button,a.btn){width:100%;margin:0;font-size:0.8125rem;color:inherit;justify-content:flex-start;text-align:start}
+.leaflet-popup .pt-acts .menu .danger{color:var(--bad)}

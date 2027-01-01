@@ -15,7 +15,7 @@ export default async () => {
     assert.ok(HITS.cdn > 1, 'lee el mapa por rangos');
     assert.equal(HITS.resolve, 1, 'sigue la redirección una sola vez y lee el resto de la dirección firmada');
     await page.click('[data-act=mapGet][data-c=MA-N]');
-    // termina con el botón «Quitar» o con el aviso de error (que se muestra en el fallo)
+    // termina con el botón «Borrar» o con el aviso de error (que se muestra en el fallo)
     await page.waitForFunction(() => document.querySelector('[data-act=mapDel][data-c=MA-N]') || /No se pudo/.test(document.querySelector('#toast').textContent), null, {timeout: 60000})
       .catch(async e => { throw new Error(`${e.message} · progreso: ${await page.textContent('#mp_MA-N').catch(() => '?')}`); });
     assert.ok(await page.$('[data-act=mapDel][data-c=MA-N]'), await page.textContent('#toast'));
@@ -111,7 +111,7 @@ export default async () => {
       assert.doesNotMatch(await page.textContent('#ownmaps li.mz:has([data-c=MA-N]) .btns'), /}/, 'sin restos de la plantilla'); // i18n: no
       CDN_FAIL.after = Infinity; const before = DL_HITS.n;
       await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
-      // terminada: sin «Seguir descarga» ni «Descartar lo bajado», con «Quitar»
+      // terminada: sin «Seguir descarga» ni «Descartar lo bajado», con «Borrar»
       await page.waitForFunction(() => !document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]') && document.querySelector('[data-act=mapDel][data-set=maps][data-c=MA-N]'), null, {timeout: 30000});
       assert.equal(DL_HITS.n - before, 2, `solo pide los 2 trozos que faltaban (pidió ${DL_HITS.n - before}, tamaño ${MAPS['MA-N'].length})`); // i18n: no
       const ok = await page.evaluate(async n => { const c = await caches.open('xeito-maps-v1'); const keys = (await c.keys()).map(k => k.url); const f = keys.find(u => u.endsWith('/MA-N.pmtiles'));

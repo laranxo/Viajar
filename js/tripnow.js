@@ -5,10 +5,10 @@ import {S, scn, journal} from './model.js';
 import {compute, boughtInLeg} from './calc.js';
 import {checklist} from './formalities.js';
 import {tripDue} from './maint.js';
-import {daysOf, entriesOf, FUEL_CAT} from './journal.js';
+import {daysOf, entriesOf, bumpOdo, FUEL_CAT} from './journal.js';
 import {routeAhead} from './geo.js';
 import {hasEngine} from './vehicles.js';
-import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, litersBetween} from './trip.js';
+import {tripNow, kmBefore, position, lastOdo, startOdo, withReading, fuelNow, litersBetween} from './trip.js';
 import {WIND_STEPS} from './meteo.js';
 
 /**
@@ -16,14 +16,55 @@ import {WIND_STEPS} from './meteo.js';
  * apuntaste (fuel) con el cuentakilómetros de ese momento (fuelOdo). Lo crea si no existe.
  */
 export const tripSaved = () => { const id = scn().id; S.trip ??= {}; return (S.trip[id] ??= {i: 0, fuel: null}); };
-/** Último cuentakilómetros del diario activo. */
-export const odoNow = () => lastOdo(daysOf(journal().id));
+/** Los días del diario J, con la última lectura puesta en Mantenimiento si es más reciente (J.odo). */
+export const odoDays = (J = journal()) => withReading(daysOf(J.id), J.odo);
+/** Último cuentakilómetros del diario activo, se haya puesto en la pantalla que se haya puesto. */
+export const odoNow = () => lastOdo(odoDays());
+
+/** Cambia por el corregido el cuentakilómetros de referencia de En ruta (al elegir tramo y al apuntar los litros). */
+function fixTrip(was, odo) {
+  for (const P of Object.values(S.trip || {})) for (const k of ['odo', 'fuelOdo']) if (+P[k] === was) P[k] = odo;
+}
+/**
+ * El cuentakilómetros del día (Hoy): pone al día Mantenimiento. was: el que tenía ese día; si lo corriges a menos y era
+ * el de Mantenimiento, se corrige también allí (si no, el error se quedaría para siempre: allí solo sube).
+ */
+export function dayOdo(odo, date, was = null) {
+  const m = S.vehicle.maint, J = journal();
+  if (+odo > 0 && +was > +odo) {
+    if (m && +m.odo === +was) { m.odo = +odo; m.odoDate = date; }
+    if (+J.odo?.odo === +was) delete J.odo;
+    fixTrip(+was, +odo);
+  }
+  bumpOdo(odo, date);
+}
+/**
+ * El cuentakilómetros puesto en Mantenimiento (odo: número o null): vale también para Hoy y En ruta. Si hoy ya está
+ * apuntado, cambia su día; si no, queda como lectura del diario (J.odo), sin crear un día que falsee las medias. Si
+ * corriges a menos uno que venía de un día, se corrige ese día. Con el cuentakilómetros del diario puesto en otro de
+ * tus vehículos, el diario no se toca: es de ese. Devuelve el día corregido que no es hoy, o null.
+ */
+export function maintOdo(odo, date) {
+  const V = S.vehicle, m = V.maint, was = +m.odo || 0, J = journal(), days = daysOf(J.id), last = odoNow()?.odo;
+  const other = last && S.vehicles.some(v => v !== V && +v.maint?.odo === last) && was !== last;
+  m.odo = odo; m.odoDate = date;
+  if (other) return null;
+  if (!(odo > 0)) { delete J.odo; return null; }
+  const day = days.find(d => d.date === date);
+  let fixed = null;
+  if (odo < was) {
+    for (const d of days) if (+d.odo === was) { d.odo = odo; if (d !== day) fixed = d; }
+    fixTrip(was, odo);
+  }
+  if (day) { day.odo = odo; delete J.odo; } else if (!fixed) J.odo = {odo, date}; else delete J.odo;
+  return fixed;
+}
 
 /** Dónde estás: el tramo elegido más lo recorrido desde entonces según el cuentakilómetros. */
 export function whereNow(R, P = tripSaved()) {
   const now = odoNow();
   // sin tramo elegido con cuentakilómetros, se cuenta desde la salida
-  const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: startOdo(daysOf(journal().id), S.settings.start)?.odo};
+  const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: daysOf(journal().id).some(d => +d.odo > 0) ? startOdo(odoDays(), S.settings.start)?.odo : undefined};
   return {...position(R.legs, from, now), now, from};
 }
 
