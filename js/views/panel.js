@@ -64,7 +64,7 @@ on('click', 'phaseSet', el => { S.settings.phase = el.dataset.p === el.dataset.a
 
 /**
  * Siguientes pasos antes de salir: [{k, ok, tab, id}] (texto en panel.step.<k>; tocarlo abre esa pantalla y ese bloque). Lo que se puede comprobar en el móvil;
- * «sin conexión» no lleva marca: lo comprueba «¿Listo para desconectar?» en En ruta.
+ * «sin conexión» no lleva marca: lo comprueba «Preparar sin conexión» en Mapa y En ruta.
  */
 export function nextSteps(R, sc = scn(), now = new Date()) {
   return [

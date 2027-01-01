@@ -114,7 +114,7 @@ const running = new Map();
  * cobertura), la siguiente vez sigue por el primer trozo que falte (A-16). Al final los junta en un solo archivo, de uno
  * en uno (los mapas pasan de 80 MB y en móviles modestos cerrarían la app), y borra los trozos. Si el servidor no
  * admite rangos, el índice no trae el tamaño o no coincide con el real, se baja de una vez, como antes. La misma zona
- * pedida dos veces a la vez (Mapa y «¿Listo para desconectar?») es una sola descarga.
+ * pedida dos veces a la vez (Mapa y «Preparar sin conexión») es una sola descarga.
  */
 export function downloadMap(info, onProgress = () => {}, set = 'maps') {
   const key = set + '/' + info.file;
