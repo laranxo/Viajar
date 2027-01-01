@@ -9,7 +9,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.369.0 · 2027-01-01
+- Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla. (PR 306)
+- Presupuesto sin multiplicadores: lo probable, si va bien y si va mal arriba, una línea por partida (sin las de 0 €) y los márgenes en palabras, como «gastos de vida, 10 % menos». Las casillas están en «Ajustar», en dos grupos. (PR 306)
+- En ruta abre con «Ahora»: la siguiente parada, si llegas con el combustible, la próxima frontera y el tiempo de hoy, sin abrir nada. Debajo, «Dormir aquí», «Sitios cerca» y «Emergencia», y todo lo demás en «Más». En el plan de regreso, lo primero es el número de emergencias. (PR 306)
+- Vehículo empieza por lo imprescindible: 8 datos (tipo, combustible, largo, ancho, alto, MMA, consumo y depósitos). El resto está en «Más datos», y lo que aún lleva el valor típico de tu tipo de vehículo sale marcado como «típico». (PR 306)
+
+## 2.368.0 · 2027-01-01
 - Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
+
+## 2.367.0 · 2027-01-01
+- La ruta de esquí en Andorra es ahora para coche normal: cinco días, uno para ir y otro para volver, con parada en Pina de Ebro, y cuatro noches de hotel o apartamento en El Tarter. Si pones tu máximo de km al día, manda el tuyo. (PR 303)
 
 ## 2.366.0 · 2027-01-01
 - «＋ Nueva ruta» tiene tres botones, cada uno con una línea que lo explica: «Ruta vacía», «Copiar la actual» y «Una ya hecha». (PR 302)
