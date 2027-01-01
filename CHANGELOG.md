@@ -12,6 +12,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Capa nueva «Pistas de esquí» en Mapa › Mapas y pistas: guarda las estaciones que quieras, una a una, y verás sus pistas con nombre y color y sus remontes, también sin conexión. Salen las cercanas a tu ruta y puedes buscar cualquier otra por su nombre. (PR 305)
 - Eliges qué se ve: esquí alpino, remontes, esquí de fondo, y travesía y raquetas. (PR 305)
 
+## 2.369.0 · 2027-01-01
+- Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla. (PR 306)
+- Presupuesto sin multiplicadores: lo probable, si va bien y si va mal arriba, una línea por partida (sin las de 0 €) y los márgenes en palabras, como «gastos de vida, 10 % menos». Las casillas están en «Ajustar», en dos grupos. (PR 306)
+- En ruta abre con «Ahora»: la siguiente parada, si llegas con el combustible, la próxima frontera y el tiempo de hoy, sin abrir nada. Debajo, «Dormir aquí», «Sitios cerca» y «Emergencia», y todo lo demás en «Más». En el plan de regreso, lo primero es el número de emergencias. (PR 306)
+- Vehículo empieza por lo imprescindible: 8 datos (tipo, combustible, largo, ancho, alto, MMA, consumo y depósitos). El resto está en «Más datos», y lo que aún lleva el valor típico de tu tipo de vehículo sale marcado como «típico». (PR 306)
+
 ## 2.368.0 · 2027-01-01
 - Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
 

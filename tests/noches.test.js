@@ -61,17 +61,41 @@ test('reparto guardado roto o raro: vuelve al de serie sin perder lo que vale', 
   setState(null);
 });
 
-test('Vehículo: los datos en 4 bloques con título y «?», abiertos de serie; peaje y ferri en Medidas', () => {
+test('Vehículo: lo imprescindible arriba (8 datos) y el resto en bloques dentro de «Más datos»; lo típico, marcado', async () => {
   fresh();
-  const h = String(vehiculo.view());
-  const heads = [...h.matchAll(/<h2>([^<]+?) <button[^>]*data-hq="(vehiculo\.\w+)"/g)].map(m => [m[1], m[2]]);
-  assert.deepEqual(heads.slice(0, 4), [['Identificación', 'vehiculo.ident'], ['Medidas y peso', 'vehiculo.medidas'], ['Consumo y depósitos', 'vehiculo.consumo'], ['Agua y víveres', 'vehiculo.agua']]);
-  const block = id => h.slice(h.indexOf(`data-hq="vehiculo.${id}"`), h.indexOf('<h2>', h.indexOf(`data-hq="vehiculo.${id}"`)));
+  let h = String(vehiculo.view());
+  const heads = [...h.matchAll(/<h[23]>([^<]+?) <button[^>]*data-hq="(vehiculo\.\w+)"/g)].map(m => m[2]);
+  assert.deepEqual(heads, ['basico', 'mas', 'ident', 'tipo', 'medidas', 'consumo', 'agua', 'factores', 'convoy'].map(x => `vehiculo.${x}`));
+  const block = id => h.slice(h.indexOf(`data-hq="vehiculo.${id}"`)).split(/<h[23]>/)[0];
+  const ks = b => [...b.matchAll(/ id="(veh\w+)"|data-k="(\w+)"/g)].map(m => m[1] || m[2]);
+  assert.deepEqual(ks(block('basico')), ['vehType', 'fuel', 'length', 'width', 'height', 'mma', 'cons', 'tanks']);
+  assert.match(block('basico'), /Ferris: se estima como/);
   assert.match(block('ident'), /data-k="name"[^]*data-k="power"/);
-  assert.match(block('medidas'), /data-k="axles"[^]*id="vehToll"[^]*Ferris: se estima como/);
-  assert.match(block('consumo'), /data-k="cons"[^]*data-ch="tanks"/);
+  assert.match(block('medidas'), /data-k="axles"[^]*id="vehToll"/);
+  assert.match(block('consumo'), /data-k="reserve"[^]*data-k="load"/);
   assert.match(block('agua'), /data-k="water"[^]*data-k="foodDays"/);
-  assert.doesNotMatch(h, /data-hq="vehiculo\.(datos|noches)"/);
+  assert.doesNotMatch(h, /class="typ"/, 'los datos del vehículo de ejemplo son los suyos');
+  // uno nuevo: los 6 números de arriba, típicos; al cambiar uno, deja de estarlo
+  await click('vehNew', {k: 'furgoneta'}); h = String(vehiculo.view());
+  assert.equal(block('basico').match(/class="typ"/g).length, 6); assert.match(h, /6 datos son estimados/);
+  await handler('change', 'vehicle')({dataset: {k: 'cons', num: ''}, value: '9,5', labels: []}); h = String(vehiculo.view());
+  assert.equal(block('basico').match(/class="typ"/g).length, 5);
+  // al cambiar de tipo, lo estimado pasa al tipo nuevo y lo tuyo se queda
+  await handler('change', 'vehType')({value: 'coche', dataset: {}});
+  assert.deepEqual([S.vehicle.length, S.vehicle.tanks, S.vehicle.cons], [4.5, [50], 9.5]);
+  await handler('change', 'vehType')({value: 'bici', dataset: {}}); await handler('change', 'vehType')({value: 'furgoneta', dataset: {}});
+  assert.deepEqual([S.vehicle.length, S.vehicle.tanks, S.vehicle.water, S.vehicle.cons], [6, [75], 80, 9.5]);
+  await click('vehOwn'); assert.doesNotMatch(String(vehiculo.view()), /class="typ"/, 'confirmados');
+  // el de ejemplo: «Es el mío» no marca nada; «Valores típicos», sí
+  setState(null); await click('vehMine'); assert.doesNotMatch(String(vehiculo.view()), /class="typ"/);
+  const conf = globalThis.confirm; globalThis.confirm = () => true; await click('vehPreset'); globalThis.confirm = conf;
+  assert.match(String(vehiculo.view()), /class="typ"/);
+  S.vehicle.type = 'nave'; assert.match(String(vehiculo.view()), /id="vehType"/, 'un tipo de una versión más nueva no rompe la pantalla');
+  // a pie: tipo y peso arriba, y ningún bloque desaparece
+  await click('vehNew', {k: 'pie'}); h = String(vehiculo.view());
+  assert.deepEqual(ks(block('basico')), ['vehType', 'mma']);
+  assert.match(block('medidas'), /class="small muted miss"/);
+  setState(null);
 });
 
 test('sin sitio para otro vehículo (Pro encendida, gratis en el límite): no se añade ni cambian los sitios', async () => {
@@ -86,20 +110,20 @@ test('sin sitio para otro vehículo (Pro encendida, gratis en el límite): no se
   assert.match(toasts.at(-1), /\d/, 'avisa del límite');
 });
 
-test('Vehículo a pie: solo el peso total con el equipaje en Medidas, sin peaje', async () => {
+test('Vehículo a pie: solo el peso total con el equipaje en lo imprescindible, sin peaje', async () => {
   fresh();
   await click('vehNew', {k: 'pie'});
   const h = String(vehiculo.view());
-  assert.match(h, /<h2>Medidas y peso [^]*Peso total con equipaje/);
+  assert.match(h, /data-hq="vehiculo.basico"[^]*Peso total con equipaje/);
   assert.doesNotMatch(h, /data-k="length"|id="vehToll"|data-ch="tanks"/);
-  assert.match(h, /<h2>Velocidad y ocupantes /);
+  assert.match(h, /<h3>Velocidad y ocupantes /);
 });
 
 test('Vehículo en bici: «Velocidad y ocupantes», sin peaje ni depósitos, y lo que no paga', async () => {
   fresh();
   await click('vehNew', {k: 'bici'});
   const h = String(vehiculo.view());
-  assert.match(h, /<h2>Velocidad y ocupantes /);
+  assert.match(h, /<h3>Velocidad y ocupantes /);
   assert.match(h, /Sin motor no hay combustible, peajes, viñetas ni permiso de conducir\./);
   assert.match(h, /Ferris: se estima como/);
   assert.doesNotMatch(h, /id="vehToll"|data-ch="tanks"|data-k="cons"/);

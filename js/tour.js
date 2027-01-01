@@ -56,7 +56,7 @@ export const TUTORIALS = {
     ['presupuesto', '.kpis'],
     ['presupuesto', 'table'],
     ['presupuesto', 'select[data-ch=greenCard]'],
-    ['presupuesto', 'input[data-ch=hyp]']
+    ['presupuesto', 'input[data-ch=margin]']
   ]),
   gastos: tour('gastos', [
     ['gastos', '#q_amt'],
@@ -65,6 +65,7 @@ export const TUTORIALS = {
   ]),
   enruta: tour('enruta', [
     ['enruta', '#secs'],
+    ['enruta', '.now'],
     ['enruta', '#tr_i'],
     ['enruta', '#tr_l'],
     ['enruta', '.kpis']
@@ -229,7 +230,7 @@ function place() {
   document.querySelector('.tour-hl')?.classList.remove('tour-hl');
   const isFixed = e => getComputedStyle(e).position === 'fixed';
   // primero en la pantalla (#main): un selector general como «select» no debe dar con el de la cabecera
-  const pick = root => [...root.querySelectorAll(st.sel)].find(e => e.offsetParent !== null || isFixed(e));
+  const pick = root => [...root.querySelectorAll(st.sel)].find(e => e.checkVisibility?.() ?? (e.offsetParent !== null || isFixed(e))); // checkVisibility: lo de un «Más» cerrado no se ve
   const main = document.getElementById('main');
   // un control dentro de un bloque plegado: se despliega el bloque (solo en pantalla) para enseñarlo
   const el = st.sel ? pick(main) || pick(document) || (reveal(main.querySelector(st.sel) || main) ? pick(main) : null) : null;

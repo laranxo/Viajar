@@ -263,11 +263,11 @@ export default async () => {
       assert.deepEqual(await page.$$eval('main .hq.corner', b => b.filter(x => !x.parentElement.matches('.card, .kpis')).map(x => x.dataset.hq)), [], t);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${t}: página más ancha que la pantalla`);
     }
-    await go('hoy');
-    const det = page.locator('details.fx');
+    await keepOpen(false); await go('hoy');
+    const det = page.locator('#qf details.fx');
     await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
-    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ciudad, cambio, ingreso');
-    assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
+    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: otras partidas, nota, foto, país, pago, ingreso');
+    assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega'); await keepOpen(true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
     // ayuda larga: la caja baja por dentro y la ✕ sigue a la vista arriba a la derecha, también al final
@@ -450,13 +450,13 @@ export default async () => {
     await page.setViewportSize({width: 400, height: 850});
   });
 
-  await ok('aprovechar el espacio en el móvil: cabecera en una fila, importe, moneda y 🧮 juntos y partidas de 3 en 3', async () => {
+  await ok('aprovechar el espacio en el móvil: cabecera en una fila, importe, moneda y 🧮 juntos y las 4 partidas más usadas de 2 en 2', async () => {
     await go('hoy');
     const L = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), mid = b => b.top + b.height / 2;
       const tops = [...document.querySelectorAll('#qf .chips:not([hidden]) .chip')].map(c => Math.round(c.getBoundingClientRect().top));
       return {w: innerWidth, head: Math.abs(mid(r('.brand')) - mid(r('#scnSel'))) < 6, xo: getComputedStyle(document.querySelector('.brand'), '::before').content.includes('XO'),
         calc: Math.abs(r('#qf .qamt .calc-in').bottom - r('#q_cur').bottom) < 6, perRow: tops.filter(x => x === tops[0]).length}; });
-    assert.deepEqual(L, {w: 400, head: true, xo: true, calc: true, perRow: 3}, 'tablero de Hoy'); // i18n: no
+    assert.deepEqual(L, {w: 400, head: true, xo: true, calc: true, perRow: 2}, 'tablero de Hoy'); // i18n: no
     // el 🧮 del formulario sigue abriendo la calculadora con el importe
     await page.fill('#q_amt', '12'); await page.click('#qf [data-act=calcFrom]');
     await page.waitForFunction(() => document.querySelector('#fxcalc')?.open && document.querySelector('#cx_amt')?.value === '12');
