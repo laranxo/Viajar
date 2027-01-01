@@ -34,7 +34,7 @@ export async function fillOffSites() {
     return zoneRow({name, route: mine.includes(c), info: s ? t('off.saved', {mb: mb(s.bytes), date: fdate(s.date)}) : t('map.own.mb', {mb: size([c])}),
       btns: html`${needsSave(P, saved, c) ? get(c, s ? t('map.own.update', {mb: size([c])}) : t('map.zone.save')) : ''}${s ? html`<button class="sm danger" data-act="offDel" data-c="${c}" ${off}>${t('map.own.remove')}</button>` : ''}`}); };
   box.innerHTML = String(html`${P ? '' : html`<p class="muted">${t('off.none')}</p>`}
-    ${todo.length || busy ? actionBar('', html`<button class="pri" data-act="offRoute" ${off}>${busy || t('off.route', {mb: size(todo)})}</button>`) : ''}
+    ${todo.length || busy ? actionBar('', html`<button data-act="offRoute" ${off}>${busy || t('off.route', {mb: size(todo)})}</button>`) : ''}
     <ul class="stops dl">${byName(rows).map(row)}</ul>
     ${rest.length ? html`<label for="offMore">${t('off.more')}</label><select id="offMore" data-ch="offMore" ${off}>${options([['', '—'], ...byName(rest).map(([c, n]) => [c, `${n} · ${size([c])} MB`])], '')}</select>` : ''}
     <p class="small muted">${t('off.src')}</p>`);

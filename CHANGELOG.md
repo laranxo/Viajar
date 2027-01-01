@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.364.0 · 2027-01-01
+- «Preparar sin conexión», un solo bloque en Mapa y en En ruta: dice qué falta guardar y lo baja todo con un botón, que enseña los MB y por dónde va. Los mapas y sitios de otros países están dentro, en «Elegir otros países». (PR 300)
+
 ## 2.363.0 · 2027-01-01
 - Combustible pasa de once bloques a tres: «Tu plan» (cuánto cuesta, dónde paras y qué prefieres), «Comparar planes» y «Más detalle» (autonomía, agua, convoy, países y consumo real). No se pierde ningún dato. (PR 299)
 

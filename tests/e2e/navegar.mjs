@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {HF0, URL0, assert, browser, chooseFile, go, jpeg, ok, page, pick, readFile, until, started} from './comun.mjs';
+import {HF0, URL0, assert, browser, chooseFile, go, jpeg, keepOpen, ok, page, pick, readFile, until, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -11,7 +11,7 @@ export default async () => {
     assert.match(await page.textContent('main'), /Próxima gasolinera segura|No hay más gasolineras/);
   });
 
-  await ok('¿Listo para desconectar?: lista que se comprueba sola, descargar lo que falta y copia', async () => {
+  await ok('Preparar sin conexión: lista que se comprueba sola, descargar lo que falta y copia', async () => {
     await go('enruta');
     await page.waitForFunction(() => document.querySelector('#ready li'), null, {timeout: 10000});
     const txt = await page.textContent('#ready');
@@ -24,6 +24,25 @@ export default async () => {
     await go('panel'); await go('enruta');
     await page.waitForFunction(() => /✅ [^\n]*(Copia de seguridad del)/.test(document.querySelector('#ready')?.textContent || ''), null, {timeout: 10000});
     assert.ok(!(await page.isVisible('#ready a.btn')), 'sin botón de copia con la copia al día'); // i18n: no
+    // el mismo bloque en Mapa, con lo de otros países dentro; mientras baja, el botón dice por dónde va y no se puede repetir
+    await keepOpen(false); await go('mapa');
+    try {
+      await page.waitForFunction(() => document.querySelector('#ready li'), null, {timeout: 10000});
+      const open = id => page.click(`main .fold-h:has([data-hq="mapa.${id}"]) .fold-b`);
+      assert.match(await page.textContent('main .fold-h:has([data-hq="mapa.listo"]) .fold-a'), /falta|✅/);
+      assert.ok(!await page.isVisible('[data-hq="mapa.propio"]'), 'otros países, dentro');
+      await open('listo'); assert.ok(await page.isVisible('#ready li'));
+      assert.ok(!await page.isVisible('[data-hq="mapa.propio"]')); await open('otros');
+      for (const id of ['propio', 'zonas', 'fuera']) assert.ok(await page.isVisible(`[data-hq="mapa.${id}"]`), id);
+      let free; const wait = new Promise(r => { free = r; }), hold = async r => { await wait; return r.fallback(); };
+      await page.route(/overpass|zonas|\/zones/, hold);
+      await page.click('#ready [data-act=readyGet]');
+      await page.waitForSelector('#ready [data-act=readyGet]:disabled');
+      await page.waitForFunction(() => /⏳/.test(document.querySelector('#ready [data-act=readyGet]')?.textContent || ''));
+      await go('enruta'); await page.waitForSelector('#ready [data-act=readyGet]:disabled', {state: 'attached'});
+      free(); await page.waitForFunction(() => !document.querySelector('#ready [data-act=readyGet]:disabled'), null, {timeout: 60000});
+      await page.unroute(/overpass|zonas|\/zones/, hold);
+    } finally { await keepOpen(true); }
   });
 
   await ok('modo conducción: En ruta en grande, pantalla encendida, avanza de tramo y sale con ✕, Esc o al cambiar de pantalla (D-15)', async () => {
