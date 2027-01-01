@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Consumo, Diario, Hoy, Países, GPX y KML, clima, recordatorios, Papeles y Panel.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {assert, go, ok, page, readFile, pick, until} from './comun.mjs';
+import {copyRoute, assert, go, ok, page, readFile, pick, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -94,7 +94,7 @@ export default async () => {
   await ok('borrar escenario (con confirmación, nunca el último) y borrar un diario con sus días (5.11)', async () => {
     await go('escenarios');
     const n0 = await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length);
-    await pick('[data-act=scnDup]'); await page.waitForTimeout(300);
+    await copyRoute();
     const dup = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {n: S.scenarios.length, id: S.scenarios.at(-1).id}; });
     assert.equal(dup.n, n0 + 1);
     await go('escenarios');

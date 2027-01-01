@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, datum, val, place, startTrace, endTrace, doubt} from './model.js';
+import {S, startOf, DB, datum, val, place, startTrace, endTrace, doubt} from './model.js';
 import {CATS, RECURRENT} from './defaults.js';
 import {cname, ccur, toEur, isEurope, usesEuro, isEU, isSchengen} from './countries.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
@@ -200,12 +200,12 @@ function calc(sc, hk) {
   const visited = crossed.filter(c => !isEurope(c) || +(sc.days[c] || 0) > 0);
   const days = Object.fromEntries(visited.map(c => [c, +(sc.days[c] || 0)]));
   const totalDays = sum(Object.values(days)) || 1;
-  const cal = calendar(seq, days, st.start);
+  const cal = calendar(seq, days, startOf(sc));
 
   /* Clima y temporadas según las fechas */
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
   warn.push(...climateWarnings(climate, cname)); topic('clima');
-  warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to)); topic('vehiculo');
+  warn.push(...maintWarnings(V.maint, legs, startOf(sc), cal.at(-1)?.to)); topic('vehiculo');
   warn.push(...ageWarnings(visited, +V.year, cal), ...docWarnings(S.docs, cal.at(-1)?.to)); topic('papeles');
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname, legs.flatMap(r => [r.A.id, r.B.id]))); topic('seguridad');
   warn.push(...ruleWarnings(V, seq, legs.some(r => r.l.terrain === 'ferry'))); topic('papeles');
