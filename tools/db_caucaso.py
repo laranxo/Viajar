@@ -7,7 +7,7 @@
 from db_comun import registrar
 
 SRC = {
- "maec_ge": ("MAEC – Recomendaciones de viaje Georgia (vigentes a 27-10-2026, act. 30-04-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Georgia", "A"),
+ "maec_ge": ("MAEC – Recomendaciones de viaje Georgia (vigentes a 31-12-2026, act. 23-11-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Georgia", "A"),
  "maec_am": ("MAEC – Recomendaciones de viaje Armenia (vigentes a 15-12-2026, act. 29-10-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Armenia", "A"),
  "maec_az": ("MAEC – Recomendaciones de viaje Azerbaiyán (vigentes a 21-12-2026, act. 12-06-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Azerbaiyan", "A"),
  "nbg_fx": ("Banco Nacional de Georgia – Cambio oficial del 19-12-2026 (2,7712 GEL el euro)", "https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/en/json", "A"),
@@ -180,7 +180,7 @@ def add(g):
         "days": {"TR": 6, GE: 30, AM: 14}})
 
     # ---------- Seguridad ----------
-    g["safety"][GE] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_ge"][1], "source_type": "A", "updated": "2026-04-30", "consulted": HOY, "worst": "alto",
+    g["safety"][GE] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_ge"][1], "source_type": "A", "updated": "2026-11-23", "consulted": HOY, "worst": "alto",
         "summary": "Se desaconseja firmemente ir a Abjasia y Osetia del Sur (ocupadas por Rusia, con minas; entrar sin permiso, hasta 5 años de cárcel) ni acercarse a sus "
                    "líneas. Vigilancia en el valle de Pankisi. Protestas en Tiflis desde 2024: evita las manifestaciones. No cruces a Rusia por Verkhni Lars. "
                    "Perros callejeros (rabia). Emergencias 112.",

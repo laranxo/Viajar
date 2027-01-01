@@ -9,7 +9,7 @@ from db_comun import fichas_maec, registrar
 SRC = {
  "maec_mn": ("MAEC – Recomendaciones de viaje Mongolia (vigentes a 21-12-2026, act. 20-01-2026)",
              "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Mongolia", "A"),
- "maec_ir": ("MAEC – Recomendaciones de viaje Irán (vigentes a 09-12-2026, act. 13-04-2026)",
+ "maec_ir": ("MAEC – Recomendaciones de viaje Irán (vigentes a 30-12-2026, act. 10-12-2026)",
              "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Iran", "A"),
  "vn_mn": ("VisasNews – Mongolia prorroga la entrada sin visado a 34 países, España incluida (29-12-2026, cita la resolución 498 del 16-12-2026)",
            "https://visasnews.com/en/mongolia-extends-visa-free-entry-for-34-countries-through-2028/", "D"),
@@ -42,8 +42,6 @@ EUR_IRR = 3275000  # mercado libre de Teherán, 04-12-2026
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
     prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
-    for k in ("vn_mn", "fcdo_mn_visa"):  # prórroga de la exención de visado, mirada después
-        g["sources"][k]["consulted"] = "2027-01-01"
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -136,7 +134,7 @@ def add(g):
 
     # ---------- Fronteras ----------
     g["borders"] += [
-        b("AM", IR, "Agarak – Norduz (Meghri)", "abierta", "maec_ir", "Abierta según el MAEC; el espacio aéreo iraní está cerrado.", rel="media"),
+        b("AM", IR, "Agarak – Norduz (Meghri)", "abierta", "maec_ir", "Abierta según el MAEC.", rel="media"),
         b("TR", IR, "Gürbulak – Bazargan (Doğubayazıt)", "abierta", "maec_ir", "Abierta según el MAEC. Carnet de Passages y visado en mano: aquí no se da.",
           rel="media"),
         b("TM", IR, "Sarahs y Bajgiran (Asjabad – Mashhad)", "abierta", "adv_tm",
@@ -160,7 +158,7 @@ def add(g):
     safety = fichas_maec(g, SRC, HOY)
     safety(MN, "2026-01-20", "medio", "Viajar con precaución, sin zonas que evitar. Fuera de las ciudades ha habido robos y agresiones a extranjeros; carteristas en "
            "Tsagaan Sar y Naadam. A menos de 100 km de la frontera hace falta permiso. Policía 102, urgencias 103, bomberos 101.")
-    safety(IR, "2026-04-13", "extremo", "Se desaconseja completamente viajar a Irán por el conflicto regional; quien esté allí, que se quede en casa. Riesgo alto en "
+    safety(IR, "2026-12-10", "extremo", "Se desaconseja completamente viajar a Irán por el conflicto regional; quien esté allí, que se quede en casa. Riesgo alto en "
            "Kurdistán, Sistán-Baluchistán, las fronteras con Irak, Afganistán, Pakistán y Turkmenistán, cerca de Nagorno-Karabaj y en la costa del Golfo. "
            "Drones prohibidos (cárcel). Policía 110, ambulancia 115, bomberos 125.")
     g["HOY"] = prev

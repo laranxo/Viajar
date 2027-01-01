@@ -25,7 +25,7 @@ SRC = {
  "ecb_gbp": ("Banco Central Europeo – Tipo de cambio de referencia de la libra (11-12-2026)", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-gbp.en.html", "A"),
  "ecb_chf": ("Banco Central Europeo – Tipo de cambio de referencia del franco suizo (11-12-2026)", "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-chf.nl.html", "A"),
  "tcs_fuel": ("TCS – precios medios en Suiza (vía The Local, 14-12-2026)", "https://www.thelocal.ch/20261214/swiss-petrol-prices-fall-to-lowest-level-in-months", "C"),
- "wob_at": ("Comisión Europea – Weekly Oil Bulletin, Austria, semana del 07-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/Austria/07-12-2026/", "A"),
+ "wob_at": ("Comisión Europea – Weekly Oil Bulletin, Austria, semana del 28-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/28-12-2026/", "A"),
  "bazg_tmp": ("BAZG (aduana suiza) – Using an uncleared vehicle temporarily in Switzerland", "https://www.bazg.admin.ch/en/use-uncleared-vehicles-switzerland-rules", "A"),
  "chch_vig": ("ch.ch (Confederación Suiza) – Motorway vignette", "https://www.ch.ch/en/vehicles-and-traffic/cars-and-other-vehicles/motorway-vignette/", "A"),
  "adac_psva": ("ADAC – Schwerverkehrsabgabe Schweiz (PSVA) 2026", "https://www.adac.de/fahrzeugwelt/maut-vignette/schweiz/schwerverkehrsabgabe/", "D"),
@@ -78,8 +78,8 @@ def add(g):
       "Media del TCS a mediados de diciembre de 2026, la más baja desde agosto.")
     d(CH, "combustible", "gasolina", "Gasolina sin plomo 95 (precio por litro)", 1.79, "/l", "CHF", "tcs_fuel", "estimado", "media",
       "Media del TCS a mediados de diciembre de 2026 (en octubre llegó a 2,16).")
-    d(AT, "combustible", "gasoleo", "Gasóleo (precio por litro)", 1.991, "/l", "EUR", "wob_at", "confirmado", "alta", "Precio medio nacional con impuestos, semana del 07-12-2026.")
-    d(AT, "combustible", "gasolina", "Gasolina 95 (precio por litro)", 1.649, "/l", "EUR", "wob_at", "confirmado", "alta", "Precio medio nacional con impuestos, semana del 07-12-2026.")
+    d(AT, "combustible", "gasoleo", "Gasóleo (precio por litro)", 1.911, "/l", "EUR", "wob_at", "confirmado", "alta", "Precio medio nacional con impuestos, semana del 28-12-2026.", on="2027-01-01")
+    d(AT, "combustible", "gasolina", "Gasolina 95 (precio por litro)", 1.653, "/l", "EUR", "wob_at", "confirmado", "alta", "Precio medio nacional con impuestos, semana del 28-12-2026.", on="2027-01-01")
 
     # ---------- Visados (pasaporte español) ----------
     d(GB, "visados", "visado", "Visado", "No, pero hace falta ETA (permiso de viaje por internet) y pasaporte: el DNI ya no vale", "", "", "maec_gb", "confirmado", "alta",

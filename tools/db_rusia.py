@@ -4,6 +4,7 @@
 # El MAEC pide valorar no viajar a Rusia, viajar con precaución en Bielorrusia (sin acercarse a las fronteras) y no viajar a Ucrania bajo
 # ninguna circunstancia. La UE prohíbe sacar hacia Rusia y Bielorrusia turismos de más de 1.900 cm³, híbridos y eléctricos (Reglamento
 # 833/2014, anexo XXIII): Lituania los devuelve en la frontera. Sin mapas de Hugging Face nuevos: no hay rutas por estos países.
+import visados
 from db_comun import COMIDA, EUR_USD, fichas_maec, iveco_sin_red, registrar, vida_cota
 
 MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc="
@@ -26,6 +27,7 @@ SRC = {
  "byt_by": ("Budget Your Trip – Bielorrusia: gasto medio de los viajeros", "https://www.budgetyourtrip.com/belarus", "E"),
  "twh_ua": ("Travel with Hello – Ucrania: presupuesto de viaje (11-05-2026)", "https://www.travelwithhello.com/blog/ukraine-travel-budget-guide", "E"),
  "iveco_dl2": ("IVECO – Dealer Locator (buscador oficial de concesionarios)", "https://dealerlocator.iveco.com", "A"),
+ "novika_ru": ("Novika – Visado electrónico ruso: precio desde el 14-10-2026 (25-10-2026)", "https://www.novika.info/en/guides/visa/e-visa-russia", "E"),
 }
 HOY = "2026-12-22"
 RU, BY, UA = "RU", "BY", "UA"
@@ -39,8 +41,6 @@ SANCION = ("La UE prohíbe sacar hacia Rusia y Bielorrusia turismos de gasolina 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
     prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
-    for k in ("mfa_by",):  # prórroga de la exención de visado, mirada después
-        g["sources"][k]["consulted"] = "2027-01-01"
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -72,7 +72,7 @@ def add(g):
     d(RU, "visados", "visado", "Visado", "Sí: visado electrónico por internet, una entrada y 30 días; solo por los pasos de la lista", "", "", "maec_ru",
       "confirmado", "alta", "No vale para entrar por Bielorrusia ni por Noruega (Storskog), ni por Kazajistán: ahí hace falta visado del consulado (Russiable).",
       nat="ES")
-    P(RU, "visados", "coste", "Coste del visado", "", "USD", "Sin precio con fuente.", nat="ES")
+    d(RU, "visados", "coste", "Coste del visado", 65, "", "USD", "novika_ru", "contradictorio", "baja", visados.RU_COSTE, nat="ES", on="2027-01-01")
     d(RU, "visados", "dias_max", "Estancia máxima", 30, "días", "", "rb_ru", "estimado", "media", "Con el visado electrónico.", nat="ES")
     d(BY, "visados", "visado", "Visado", "No, hasta 30 días (pasaporte) hasta el 31-12-2027", "", "", "mfa_by", "confirmado", "alta",
       "Registro en los 5 primeros días laborables (o en portal.gov.by), salvo estancias de menos de 5 días. Máximo, 90 días al año.", nat="ES", on="2027-01-01")

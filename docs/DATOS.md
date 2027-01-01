@@ -128,6 +128,9 @@ El día 1 de cada mes una tarea programada revisa gasóleo, visados, ferris, fic
 publica una base nueva si algo cambió. Incluye los controles temporales en fronteras interiores Schengen (`TMP` en
 `tools/build_db.py`): se comprueban en la lista de notificaciones de la Comisión Europea y se cambian las fechas.
 
+La fecha de esa revisión es `REV` en `tools/build_db.py` y solo la llevan las fuentes y fichas consultadas de verdad (`SRC_REV`,
+`SAFETY_REV` y los datos con `on=REV`). `HOY` no se sube: pondría fecha nueva a datos que nadie ha vuelto a mirar.
+
 ## Traducciones de la base
 
 `data/db.<idioma>.json` (en, fr, de, it) son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
