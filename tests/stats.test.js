@@ -130,7 +130,7 @@ test('las acciones se apuntan donde toca: copia y viaje nuevo (GPX, grabar y Pro
   reset();
   await S.sendStats(); sent.length = 0;
   const {markBackup} = await import('../js/backup.js'); await import('../js/newrouteui.js');
-  await markBackup(); await handler('click', 'newRouteMine')({dataset: {}});
+  await markBackup(); await handler('click', 'newRouteEmpty')({dataset: {}});
   await S.sendStats(); // si dos salen a la vez, la segunda espera a la siguiente vuelta
   assert.deepEqual(events().sort(), ['accion-copia', 'accion-escenario-nuevo']);
 });

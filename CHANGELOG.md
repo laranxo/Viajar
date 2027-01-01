@@ -8,6 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.367.0 · 2027-01-01
+- La ruta de esquí en Andorra es ahora para coche normal: cinco días, uno para ir y otro para volver, con parada en Pina de Ebro, y cuatro noches de hotel o apartamento en El Tarter. Si pones tu máximo de km al día, manda el tuyo. (PR 303)
+
+## 2.366.0 · 2027-01-01
+- «＋ Nueva ruta» tiene tres botones, cada uno con una línea que lo explica: «Ruta vacía», «Copiar la actual» y «Una ya hecha». (PR 302)
+
+## 2.365.0 · 2027-01-01
+- «Preparar sin conexión», un solo bloque en Mapa y en En ruta: dice qué falta guardar y lo baja todo con un botón, que enseña los MB y por dónde va. Los mapas y sitios de otros países están dentro, en «Elegir otros países». (PR 300)
+
 ## 2.364.0 · 2027-01-01
 - Ruta nueva en «＋ Nueva ruta» › «Usar esta ruta»: esquí en Andorra, de Madrid a El Tarter y vuelta, con parada en el área de servicio de Pina de Ebro. Su ficha dice dónde se puede dormir y qué equipo de invierno piden. (PR 301)
 - En una ruta de esquí, la ficha y Calendario recomiendan los meses de la temporada, no los de mejor tiempo. (PR 301)

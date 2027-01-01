@@ -13,7 +13,10 @@ import {routeSheet} from '../js/routeinfoui.js';
 import {list, month} from '../js/util.js';
 import * as ruta from '../js/views/ruta.js';
 import * as calendario from '../js/views/calendario.js';
-import {fitDays} from '../js/fitdays.js';
+import {fitDays, stageKm, ownKm} from '../js/fitdays.js';
+import {packTrip, readTrip} from '../js/trippack.js';
+import {prepare} from '../js/follow.js';
+import {stages} from '../js/stages.js';
 import * as cuaderno from '../js/views/cuaderno.js';
 
 const INFO = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
@@ -100,9 +103,20 @@ test('una ruta de temporada (esquí) enseña sus meses y su nota, no los de meno
   assert.deepEqual(stops, [...stops].reverse(), 'vuelve por el mismo camino');
   assert.equal(stops[0], 'MAD'); assert.equal(stops[stops.length >> 1], 'ELT');
   assert.equal(stops.filter(x => x === 'PNE').length, 2);
-  fitDays(sc);
-  const nights = b => sc.legs.filter(l => l.b === b).reduce((n, l) => n + (+l.nights || 0), 0);
-  assert.ok(nights('ELT') >= 4, 'las noches de Andorra, en El Tarter');
+  // en coche: la ida en un día, la noche de llegada y 3 más, y la vuelta en otro día
+  const plan = () => stages(compute(sc).legs, stageKm(sc), '2027-01-01').map(s => s.to);
+  const five = ['El Tarter', 'El Tarter', 'El Tarter', 'El Tarter', 'Madrid'];
+  S.vehicle.speed = 85; fitDays(sc);
+  assert.deepEqual(plan(), five); assert.deepEqual(sc.days, {ES: 1, AD: 4});
+  sc.legs[1].visit = 1; assert.deepEqual(plan(), five, 'una hora de parada en Pina de Ebro no retrasa la llegada'); delete sc.legs[1].visit;
+  assert.equal(ownKm(), 430, 'una vuelta de un día desde una parada, con los km del vehículo');
+  S.settings.stageKm = 300; assert.equal(stageKm(sc), 300, 'mandan tus km al día'); S.settings.stageKm = null;
+  S.vehicle.speed = 60; assert.equal(stageKm(sc), 300, 'un vehículo lento no hace la ida en un día'); S.vehicle.speed = 85;
+  const other = structuredClone(sc); other.legs.splice(-1, 1); assert.equal(stageKm(other), 900, 'quitar una parada no cambia el ritmo');
+  other.legs.push({a: 'ZAZ', b: 'BCN', terrain: 'autopista'}); assert.equal(stageKm(other), 430, 'con otras paradas ya es otra ruta');
+  const pack = readTrip(JSON.stringify(packTrip(sc, place, [], '')), prepare);
+  assert.equal(pack.base, 'R_AD_SKI', 'el paquete del viaje lleva su ruta base'); assert.equal(pack.legs.find(l => l.nights).nights, 3);
+  assert.equal(readTrip(JSON.stringify({...packTrip(sc, place, [], ''), base: '<b>'}), prepare).base, undefined);
   assert.deepEqual(compute(sc).warn.filter(w => /Andorra.*(visado|pendiente)/.test(JSON.stringify(w))), [], 'sin visado pendiente');
   try {
     for (const l of Object.keys(LANGS)) {

@@ -19,7 +19,7 @@ import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, m
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
 import {POLITE_DELAY} from './net.js';
-import {stageKm} from './fitdays.js';
+import {ownKm} from './fitdays.js';
 import {VISIT_MAX} from './stages.js';
 import {loadWorld, countryAt} from './mapsvg.js';
 import {findSaved} from './findlocal.js';
@@ -257,7 +257,7 @@ on('click', 'stopTrimAfter', el => { const i = stopIndex(el); return change(ids 
 let loopTurn = 0, looping = false;
 on('click', 'stopLoop', async el => {
   if (looping) return;
-  const i = stopIndex(el), sc = scn(), P = place(stopsOf(sc)[i]), km = stageKm(), loop = [];
+  const i = stopIndex(el), sc = scn(), P = place(stopsOf(sc)[i]), km = ownKm(), loop = [];
   if (!P) return;
   looping = true;
   try {

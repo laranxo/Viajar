@@ -18,7 +18,7 @@
  "data/db/core.en.json": "7e59ef1e7620",
  "data/db/core.fr.json": "330be7ab30e6",
  "data/db/core.it.json": "4e1f5e72c984",
- "data/db/core.json": "8efa6d12ad48",
+ "data/db/core.json": "fa5961fb30bd",
  "data/db/este.de.json": "6004b1beee73",
  "data/db/este.en.json": "a0ac82194b23",
  "data/db/este.fr.json": "19a506a0e787",
@@ -160,5 +160,5 @@
  "data/offline/XK.json": "3bcaea070eca",
  "data/offline/YE.json": "aa5a69c2d953",
  "data/offline/index.json": "7bec99f1696a",
- "data/rutas.json": "48d873cece19"
+ "data/rutas.json": "3042d23b90cd"
 }

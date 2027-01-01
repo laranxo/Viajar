@@ -1,4 +1,4 @@
-// «¿Listo para desconectar?» (D-01): antes de un tramo sin cobertura, una lista que se comprueba sola con lo que
+// «Preparar sin conexión» (D-01; antes «¿Listo para desconectar?»): antes de un tramo sin cobertura, una lista que se comprueba sola con lo que
 // hace falta guardado en el móvil (mapas y relieve de los países de la ruta, sitios, restricciones, tiempo, cambio
 // de moneda, copia, plan de regreso y papeles con foto) y un botón que descarga lo que falta. Sin servidor.
 import {html} from './html.js';
@@ -82,11 +82,12 @@ export async function readyData(R) {
 }
 
 const ICON = {ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️'};
-/** Lista de comprobaciones, con el botón de descargar lo que falta y el de la copia (que necesita que elijas dónde guardarla). */
-export function readyList(items) {
+/** Lista de comprobaciones, con el botón de descargar lo que falta (bytes: lo que pesan los mapas; busy: lo que dice mientras baja) y el de la copia (que necesita que elijas dónde guardarla). */
+export function readyList(items, {busy = '', bytes = 0} = {}) {
   const get = canGet(items), bk = items.find(x => x.k === 'backup')?.st !== 'ok';
   return html`<ul class="dense small">${items.map(x => html`<li class="${x.st === 'bad' ? 'bad' : ''}">${ICON[x.st]} ${x.text}</li>`)}</ul>
-  ${get || bk ? html`<div class="btns">${get ? html`<button class="sm pri" data-act="readyGet">${t('ready.get')}</button>` : ''}${bk ? html`<a class="btn sm" href="#ajustes">${t('ready.backup.do')}</a>` : ''}</div>`
+  ${get || bk || busy ? html`<div class="btns">${get || busy ? html`<button class="sm pri" data-act="readyGet" ${busy ? 'disabled' : ''}>${
+    busy || `⬇ ${t('ready.get')}${bytes ? ` · ${fmt(bytes / 1e6)} MB` : ''}`}</button>` : ''}${bk ? html`<a class="btn sm" href="#ajustes">${t('ready.backup.do')}</a>` : ''}</div>`
     : html`<div class="warn info small">🟢 ${t('ready.all')}</div>`}`;
 }
 
