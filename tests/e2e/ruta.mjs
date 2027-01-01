@@ -41,6 +41,23 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
+  await ok('«Mis rutas»: se abre en Ruta, tocar una la pone en uso en toda la app y la lista se cierra', async () => {
+    const active = () => page.evaluate(async () => { const M = await import('./js/model.js'); return {id: M.S.active, sel: document.querySelector('#scnSel').value}; });
+    await go('ruta');
+    const was = (await active()).id;
+    await page.click('main [data-act=myRoutes]'); await page.waitForSelector('#mine');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-current')), 'true');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desbordar');
+    const b = page.locator('#mine [data-act=scnUse]').first(), id = await b.getAttribute('data-id');
+    await b.click(); await page.waitForSelector('#mine', {state: 'detached'});
+    assert.notEqual(id, was); assert.deepEqual(await active(), {id, sel: id});
+    await page.click('main [data-act=myRoutes]'); await page.click(`#mine [data-id="${was}"]`); await page.waitForSelector('#mine', {state: 'detached'});
+    assert.equal((await active()).id, was);
+    await page.click('main [data-act=myRoutes]'); await page.click('#mine a[href="#escenarios"]'); await page.waitForSelector('table.cmp', {state: 'attached'});
+    await go('panel');
+    assert.deepEqual(errors, []);
+  });
+
   await ok('Ruta y Mapa, una sola ruta: buscar, enlace pegado, dónde va, arrastrar ⠿, deshacer y corregir en el mapa', async () => {
     await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'},
       body: r.request().url().includes('/reverse') ? JSON.stringify({name: 'Meridiano', address: {country_code: 'dz'}})

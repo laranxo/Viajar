@@ -7,7 +7,7 @@ import {S, DB, scn, place, newScenario} from '../js/model.js';
 import {handler, commit} from '../js/events.js';
 import {stopsOf, clearHistory} from '../js/route.js';
 import {setProOn, LIMITS} from '../js/apoyo.js';
-import {newRouteCard, closeNewRoute} from '../js/newrouteui.js';
+import {newRouteCard, myRoutesCard, closeNewRoute} from '../js/newrouteui.js';
 import {addToRoute} from '../js/stopsui.js';
 import * as ruta from '../js/views/ruta.js';
 import * as escenarios from '../js/views/escenarios.js';
@@ -172,4 +172,33 @@ test('copiar la actual desde la tarjeta: pasa a la copia, la original no cambia 
   assert.equal(String(newRouteCard()), '');
   await addToRoute(place('FEZ'), 'end');
   assert.equal(JSON.stringify(old), was);
+});
+
+test('«Mis rutas»: la que está en uso arriba, las tuyas antes que las de la app, con km y días; tocar una la usa', async () => {
+  start(); S.scenarios.push(newScenario(DB.routes[2])); await commit();
+  await click('newRouteEmpty'); const empty = scn();
+  S.scenarios[1].name = 'Mi verano'; // una de la app, cambiada: ya es tuya
+  await click('myRoutes');
+  let h = view();
+  assert.match(h, /id="mine"/);
+  assert.doesNotMatch(h, /data-act="myRoutes"/, 'abierta, no hace falta el botón');
+  assert.match(h, /aria-current="true"><b>★ Ruta nueva<\/b><span class="small muted">En uso · Sin paradas todavía/);
+  const ids = [...String(myRoutesCard()).matchAll(/data-id="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual([...ids].sort(), S.scenarios.filter(x => x !== empty).map(x => x.id).sort(), 'todas, una vez');
+  assert.equal(ids[0], S.scenarios[1].id, 'las tuyas, primero');
+  assert.ok(h.indexOf('Mi verano') < h.indexOf('De la app, sin cambiar'));
+  assert.match(h, /<b>Mi verano<\/b><span class="small muted">[\d.]+ km · \d+ días/);
+  // solo una tarjeta a la vez
+  await click('newRoute'); assert.equal(String(myRoutesCard()), ''); assert.notEqual(String(newRouteCard()), '');
+  await click('myRoutes'); assert.equal(String(newRouteCard()), '');
+  const was = JSON.stringify(S.scenarios);
+  await handler('click', 'scnUse')({dataset: {id: ids[0]}});
+  assert.equal(scn().name, 'Mi verano');
+  assert.equal(JSON.stringify(S.scenarios), was, 'cambiar de ruta no cambia ninguna');
+  assert.match(toasts.at(-1), /Ahora usas «Mi verano»/);
+  assert.equal(String(myRoutesCard()), '');
+  // un botón viejo de una ruta ya borrada no hace nada
+  await handler('click', 'scnUse')({dataset: {id: 'nada'}}); assert.equal(scn().name, 'Mi verano');
+  // al salir de Ruta se cierra
+  await click('myRoutes'); ruta.leave(); assert.equal(String(myRoutesCard()), '');
 });

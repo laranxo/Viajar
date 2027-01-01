@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.368.0 · 2027-01-01
+- Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
+
 ## 2.367.0 · 2027-01-01
 - La ruta de esquí en Andorra es ahora para coche normal: cinco días, uno para ir y otro para volver, con parada en Pina de Ebro, y cuatro noches de hotel o apartamento en El Tarter. Si pones tu máximo de km al día, manda el tuyo. (PR 303)
 
