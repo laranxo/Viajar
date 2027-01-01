@@ -21,6 +21,7 @@ import {net, POLITE_DELAY, OSRM, OSRM_BY, osrmFor} from './net.js';
 import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
 import {SITES_INDEX} from './sitefiles.js';
+import {PISTES_INDEX} from './pistes.js';
 import {updatePrices, PRICES_URL} from './pumpprices.js';
 import {updateSecurity} from './weathernet.js';
 import {SEC_SRC} from './safety.js';
@@ -293,7 +294,7 @@ export async function probeAll() {
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
     // la lista de los archivos por país; Overpass, solo donde es lo primero que se pide
-    sites: () => net('sites', SITES_INDEX), fuel: () => net('fuel', SITES_INDEX), shops: () => net('shops', SITES_INDEX),
+    sites: () => net('sites', SITES_INDEX), fuel: () => net('fuel', SITES_INDEX), shops: () => net('shops', SITES_INDEX), pistes: () => net('pistes', PISTES_INDEX),
     limits: () => hasEngine(S.vehicle) ? net('limits', SITES_INDEX) : overpassProbe('limits'), // en bici o a pie, el tipo de camino
     // Overpass: la consulta más pequeña posible, por los mismos servidores y en el mismo orden que las descargas de verdad
     land: () => overpassProbe('land'),

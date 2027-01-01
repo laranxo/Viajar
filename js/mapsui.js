@@ -25,6 +25,7 @@ import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js'
 import {act} from './stats.js';
 import {okBig} from './metered.js';
 import {offSitesBlock} from './offsitesui.js';
+import {pistesBlock} from './pistesui.js';
 import {readyBox, readySlot} from './readyui.js';
 import {routeZoneTest} from './routezones.js';
 import {askOuting, outingAsk, outingTag} from './outingsui.js';
@@ -55,7 +56,8 @@ export const mapsBlocks = () => html`${group('mapa.listo', readySlot(), html`${r
       ${moreMenu([html`<button class="sm" data-act="tripExport" data-k="kml">💾 ${t('map.kml.scenario')}</button>`, ...packItems()])}${packInput}</div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
     ${S.layers.length ? html`<h3>${t('map.imported')}</h3>${outingAsk()}<ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
-  </div>`;
+  </div>
+  ${pistesBlock()}`;
 
 /** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, ✔ comprobada por mí, → Paradas y ✕ quitarla. */
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><b class="tn"><span class="lg" style="background:${l.color || COLORS.user}"></span>${l.name}</b>

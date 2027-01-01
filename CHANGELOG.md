@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.370.0 · 2027-01-01
+- Capa nueva «Pistas de esquí» en Mapa › Mapas y pistas: guarda las estaciones que quieras, una a una, y verás sus pistas con nombre y color y sus remontes, también sin conexión. Salen las cercanas a tu ruta y puedes buscar cualquier otra por su nombre. (PR 305)
+- Eliges qué se ve: esquí alpino, remontes, esquí de fondo, y travesía y raquetas. (PR 305)
+
 ## 2.369.0 · 2027-01-01
 - Apuntar un gasto en dos toques, en Hoy y en Gastos: importe, moneda y las 4 partidas que más usas; lo demás está en «Más». «El día» pide solo el cuentakilómetros y dónde dormís, y la lista de apuntes ocupa una línea por gasto, que se abre al tocarla, con «Editar» y «Borrar». (PR 306)
 - Presupuesto sin multiplicadores: lo probable, si va bien y si va mal arriba, una línea por partida (sin las de 0 €) y los márgenes en palabras, como «gastos de vida, 10 % menos». Las casillas están en «Ajustar», en dos grupos. (PR 306)

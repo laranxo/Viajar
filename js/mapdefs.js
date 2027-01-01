@@ -21,9 +21,9 @@ export const BASES = {
   ...satBase(ESRI_KEY, ESRI_KEY_UNTIL, today())
 };
 /** Identificadores de capas y fondos que se nombran aparte (se guardan en Ajustes). */
-export const SITES_LAYER = 'sites', GROUP_LAYER = 'group', OFFLINE_BASE = 'offline', OWN_BASE = 'own', RELIEF_LAYER = 'relief';
+export const SITES_LAYER = 'sites', GROUP_LAYER = 'group', OFFLINE_BASE = 'offline', OWN_BASE = 'own', RELIEF_LAYER = 'relief', SKI_LAYER = 'ski';
 /** Capas que se pueden encender y apagar, en el orden del selector. */
-export const LAYERS = ['route', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'prices', 'zones', TRACK_LAYER, SITES_LAYER, GROUP_LAYER, RELIEF_LAYER];
+export const LAYERS = ['route', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'prices', 'zones', TRACK_LAYER, SITES_LAYER, GROUP_LAYER, SKI_LAYER, RELIEF_LAYER];
 /** Capas encendidas de serie: todas menos ferris y gasolineras de la base. */
 export const DEFAULT_LAYERS = LAYERS.filter(n => !['ferries', 'fuel'].includes(n));
 /** Nombre de un fondo o de una capa en el idioma de la app (locales: map.base.*, map.layer.*). */
