@@ -1,6 +1,6 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {S, jName, ownName, scn, routeCountries, tripKey} from './model.js';
+import {S, jName, ownName, scn, routeCountries, tripKey, routeOf} from './model.js';
 import {cname, ccur, startCountry} from './countries.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink, slug} from './util.js';
@@ -287,7 +287,8 @@ export const defaultCharts = () => [
 export function packJournal(id) {
   const j = S.journals.find(x => x.id === id);
   const E = entriesOf(id), mine = ownUsed(S.settings, E);
-  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id).map(({photos, ...d}) => d), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
+  return {type: 'xeito-diario', v: 1,
+    journal: {...j, name: ownName(jName(j))}, days: daysOf(id).map(({photos, ...d}) => d), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
 }
 
 /**
@@ -297,7 +298,9 @@ export function packJournal(id) {
 export function mergeJournal(pkg) {
   if (pkg?.type !== 'xeito-diario' || !pkg.journal?.id) throw new Error(t('j.notJournal'));
   safeIds(pkg); // viene de otro móvil: ids sin caracteres de HTML
-  if (!S.journals.some(j => j.id === pkg.journal.id)) S.journals.push({...pkg.journal, name: ownName(pkg.journal.name)}); // «Mi viaje» de otra versión: en tu idioma
+  // «Mi viaje» de otra versión, en tu idioma; aparte si su ruta no está en este móvil
+  const here = {...pkg.journal, name: ownName(pkg.journal.name), ...!routeOf(pkg.journal) && {scenario: null, apart: true}};
+  if (!S.journals.some(j => j.id === here.id)) S.journals.push(here);
   const haveE = new Set(S.expenses.map(e => e.id)), haveD = new Set(S.days.map(d => d.id));
   const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));
   S.expenses.push(...E.map(e => ({...e, journal: pkg.journal.id})));

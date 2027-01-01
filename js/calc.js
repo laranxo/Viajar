@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, startOf, DB, datum, val, place, startTrace, endTrace, doubt} from './model.js';
+import {S, startOf, DB, datum, val, place, startTrace, endTrace, doubt, nightsOf, withVehicle} from './model.js';
 import {CATS, RECURRENT} from './defaults.js';
 import {cname, ccur, toEur, isEurope, usesEuro, isEU, isSchengen} from './countries.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
@@ -129,7 +129,8 @@ export function compute(sc, hk = 'pro') {
   const m = pass.get(sc) || pass.set(sc, {}).get(sc);
   return m[hk] ??= calc(sc, hk);
 }
-function calc(sc, hk) {
+const calc = (sc, hk) => withVehicle(sc, () => calcWith(sc, hk));
+function calcWith(sc, hk) {
   startTrace();
   const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
   const V = S.vehicle, st = S.settings, occ = +V.occupants || 1, engine = hasEngine(V);
@@ -214,7 +215,7 @@ function calc(sc, hk) {
   new Set(seq).forEach(c => { const v = vignette(c, sc.days[c], V); if (v?.eur) add(c, 'peajes', v.eur); });
 
   /* Administrativos, seguros y vida */
-  visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
+  visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, nights: nightsOf(sc), add, warn, flags}));
   warn.push(...schengenWarnings(cal, st.nationality)); topic('papeles');
   const kmTotal = sum(legs.map(r => r.km));
   cost.mantenimiento += kmTotal * (+st.maintKm || 0);
@@ -381,7 +382,7 @@ const COUNTRY_WARN = {
   EG: () => [['warn', t('w.eg'), 'seguridad']]
 };
 
-function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
+function countryCosts(c, {days, cal, occ, H, st, nights, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
   if (!visa || visa.status === 'pendiente') { warn.push(['warn', t('w.visaCost', {c: cname(c), nat})]); flags.add('visa'); }
@@ -402,7 +403,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
   if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', t('w.greenCard', {c: cname(c), code: c, eur: ins.eur != null ? eur(ins.eur, 0, c) : t('w.pricePending')}), 'dinero']); // i18n: no (ins.how es un identificador)
   const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c), hotel = localEur(`${c}.vida.hotel_noche`, c);
-  const N = nightMix(st.nights), rooms = Math.ceil(occ / 2);
+  const N = nightMix(nights), rooms = Math.ceil(occ / 2);
   if (food == null || (N.camping && camp == null)) flags.add('vida');
   if (N.hotel && hotel == null) flags.add('hotel');
   const night = N.camping * (camp ?? st.defCamp) + N.hotel * (hotel ?? st.defHotel) * rooms;

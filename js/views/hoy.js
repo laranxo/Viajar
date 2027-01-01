@@ -25,6 +25,7 @@ import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
 import {eur, paid} from '../money.js';
 import {outingAsk} from '../outingsui.js';
+import {tripAsk} from '../tripui.js';
 
 
 /** Fecha que se está apuntando (hoy salvo que la cambies) y ubicación del día. */
@@ -46,6 +47,7 @@ export function view() {
   const km = logged && kday?.odo > logged.odo ? kday.odo - logged.odo : null;
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
+  ${tripAsk()}
   ${outingAsk()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>

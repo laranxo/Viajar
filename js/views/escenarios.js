@@ -2,7 +2,7 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, titled} from '../helpitems.js';
-import {S, scn} from '../model.js';
+import {S, scn, dropRoute} from '../model.js';
 import {compute, sensitivity} from '../calc.js';
 import {bars, moreMenu, dangerItem} from '../components.js';
 import {on, commit} from '../events.js';
@@ -41,7 +41,6 @@ export function view() {
 on('click', 'scnDel', el => {
   if (S.scenarios.length < 2) return toast(t('scn.keepOne'));
   if (!sure(S.scenarios.find(x => x.id === el.dataset.id)?.name)) return;
-  S.scenarios = S.scenarios.filter(x => x.id !== el.dataset.id);
-  if (S.active === el.dataset.id) S.active = S.scenarios[0].id;
+  dropRoute(el.dataset.id);
   return commit();
 });

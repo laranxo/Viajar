@@ -2,21 +2,21 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans, titled, group} from '../helpitems.js';
-import {S, scn, val, save} from '../model.js';
+import {S, scn, val, save, nightsOf, budgetOf} from '../model.js';
 import {CATS, RECURRENT} from '../defaults.js';
 import {cname, countriesAns, isEurope} from '../countries.js';
 import {expenseCats} from '../cats.js';
 import {compute, parkPass} from '../calc.js';
 import {kpi, warnings, warnList, field, sourcesTable, cols2, options, amount, splitRef, NUM_INPUT} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
-import {HYP as HYP_RULES, MARGIN, NIGHT, checkNum} from '../valid.js';
+import {HYP as HYP_RULES, MARGIN, NIGHT, checkNum, SETTINGS} from '../valid.js';
 import {NIGHTS} from '../vehicles.js';
 import {sum, inputNum, toast, $} from '../util.js';
 import {eur} from '../money.js';
 import {pricesNotice} from './combustible.js';
 
 /** Ajustes del cálculo (nombre en bud.p.*) y lo que puede ir mejor o peor de lo previsto (bud.h.*). */
-const PARAMS = ['maintKm', 'healthDay', 'bankPct', 'contingency', 'budget'];
+const PARAMS = ['maintKm', 'healthDay', 'bankPct', 'contingency'];
 const HYP = ['fuel', 'life', 'km'];
 
 /** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
@@ -49,7 +49,7 @@ const nightsAns = n => { const k = Object.keys(NIGHTS).sort((a, b) => (+n[b] || 
 
 /** Pinta Presupuesto: cifras, partidas, «Ajustar», desglose por país, garantías, avisos y fuentes. */
 export function view() {
-  const sc = scn(), st = S.settings, names = expenseCats(st);
+  const sc = scn(), st = S.settings, names = expenseCats(st), N = nightsOf(sc);
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;
   const money = warnList(R, MONEY_TOPICS), allW = warnList(R).length;
   return html`<h1>${t('nav.tab.presupuesto')}</h1>
@@ -62,9 +62,10 @@ export function view() {
   <div class="scroll"><table class="bud"><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.th.range')}</th></tr></thead><tbody>
   ${Object.keys(CATS).filter(k => Object.values(Rs).some(x => x.cost[k])).map(k => budRow(names[k], k, Rs))}
   <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${amount(eur(R.total))}</b></td><td class="n small muted">${span([eur(Rs.opt.total), eur(Rs.des.total)])}</td></tr>
-  </tbody></table></div>`, '', html`${group('presupuesto.ajustar', '', html`<h2>${t('bud.params')} ${hq('presupuesto.parametros')}${ans(nightsAns(st.nights))}</h2>
+  </tbody></table></div>`, '', html`${group('presupuesto.ajustar', '', html`<h2>${t('bud.params')} ${hq('presupuesto.parametros')}${ans(nightsAns(N))}</h2>
   <div class="card row">
-    ${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', st.nights[k], 'number', [], 'data-ch="nights"'))}
+    ${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', N[k], 'number', [], 'data-ch="nights"'))}
+    ${field('budget', t('bud.p.budget'), budgetOf(sc), 'number', [], 'data-ch="budget"')}
     ${PARAMS.map(k => field(k, t(`bud.p.${k}`), st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
     ${greenCardCountries(R.visited).map(c => field('gc' + c, t('bud.gc', {c: cname(c), code: c}), (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', t('u.yes')], ['0', t('bud.gc.no')]], `data-c="${c}" data-ch="greenCard"`))}
     ${parkCountries(R.visited).length ? field('parks', t('bud.parks', {list: parkCountries(R.visited).map(cname).join(', ')}), st.parks === false ? '0' : '1', 'select', [['1', t('bud.parks.yes')], ['0', t('bud.parks.no')]], 'data-ch="parks"') : ''}
@@ -111,6 +112,7 @@ on('change', 'greenCard', el => {
 });
 /** Países de la ruta con pase de parques nacionales en la base (con la casilla quitada, también). */
 const parkCountries = visited => visited.filter(c => parkPass(c, 1, {}) > 0);
-on('change', 'nights', el => setNum(el, NIGHT, v => { S.settings.nights[el.dataset.k] = v; }));
+on('change', 'nights', el => setNum(el, NIGHT, v => { const sc = scn(); sc.nights = {...nightsOf(sc), [el.dataset.k]: v}; })); // de esta ruta: las demás, como estaban
+on('change', 'budget', el => setNum(el, SETTINGS.budget, v => { scn().budget = v; }));
 on('change', 'parks', el => { S.settings.parks = el.value === '1'; return commit(); });
 on('change', 'escort', el => { S.settings.dzEscort = el.value === '1'; return commit(); });
