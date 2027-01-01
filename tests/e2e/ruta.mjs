@@ -4,7 +4,7 @@ import {ENGINE, URL0, assert, baseRoute, browser, errors, go, keepOpen, ok, page
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
-  await ok('«＋ Nueva ruta»: desde Escenarios, con mis paradas (de dónde sales, a dónde vas), y desde una ya hecha; la de antes no se toca', async () => {
+  await ok('«＋ Nueva ruta»: vacía, copia y una ya hecha, en la misma pantalla; hasta «Crear ruta» no se guarda nada y la de antes no se toca', async () => {
     const S = () => page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); return {n: M.S.scenarios.length, name: M.scn().name, base: M.scn().base, ids: R.stopsOf(M.scn()), all: M.S.scenarios.map(x => x.id + R.stopsOf(x))}; });
     await keepOpen(false); // plegado como lo ve el usuario
     const was = await page.evaluate(async () => (await import('./js/model.js')).S.active);
@@ -18,20 +18,30 @@ export default async () => {
     await add('Algeciras');
     assert.match(await page.textContent('label[for=sq]'), /¿A dónde vas\?/);
     await add('Marrakech');
+    // las de en medio: una más, en su sitio; cambiar la llegada y volver
+    await page.click('#nrForm [data-act=nrSlot][data-k=mid]'); await page.waitForFunction(() => document.activeElement?.id === 'sq');
+    await add('Fez'); assert.equal(await page.locator('#nrForm .nr-mid .nr-stop').count(), 1);
+    await pick('#nrForm [data-act=stopDel]'); assert.equal(await page.locator('#nrForm .nr-mid').count(), 0);
+    assert.equal(await page.inputValue('#nrName'), 'Algeciras → Marrakech');
+    assert.deepEqual((await S()).all, before.all, 'hasta «Crear ruta», nada');
+    // un borrador a medias espera al salir y volver
+    await go('calendario'); await go('ruta'); await page.waitForSelector('#nrForm');
+    await page.fill('#nrStart', '2031-02-03'); await page.dispatchEvent('#nrStart', 'change');
+    // escribir y tocar «Crear ruta» sin salir antes del campo: con un solo toque basta
+    await page.click('#nrName'); await page.keyboard.press('End'); await page.keyboard.type(' 2');
+    await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
     const now = await S();
-    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech', ['ALG', 'RAK']]);
+    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech 2', ['ALG', 'RAK']]);
     assert.deepEqual(now.all.slice(0, -1), before.all, 'las demás, igual');
-    assert.ok(await page.isVisible('.stoplist .stop'), '«Paradas» sigue desplegado');
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
-    // la lista de rutas ya hechas se abre y se cierra sin perder el sitio (teclado y lector)
-    await page.click('main [data-act=newRoute]'); await page.click('[data-act=newRouteList]');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'newrBase');
-    await page.click('[data-act=newRouteList]');
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'newRouteList');
-    await page.click('[data-act=newRouteClose]');
-    // copiar la actual: la tarjeta se cierra y se sigue en la copia
-    await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.waitForSelector('#newr', {state: 'detached'});
-    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech', ['ALG', 'RAK']]);
+    await go('calendario'); assert.equal(await page.inputValue('#start'), '2031-02-03'); await go('ruta');
+    // copiar la actual, desde Escenarios: la misma pantalla; cancelar no deja nada
+    await go('escenarios'); await page.click('main [data-act=scnDup]'); await page.waitForSelector('#nrForm');
+    await page.waitForFunction(() => document.activeElement?.id === 'nrName');
+    assert.equal(await page.inputValue('#nrName'), 'Copia de Algeciras → Marrakech 2');
+    await page.click('[data-act=nrCancel]'); assert.equal((await S()).n, now.n);
+    await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.click('[data-act=nrCreate]'); await page.waitForSelector('#nrForm', {state: 'detached'});
+    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech 2', ['ALG', 'RAK']]);
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = M.S.scenarios.at(-1).id; await M.save(); });
     await baseRoute('R_TN'); await page.waitForTimeout(300);
     assert.equal((await S()).base, 'R_TN');

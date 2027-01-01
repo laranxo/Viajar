@@ -2,7 +2,7 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans} from '../helpitems.js';
-import {S, scn, journal, jName, place, optIn} from '../model.js';
+import {S, startOf, scn, journal, jName, place, optIn} from '../model.js';
 import {cname} from '../countries.js';
 import {money, entriesOf, daysOf, summary, expensesOnly, planLifePerDay} from '../journal.js';
 import {screenOn} from '../nav.js';
@@ -46,7 +46,7 @@ on('click', 'privacyOk', () => { S.settings.privacyNoted = true; return commit()
  * casa, no cuentan, aunque la fecha de salida de serie sea el día de instalar).
  */
 function phaseDates(R, entries, dayList) {
-  const start = S.settings.start, to = R.cal.at(-1)?.to;
+  const start = startOf(), to = R.cal.at(-1)?.to;
   const end = to ? localDay(new Date(new Date(to).getTime() - 864e5)) : null, home = R.legs[0]?.A?.country;
   const logged = !!start && (dayList.some(d => d.date >= start) || entries.some(e => e.date >= start && e.country && e.country !== home));
   return {start, end, logged};

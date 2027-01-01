@@ -159,9 +159,9 @@ export default async () => {
   });
   await ok('cargar cada ruta base en Ruta: las etapas con sus noches cuadran con los días por país, sin aviso', async () => {
     await go('ruta');
-    await page.click('main [data-act=newRoute]'); await page.click('[data-act=newRouteList]');
+    await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=newRouteBase]');
     const ids = await page.locator('#newrBase option').evaluateAll(o => o.map(x => x.value));
-    await page.click('[data-act=newRouteClose]');
+    await page.click('[data-act=nrCancel]');
     assert.ok(ids.length >= 15);
     for (const id of ids) {
       await baseRoute(id); await page.waitForTimeout(250);

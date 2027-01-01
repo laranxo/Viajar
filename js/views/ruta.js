@@ -2,7 +2,7 @@
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, ans} from '../helpitems.js';
-import {S, scn} from '../model.js';
+import {S, scn, startOf} from '../model.js';
 import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
@@ -15,6 +15,7 @@ import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfoui.js';
 import {hadLegs} from '../route.js';
 import {newRouteBtn, newRouteCard, myRoutesBtn, myRoutesCard, closeNewRoute} from '../newrouteui.js';
+import {routeForm, leaveRouteForm, daysFields} from '../routeformui.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
 import {limitsView} from '../limitsui.js';
@@ -100,11 +101,11 @@ function daysCheck(R, stg) {
 /** Etapas por días con dónde dormir y la luz del día. */
 function stagesView(R) {
   const cats = sleepCats(), have = allSites().length > 0, kmDay = stageKm();
-  const stg = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
+  const stg = stages(R.legs, kmDay, startOf(), have ? sitesOnRoute(R.legs, cats, 10) : []);
   const day = d => fdate(d, 'weekday', 'UTC');
   const where = list(cats.map(c => SITE_CATS[c].label.toLowerCase()), 'disjunction');
   return html`<h2>${t('ruta.stages')} ${hq('ruta.etapas')}${ans(stg.length ? days(stg.length) : '')}</h2>
-  <div class="row"><div><label for="stStart">${t('cal.start')}</label><input type="date" id="stStart" data-s="start" data-ch="setting" value="${S.settings.start}"></div>
+  <div class="row"><div><label for="stStart">${t('cal.start')}</label><input type="date" id="stStart" data-ch="tripStart" value="${startOf()}"></div>
     <div><label for="stk">${t('ruta.kmDay')}</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
   ${daysCheck(R, stg)}
   <p class="small muted">${t('ruta.stages.note', {n: stg.length, where})}${!have ? ' ' + t('ruta.stages.noSites') : ''}${cats.includes('hotel') && !(S.settings.siteCats || []).includes('hotel') ? ' ' + t('ruta.stages.hotels') : ''}</p>
@@ -117,6 +118,8 @@ function stagesView(R) {
 /** Pinta Ruta: nombre del escenario, paradas y tramos, relieve, etapas por días y días por país. */
 // arriba, a la vista sin desplegar nada, también el Cuaderno de ruta (no solo en el Panel; Manu 2026-12-22)
 export function view() {
+  const form = routeForm();
+  if (form) return form;
   const sc = scn(), R = compute(sc), started = sc.legs.length > 0; // con salida y llegada ya hay ruta que calcular
   return html`<h1>${t('nav.tab.ruta')}</h1>
   ${newRouteCard()}${myRoutesCard()}
@@ -141,18 +144,15 @@ const routeDetail = (sc, R) => html`${reliefView(R)}
   ${limitsView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}${ans(days(R.totalDays))}</h2>
-  <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
-    <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
-  ${sc.autoDays ? html`<p class="small muted">${t('ruta.days.auto')}</p>` : ''}`;
-/** Al salir de Ruta: «Nueva ruta» y «Mis rutas» se cierran. */
-export function leave() { closeNewRoute(); }
+  ${daysFields(sc, R)}`;
+/** Al salir de Ruta: «Nueva ruta» y «Mis rutas» se cierran; un borrador con algo escrito te espera. */
+export function leave() { closeNewRoute(); leaveRouteForm(); }
 
 on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return commit(); });
 on('change', 'scnName', el => { const sc = scn(); sc.name = el.value; delete sc.autoName; return commit(); });
 on('click', 'daysFromStages', () => {
-  const R = compute(scn()), stg = stages(R.legs, stageKm(), S.settings.start), D = stageDays(stg);
+  const R = compute(scn()), stg = stages(R.legs, stageKm(), startOf()), D = stageDays(stg);
   scn().days = Object.fromEntries([...new Set([...Object.keys(scn().days), ...Object.keys(D)])].map(c => [c, D[c] || 0]));
   unfit(scn());
   return commit();
 });
-on('change', 'days', el => { const sc = scn(); sc.days[el.dataset.c] = +el.value || 0; unfit(sc); return commit(); });

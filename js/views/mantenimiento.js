@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {getLang, t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn, journal} from '../model.js';
+import {S, startOf, DB, scn, journal} from '../model.js';
 import {currencies} from '../countries.js';
 import {compute} from '../calc.js';
 import {maintOdo} from '../tripnow.js';
@@ -46,7 +46,7 @@ const noPlan = (V, iveco) => html`<h2 id="tareas">${t('maint.tasks')} ${hq('mant
 export function view() {
   const V = S.vehicle, m = V.maint, iveco = brandOf(V, DB.brands)?.id === 'iveco'; // el plan del manual es de un Iveco Eurocargo 4x4
   const R = compute(scn()), end = R.cal.at(-1)?.to;
-  const due = m.tasks.length && m.odo != null && m.odo !== '' ? tripDue(m, R.legs, S.settings.start, end) : [];
+  const due = m.tasks.length && m.odo != null && m.odo !== '' ? tripDue(m, R.legs, startOf(), end) : [];
   const rows = m.tasks.map(task => ({task: shownTask(task), s: taskStatus(task, m)}));
   const order = {vencido: 0, pronto: 1, ok: 2, sindato: 3};
   rows.sort((a, b) => order[a.s.st] - order[b.s.st] || (a.s.left ?? 1e9) - (b.s.left ?? 1e9));
