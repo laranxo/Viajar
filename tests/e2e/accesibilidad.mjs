@@ -223,6 +223,14 @@ export default async () => {
       await page.keyboard.press('Escape'); await page.waitForSelector('#helpPanel', {state: 'detached'}); assert.ok(await page.isVisible('#formWin'), 'Esc cierra primero la ayuda');
       await page.click('#formWin .win-btns .pri'); await page.waitForSelector('#toast'); assert.ok(await onTop('#toast'), 'el aviso de lo que falta se ve'); assert.ok(await page.isVisible('#formWin'));
       await page.click('#formWin .panel-x'); await closed(); assert.equal(await nTasks(), n, 'sin guardar no se crea nada');
+      // lo escrito a medias en «El día» y «Apuntar gasto» sigue ahí después de corregir un apunte
+      await page.evaluate(async () => { const [{S, journal}, {today}] = await Promise.all([import('./js/model.js'), import('./js/util.js')]);
+        S.expenses.push({id: 'eWin', journal: journal().id, kind: 'gasto', date: today(), country: 'MA', city: '', cat: 'vida', amount: 5, cur: 'EUR', rate: 1, rateKind: 'propio', eur: 5, notes: ''}); });
+      await go('hoy'); await page.evaluate(() => { document.querySelector('#h_n').value = 'Dunas al atardecer'; document.querySelector('#q_amt').value = '12'; });
+      await page.locator('[data-act=expEdit][data-id=eWin]').evaluate(b => b.click()); await page.fill('#formWin [data-k=amount]', '7'); await page.click('#formWin .win-btns .pri'); await closed();
+      assert.deepEqual(await page.evaluate(async () => [(await import('./js/model.js')).S.expenses.find(e => e.id === 'eWin').amount, document.querySelector('#h_n').value, document.querySelector('#q_amt').value]), [7, 'Dunas al atardecer', '12']);
+      await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.expenses = S.expenses.filter(e => e.id !== 'eWin'); });
+      await go('mantenimiento');
       await open('mAdd'); await page.fill('#formWin [data-k=name]', 'Correa'); await page.click('#formWin .win-btns [data-act=winCancel]'); await closed(); assert.equal(await nTasks(), n);
     } finally {
       await page.evaluate(() => { delete localStorage['xo.letra']; }); await page.setViewportSize(vp); await go('panel'); await page.reload(); await started();
