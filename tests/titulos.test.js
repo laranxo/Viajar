@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
 import {item} from '../js/helpitems.js';
 
-const FIRST = {presupuesto: 'presupuesto.cifras', gastos: 'gastos.cifras', calendario: 'calendario.fechas', combustible: 'combustible.cifras',
+const FIRST = {presupuesto: 'presupuesto.cifras', gastos: 'gastos.cifras', calendario: 'calendario.fechas', combustible: 'combustible.plan',
   diario: 'diario.cifras', escenarios: 'escenarios.tabla', mantenimiento: 'mantenimiento.km', datos: 'datos.base', papeles: 'papeles.lista'};
 
 for (const [screen, id] of Object.entries(FIRST)) test(`${screen}: el primer título es «${item(id).t}», con su «?»`, async () => {

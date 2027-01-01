@@ -50,7 +50,7 @@ export const TUTORIALS = {
     ['combustible', '#if'],
     ['combustible', head('combustible.ahorro')],
     ['combustible', head('combustible.repostajes')],
-    ['combustible']
+    ['combustible', head('combustible.donde')]
   ]),
   presupuesto: tour('presupuesto', [
     ['presupuesto', '.kpis'],

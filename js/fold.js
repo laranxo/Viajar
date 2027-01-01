@@ -16,8 +16,8 @@ export function foldParts(btn, root) {
   const head = btn.closest('h2, h3, h4'); // i18n: no (selector)
   if (!head) return null;
   const box = head.parentElement, first = [...box.children].find(e => !e.classList.contains('hq'));
-  // las columnas de las pantallas anchas (cols2 de js/components.js) y la hoja del mapa no son tarjetas: sus títulos van por hermanos
-  if (box !== root && first === head && !box.matches('.cols2 > *, .sheet-body')) return {head, box, body: [...box.children].filter(e => e !== head && !e.classList.contains('hq'))}; // i18n: no (selector)
+  // las columnas de las pantallas anchas (cols2 de js/components.js), la hoja del mapa y un grupo de bloques (group de js/helpitems.js) no son tarjetas: sus títulos van por hermanos
+  if (box !== root && first === head && !box.matches('.cols2 > *, .sheet-body, .grp-in')) return {head, box, body: [...box.children].filter(e => e !== head && !e.classList.contains('hq'))}; // i18n: no (selector)
   const lvl = +head.tagName[1], body = [];
   for (let n = head.nextElementSibling; n && !(HEAD.test(n.tagName) && +n.tagName[1] <= lvl) && !n.querySelector('.hq'); n = n.nextElementSibling) body.push(n);
   return {head, body};
@@ -38,8 +38,8 @@ export const visitOpen = key => visit.get(key);
 export const setVisitOpen = (key, open) => { visit.set(key, open); };
 
 /** Bloques de avisos (nunca se esconden) y el cuentakilómetros de Mantenimiento (se apunta a diario), por el id de su
- *  «?»: salen abiertos al entrar, aunque se pueden plegar durante la visita. Cada id debe tener su «?» en un título h2/h3 (la e2e lo comprueba). */
-export const OPEN = ['panel.avisos', 'presupuesto.avisos', 'cuaderno.avisos', 'paises.seguridad', 'mapa.grupo', 'mantenimiento.km'];
+ *  «?»: salen abiertos al entrar (los repostajes, al abrir «Tu plan»), aunque se pueden plegar durante la visita. Cada id debe tener su «?» en un título h2/h3 (la e2e lo comprueba). */
+export const OPEN = ['panel.avisos', 'presupuesto.avisos', 'cuaderno.avisos', 'paises.seguridad', 'mapa.grupo', 'mantenimiento.km', 'combustible.repostajes'];
 /** Lo urgente (aviso grave, tarea o papel vencido, mantenimiento atrasado): el bloque que lo lleve sale abierto, sea cual
  *  sea (reserva en En ruta, plan de regreso, pasaporte caducado…). */
 export const URGENT = '.warn.bad, li.bad, .task.bad, .dot.bad'; // i18n: no (selector)
@@ -139,15 +139,17 @@ export function toggleAll() {
  *  plegados salen solos por la hoja de impresión (app.css); nada de esto se recuerda. */
 export const openForPrint = () => document.querySelectorAll('#main details').forEach(d => { d.open = true; }); // i18n: no (selector)
 
-/** Abre, sin recordarlo, el bloque plegado donde está un elemento (enlaces y tutoriales); sigue abierto al repintar
+/** Abre, sin recordarlo, el bloque plegado (y el grupo que lo lleva dentro) donde está un elemento (enlaces y tutoriales); sigue abierto al repintar
  *  la misma pantalla, para que lo que se toque dentro no lo vuelva a plegar y mande arriba. */
 export function reveal(el) {
   for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true; // también <details> propios
+  let did = false;
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const b = blocks.get(n) || (n.classList.contains('fold-off') && blocks.get(headOf(n)));
-    if (b && !opened(b)) { show(b, true); visit.set(b.key, true); syncAll(); return true; }
+    if (b && !opened(b)) { show(b, true); visit.set(b.key, true); did = true; }
   }
-  return false;
+  if (did) syncAll();
+  return did;
 }
 // título del bloque al que pertenece un elemento del cuerpo plegado
 function headOf(el) {

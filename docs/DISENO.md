@@ -68,6 +68,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Tarjeta | `.card` | Agrupar un bloque con su título. `.card.welcome` para avisos de primera vez. |
 | Cifras clave | `kpi(valor, etiqueta)` dentro de `.kpis` | Resumen arriba de una pantalla (rejilla que se adapta). |
 | Bloque sin datos | `missing(id del «?», texto)` | En vez de quitar un bloque porque falta algo (ruta, apuntes, motor…): su título y una línea que dice qué hace falta. No se pliega. |
+| Grupo de bloques | `group(id, respuesta, bloques)` | Una pantalla con más de 4 o 5 bloques: los de consulta van dentro de uno («Más detalle»). Dentro bajan a h3 y siguen plegados. |
 | Respuesta en el título | `titled(id, respuesta)` o `ans(respuesta)` tras el «?» | El dato principal del bloque, a la derecha del título mientras está plegado. Corto y con su unidad («5 opciones», no «5»); vacío si no hay dato. |
 | Botón principal | `button.pri` | Una acción principal por bloque. |
 | Botón pequeño | `button.sm` | Acciones dentro de tablas y listas. |
