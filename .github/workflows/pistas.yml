@@ -33,7 +33,6 @@ jobs:
           mkdir datos
           for f in ski_areas runs lifts; do curl -sSfL --compressed --retry 5 -o "datos/$f.geojson" "https://tiles.openskimap.org/geojson/$f.geojson"; done
           ls -lh datos
-          grep -iE '"name":"[^"]*(grandvalira|canaro|soldeu|baqueira|le tour|brevent|brévent)' datos/ski_areas.geojson | node -e 'require("readline").createInterface({input:process.stdin}).on("line",l=>{const f=JSON.parse(l.replace(/,$/,"")),p=f.properties;console.log("AREA",p.name,p.status,p.id,JSON.stringify(p.sources),f.geometry.type,JSON.stringify(f.geometry.coordinates).slice(0,60),JSON.stringify(p.statistics?.lifts||0).slice(0,200))})'
       - name: Un archivo por estación
         run: node --max-old-space-size=10000 tools/pistas.mjs crear datos pistas "$(date -u +%F)"
       - name: Comprobar que no falta nada

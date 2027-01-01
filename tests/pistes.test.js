@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {gzipSync} from 'node:zlib';
 import {data, fail} from './fakeidb.mjs';
 import {els, fresh, toasts, scenario} from './helpers.mjs';
-import {build, kindOf, colorOf, stationId, simplify, packLine, features} from '../tools/pistas.mjs';
+import {build, kindOf, colorOf, stationIds, simplify, packLine, features} from '../tools/pistas.mjs';
 import {PISTES_FORMAT, PISTES_INDEX, DEFAULT_KINDS, unpackLine, cleanStation, cleanIndex, nearStations, findStations, savedStations, saveStation, dropStation, loadStations} from '../js/pistes.js';
 import {pistesBlock, fillPistes, drawPistes, skiKinds, showStation} from '../js/pistesui.js';
 import {handler} from '../js/events.js';
@@ -25,11 +25,18 @@ test('cada uso, dificultad y fuente de OpenSkiData pasa a lo de la app', () => {
   // el mismo color no es la misma dificultad en todas partes
   assert.deepEqual(['europe', 'japan', 'north_america'].map(z => ['easy', 'intermediate', 'advanced', 'freeride'].map(d => colorOf(z, d)).join('')), ['brko', 'grko', 'gbko']);
   assert.equal(colorOf('europe', null), '');
-  assert.equal(stationId([{type: 'openstreetmap', id: 'relation/3445954'}]), 'r3445954');
-  assert.equal(stationId([{type: 'openstreetmap', id: 'way/5'}, {type: 'skimap.org', id: '991'}]), 'w5');
-  assert.equal(stationId([{type: 'openstreetmap', id: 'way/5'}, {type: 'skimap.org', id: '991'}], id => id === 'w5'), 's991', 'si otra ya lo usa');
-  assert.equal(stationId([{type: 'skimap.org', id: '991'}]), 's991');
-  assert.equal(stationId([{type: 'openstreetmap', id: '../x'}]), null);
+  assert.deepEqual(stationIds([{type: 'skimap.org', id: '991'}, {type: 'openstreetmap', id: 'relation/3445954'}]), ['r3445954', 's991']);
+  assert.deepEqual(stationIds([{type: 'openstreetmap', id: '../x'}, {type: 'skimap.org', id: '9/1'}]), []);
+});
+
+test('dos zonas con la misma ficha de Skimap.org son una estación, con el nombre de la que tiene más remontes', async () => {
+  const sources = osm => [{type: 'openstreetmap', id: osm}, {type: 'skimap.org', id: '1808'}], L = {type: 'LineString', coordinates: A};
+  const lift = (...ids) => ({properties: {name: 'T', liftType: 'gondola', skiAreas: inArea(...ids)}, geometry: L});
+  const [s, ...more] = await build([area('c', 'Canaro', '', {sources: sources('relation/5')}), area('g', 'GrandValira', '', {sources: sources('relation/3')})],
+    [run(['downhill'], A, {name: 'Una', skiAreas: inArea('c')}), run(['downhill'], A, {name: 'Dos', skiAreas: inArea('c', 'g')})], [lift('g'), lift('g'), lift('c')]);
+  assert.deepEqual([s.id, s.name, s.also, s.items.length, more.length], ['r3', 'GrandValira', ['Canaro'], 5, 0], 'cada pista, una vez');
+  const {list} = cleanIndex({fmt: PISTES_FORMAT, date: '2027-01-01', list: [[s.id, s.name, 'AD', 42.5, 1.6, 9, 'al', 'Canaro']]});
+  assert.equal(findStations(list, 'canaro')[0].name, 'GrandValira', 'se encuentra también por el otro nombre');
 });
 
 test('las líneas se simplifican sin moverse y vuelven igual', () => {
@@ -72,7 +79,7 @@ test('de un archivo solo entra lo que la app entiende', () => {
   assert.deepEqual(cleanStation(ok).items.map(i => [i.kind, i.name, i.color ?? i.lift]), [['alpine', '', ''], ['lift', 'T', '']]);
   for (const bad of [null, {...ok, fmt: 9}, {...ok, id: '../r1'}, {...ok, date: 'hoy'}, {...ok, items: {}}]) assert.throws(() => cleanStation(bad));
   const I = cleanIndex({fmt: PISTES_FORMAT, date: '2027-01-01', list: [['r1', 'Grandvalira', 'AD', 42.56, 1.67, 30000, 'aln'], ['x"1', 'Mala', 'AD', 1, 1, 1, 'a'], ['r2', 'Sin sitio', 'AD', null, 1, 1, 'a'], null]});
-  assert.deepEqual(I.list, [{id: 'r1', name: 'Grandvalira', c: 'AD', lat: 42.56, lon: 1.67, bytes: 30000, kinds: ['alpine', 'lift', 'nordic']}]);
+  assert.deepEqual(I.list, [{id: 'r1', name: 'Grandvalira', c: 'AD', lat: 42.56, lon: 1.67, bytes: 30000, kinds: ['alpine', 'lift', 'nordic'], also: ''}]);
 });
 
 const LIST = [['r1', 'Grandvalira', 'AD', 42.56, 1.67, 30000, 'al'], ['r2', 'Pal Arinsal', 'AD', 42.56, 1.49, 20000, 'al'], ['s3', 'Ruta Vall', 'AT', 47, 11, 900, 't'], ['r4', 'Baqueira Béret', 'ES', 42.73, 0.97, 40000, 'aln']];

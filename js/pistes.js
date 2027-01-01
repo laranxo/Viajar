@@ -40,13 +40,13 @@ export function cleanStation(o) {
     return [{kind, name: str(name, 120), line, ...closed ? {area: true} : {}, ...kind === 'lift' ? {lift: LIFTS.includes(how) ? how : ''} : {color: Object.hasOwn(PISTE_COLORS, how) ? how : ''}}];
   })};
 }
-/** Lista publicada → {date, list: [{id, name, c (país), lat, lon, bytes, kinds}]}. Lanza un error si es de otro formato. */
+/** Lista publicada → {date, list: [{id, name, c (país), lat, lon, bytes, kinds, also (otros nombres)}]}. Lanza un error si es de otro formato. */
 export function cleanIndex(o) {
   if (o?.fmt !== PISTES_FORMAT || !isDay(o.date) || !Array.isArray(o.list)) throw new Error('v' + o?.fmt);
   return {date: o.date, list: o.list.flatMap(r => {
-    const [id, name, c, lat, lon, bytes, kinds] = Array.isArray(r) ? r : [];
+    const [id, name, c, lat, lon, bytes, kinds, also] = Array.isArray(r) ? r : [];
     if (!isId(id) || !str(name, 120) || !Number.isFinite(lat) || !Number.isFinite(lon) || !inWorld(lat, lon)) return [];
-    return [{id, name: str(name, 120), c: /^[A-Z]{2}$/.test(c) ? c : '', lat, lon, bytes: +bytes || 0, kinds: KINDS.filter(k => str(kinds, 9).includes(k[0]))}];
+    return [{id, name: str(name, 120), c: /^[A-Z]{2}$/.test(c) ? c : '', lat, lon, bytes: +bytes || 0, kinds: KINDS.filter(k => str(kinds, 9).includes(k[0])), also: str(also, 300)}];
   })};
 }
 /** La lista publicada. Lanza un error sin conexión o si no llega. */
@@ -60,7 +60,7 @@ export const nearStations = (list, points) => list.map(s => ({s, km: Math.min(..
 /** Estaciones por nombre, sin tildes ni mayúsculas, las que mejor encajan primero. */
 export function findStations(list, q, max = 12) {
   const words = findWords(q);
-  return list.map(s => ({s, n: findScore(words, s.name)})).filter(x => x.n).sort((a, b) => b.n - a.n || b.s.bytes - a.s.bytes).slice(0, max).map(x => x.s);
+  return list.map(s => ({s, n: findScore(words, s.name, s.also)})).filter(x => x.n).sort((a, b) => b.n - a.n || b.s.bytes - a.s.bytes).slice(0, max).map(x => x.s);
 }
 
 /* ---------- Estaciones guardadas en el móvil ---------- */

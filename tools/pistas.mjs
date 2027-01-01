@@ -20,14 +20,11 @@ const COLOR = {
   north_america: {novice: 'g', easy: 'g', intermediate: 'b', advanced: 'k', expert: 'k', freeride: 'o', extreme: 'o'}
 };
 export const colorOf = (convention, difficulty) => (COLOR[convention] || COLOR.europe)[difficulty] || '';
-/**
- * Id que no cambia de un mes a otro (los de OpenSkiData son un resumen de su contenido): el de OpenStreetMap o, si no lo
- * tiene, el de Skimap.org. Dos estaciones pueden compartir una fuente: la segunda lleva la siguiente suya sin usar (taken(id)).
- */
-export function stationId(sources, taken = () => false) {
+/** Ids de una estación que no cambian de un mes a otro (los de OpenSkiData son un resumen de su contenido): los de OpenStreetMap y, detrás, los de Skimap.org. */
+export function stationIds(sources) {
   const of = type => (sources || []).filter(s => s.type === type).map(s => String(s.id)).sort();
-  const osm = of('openstreetmap').map(id => /^(node|way|relation)\/(\d+)$/.exec(id)).filter(Boolean).map(m => m[1][0] + m[2]);
-  return [...osm, ...of('skimap.org').filter(id => /^\d+$/.test(id)).map(id => 's' + id)].find(id => !taken(id)) || null;
+  return [...of('openstreetmap').map(id => /^(node|way|relation)\/(\d+)$/.exec(id)).filter(Boolean).map(m => m[1][0] + m[2]),
+    ...of('skimap.org').filter(id => /^\d+$/.test(id)).map(id => 's' + id)];
 }
 /** Kilómetros alrededor de una estación en que cuentan como suyas las rutas de fondo, travesía y raquetas sin estación. */
 const NEAR_KM = 2;
@@ -73,20 +70,29 @@ export async function *features(file) {
   if (!n) throw new Error(`${file}: sin objetos (¿ha cambiado el formato?)`);
 }
 
-/** Estaciones {id: {id, name, c, items, box}} con sus pistas y remontes; areas, runs y lifts: objetos GeoJSON, iterables. */
+/**
+ * Estaciones [{id, name, also (otros nombres), c, items, box}] con sus pistas y remontes; areas, runs y lifts: objetos
+ * GeoJSON, iterables. Las que comparten ficha en Skimap.org son una sola: OpenSkiData deja parte de Grandvalira en
+ * «Canaro», una zona de debutantes de dentro. Manda el nombre de la que tiene más remontes.
+ */
 export async function build(areas, runs, lifts) {
-  const by = new Map(), out = new Map(), loose = [];
+  const by = new Map(), same = new Map(), all = [], loose = [];
   for await (const {properties: p} of areas) {
-    const id = stationId(p.sources, x => out.has(x));
-    if (!id || (p.status && p.status !== 'operating')) continue;
-    const s = {id, name: p.name || '', c: (p.places || []).map(x => x.iso3166_1Alpha2).find(Boolean) || '', items: [], box: [180, 90, -180, -90]};
-    out.set(id, s); by.set(p.id, s);
+    const ids = stationIds(p.sources);
+    if (!ids.length || (p.status && p.status !== 'operating')) continue;
+    const maps = ids.filter(id => id[0] === 's'), part = {id: ids[0], name: p.name || '', lifts: 0, n: 0};
+    let s = maps.map(m => same.get(m)).find(Boolean);
+    if (!s) all.push(s = {parts: [], c: '', items: [], box: [180, 90, -180, -90]});
+    s.parts.push(part); s.c ||= (p.places || []).map(x => x.iso3166_1Alpha2).find(Boolean) || '';
+    maps.forEach(m => same.set(m, s)); by.set(p.id, {s, part});
   }
   const add = (s, items, grow) => { for (const it of items) { s.items.push(it.item); if (grow) for (const [x, y] of it.pts) s.box = [Math.min(s.box[0], x), Math.min(s.box[1], y), Math.max(s.box[2], x), Math.max(s.box[3], y)]; } };
   const place = (p, items) => {
-    const mine = new Set((p.skiAreas || []).map(a => by.get(a.properties?.id ?? a.id)).filter(Boolean));
-    mine.forEach(s => add(s, items, true));
-    return mine.size;
+    const mine = [...new Set((p.skiAreas || []).map(a => by.get(a.properties?.id)).filter(Boolean))];
+    for (const {part} of mine) { part.n += items.length; if (p.liftType) part.lifts++; }
+    const st = new Set(mine.map(x => x.s));
+    st.forEach(s => add(s, items, true));
+    return st.size;
   };
   const itemsOf = (g, head) => linesOf(g).filter(([l]) => l?.length > 1).map(([l, closed]) => ({pts: l, item: [...head, packLine(l), ...closed ? [1] : []]}));
   for await (const {properties: p, geometry} of runs) {
@@ -100,8 +106,8 @@ export async function build(areas, runs, lifts) {
     place(p, itemsOf(geometry, ['lift', p.name || p.ref || '', p.liftType]));
   }
   // lo que nadie apunta a una estación (casi toda la travesía), a las que tiene al lado: por casillas, que son muchas
-  const all = [...out.values()].filter(s => s.items.length), cells = new Map(), wide = new Map();
-  for (const s of all) {
+  const cells = new Map(), wide = new Map(), open = all.filter(s => s.items.length);
+  for (const s of open) {
     const [w, b, e, n] = s.box, dy = NEAR_KM / 110.57, dx = NEAR_KM / (111.32 * Math.max(0.1, Math.cos(b * Math.PI / 180))), W = [w - dx, b - dy, e + dx, n + dy];
     wide.set(s, W);
     for (let x = Math.floor(W[0]); x <= Math.floor(W[2]); x++) for (let y = Math.floor(W[1]); y <= Math.floor(W[3]); y++) { const k = x + ',' + y; cells.set(k, [...cells.get(k) || [], s]); }
@@ -111,11 +117,14 @@ export async function build(areas, runs, lifts) {
       .filter(s => { const [w, b, e, n] = wide.get(s); return x >= w && x <= e && y >= b && y <= n; })));
     near.forEach(s => add(s, [it], false));
   }
-  return all;
+  return open.map(({parts, ...s}) => {
+    const named = parts.sort((a, b) => !!b.name - !!a.name || b.lifts - a.lifts || b.n - a.n), {id, name} = named[0];
+    return {id, name, also: [...new Set(named.map(p => p.name))].filter(n => n && n !== name), ...s};
+  });
 }
 
-/** Fila de la lista: [id, nombre, país, lat, lon del centro, bytes, tipos que tiene (una letra de KINDS cada uno)]. */
-const row = (s, bytes) => [s.id, s.name, s.c, +((s.box[1] + s.box[3]) / 2).toFixed(3), +((s.box[0] + s.box[2]) / 2).toFixed(3), bytes, [...KINDS].filter(k => s.items.some(i => i[0] === k)).map(k => k[0]).join('')];
+/** Fila de la lista: [id, nombre, país, lat, lon del centro, bytes, tipos que tiene (una letra de KINDS cada uno), otros nombres]. */
+const row = (s, bytes) => [s.id, s.name, s.c, +((s.box[1] + s.box[3]) / 2).toFixed(3), +((s.box[0] + s.box[2]) / 2).toFixed(3), bytes, [...KINDS].filter(k => s.items.some(i => i[0] === k)).map(k => k[0]).join(''), s.also.join(' · ')];
 
 async function create(dir, out, date) {
   const f = n => features(`${dir}/${n}.geojson`), stations = await build(f('ski_areas'), f('runs'), f('lifts')), to = `${out}/v${PISTES_FORMAT}`;
