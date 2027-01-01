@@ -7,7 +7,8 @@ import {createReadStream, mkdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {createInterface} from 'node:readline';
 import {gunzipSync, gzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
-import {fold} from '../js/util.js';
+import {simplify} from '../js/follow.js';
+import {fold, KM_LAT, kmLon} from '../js/util.js';
 import {PISTES_FORMAT, KINDS, LIFTS, cleanStation} from '../js/pistes.js';
 
 /** Uso de una pista en OpenStreetMap (piste:type) → tipo de la app, del que manda al que menos si tiene varios. */
@@ -28,25 +29,9 @@ export function stationIds(sources) {
 }
 /** Kilómetros alrededor de una estación en que cuentan como suyas las rutas de fondo, travesía y raquetas sin estación. */
 const NEAR_KM = 2;
-/** Tolerancia al quitar puntos de una línea (metros): no se nota en el mapa y ocupa menos de la mitad. */
-const TOL_M = 3;
+/** Tolerancia al quitar puntos de una línea (km): no se nota en el mapa y ocupa menos de la mitad. */
+const TOL_KM = 0.003;
 
-/** Quita los puntos que se apartan menos de TOL_M de la línea (Douglas-Peucker). pts: [[lon, lat], …]. */
-export function simplify(pts, tol = TOL_M) {
-  if (pts.length < 3) return pts;
-  const kx = 111320 * Math.cos(pts[0][1] * Math.PI / 180), ky = 110570, keep = new Set([0, pts.length - 1]), todo = [[0, pts.length - 1]];
-  while (todo.length) {
-    const [a, b] = todo.pop(), [ax, ay] = pts[a], dx = (pts[b][0] - ax) * kx, dy = (pts[b][1] - ay) * ky, d2 = dx * dx + dy * dy;
-    let far = 0, at = -1;
-    for (let i = a + 1; i < b; i++) {
-      const x = (pts[i][0] - ax) * kx, y = (pts[i][1] - ay) * ky, f = d2 ? Math.max(0, Math.min(1, (x * dx + y * dy) / d2)) : 0;
-      const d = Math.hypot(x - f * dx, y - f * dy);
-      if (d > far) { far = d; at = i; }
-    }
-    if (far > tol) { keep.add(at); todo.push([a, at], [at, b]); }
-  }
-  return pts.filter((_, i) => keep.has(i));
-}
 /** Líneas de una geometría: de una zona pintada como polígono, su borde (closed). */
 function linesOf(g) {
   if (g?.type === 'LineString') return [[g.coordinates, 0]];
@@ -57,7 +42,7 @@ function linesOf(g) {
 /** Línea en enteros de 1e-5 grados: el primer punto y las diferencias, [lon, lat, dlon, dlat…]: comprime mucho mejor. */
 export function packLine(pts) {
   let x = 0, y = 0;
-  return simplify(pts).flatMap(([lon, lat]) => { const X = Math.round(lon * 1e5), Y = Math.round(lat * 1e5), d = [X - x, Y - y]; x = X; y = Y; return d; });
+  return simplify(pts, TOL_KM).flatMap(([lon, lat]) => { const X = Math.round(lon * 1e5), Y = Math.round(lat * 1e5), d = [X - x, Y - y]; x = X; y = Y; return d; });
 }
 
 /** Objetos de un GeoJSON enorme, de uno en uno: OpenSkiData los escribe uno por línea. */
@@ -108,7 +93,7 @@ export async function build(areas, runs, lifts) {
   // lo que nadie apunta a una estación (casi toda la travesía), a las que tiene al lado: por casillas, que son muchas
   const cells = new Map(), wide = new Map(), open = all.filter(s => s.items.length);
   for (const s of open) {
-    const [w, b, e, n] = s.box, dy = NEAR_KM / 110.57, dx = NEAR_KM / (111.32 * Math.max(0.1, Math.cos(b * Math.PI / 180))), W = [w - dx, b - dy, e + dx, n + dy];
+    const [w, b, e, n] = s.box, dy = NEAR_KM / KM_LAT, dx = NEAR_KM / kmLon(b, 0.1), W = [w - dx, b - dy, e + dx, n + dy];
     wide.set(s, W);
     for (let x = Math.floor(W[0]); x <= Math.floor(W[2]); x++) for (let y = Math.floor(W[1]); y <= Math.floor(W[3]); y++) { const k = x + ',' + y; cells.set(k, [...cells.get(k) || [], s]); }
   }

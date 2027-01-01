@@ -36,7 +36,7 @@ const H = {
   "js/fuelplan.js": "63a7f3cb366b",
   "js/offsitesui.js": "eab2aba5f9de",
   "js/pistes.js": "66191ef88e1d",
-  "js/pistesui.js": "9686c7cda657",
+  "js/pistesui.js": "e707bc82f8d4",
   "js/readyui.js": "cab9824bd5cf",
   "js/stopsui.js": "77637c9e0764",
   "js/newrouteui.js": "c595e83fcbcf",

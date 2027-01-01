@@ -27,7 +27,7 @@ export const pistesBlock = () => html`<h2>${t('ski.title')} ${hq('mapa.esqui')}<
   <div id="skilist" aria-live="polite"><p class="muted">${t('ski.loading')}</p></div>
   <p class="small muted">${t('ski.src')}</p></div>`;
 
-let index = null, asking = null, query = '', busy = '';
+let index = null, asking = null, query = '', busy = '', near = null;
 /** La lista publicada, o null si no se puede pedir; una vez por sesión, y otra si falló. */
 const published = async () => {
   if (index || !navigator.onLine) return index;
@@ -41,7 +41,7 @@ export async function fillPistes() {
   const [I, saved] = await Promise.all([published(), savedStations()]), box = $('#skilist');
   if (!box) return; // cambió de pantalla mientras llegaba la lista
   const list = I?.list || [], mine = Object.values(saved), found = query.trim();
-  const stops = compute(scn()).legs.flatMap(r => [r.A, r.B]), near = stops.length ? nearStations(list, stops) : [];
+  if (!found || !near) { const stops = compute(scn()).legs.flatMap(r => [r.A, r.B]); near = stops.length ? nearStations(list, stops) : []; } // al buscar, las mismas en cada tecla
   const rows = found ? findStations(I ? list : mine, query) : [...mine, ...near.filter(s => !saved[s.id])];
   const row = s => { const old = saved[s.id], x = old || s, newer = old && I && I.date > old.date && list.some(y => y.id === s.id), off = busy ? 'disabled' : '';
     const size = t('ski.kb', {kb: kb(s.bytes)});

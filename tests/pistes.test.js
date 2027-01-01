@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {gzipSync} from 'node:zlib';
 import {data, fail} from './fakeidb.mjs';
 import {els, fresh, toasts, scenario} from './helpers.mjs';
-import {build, kindOf, colorOf, stationIds, simplify, packLine, features} from '../tools/pistas.mjs';
+import {build, kindOf, colorOf, stationIds, packLine, features} from '../tools/pistas.mjs';
 import {PISTES_FORMAT, PISTES_INDEX, DEFAULT_KINDS, unpackLine, cleanStation, cleanIndex, nearStations, findStations, savedStations, saveStation, dropStation, loadStations} from '../js/pistes.js';
 import {pistesBlock, fillPistes, drawPistes, skiKinds, showStation} from '../js/pistesui.js';
 import {handler} from '../js/events.js';
@@ -41,8 +41,7 @@ test('dos zonas con la misma ficha de Skimap.org son una estación, con el nombr
 
 test('las líneas se simplifican sin moverse y vuelven igual', () => {
   const line = [[1.65, 42.58], [1.655, 42.575], [1.66, 42.57], [1.7, 42.57]];
-  assert.deepEqual(simplify(line), [line[0], line[2], line[3]], 'el punto que ya estaba en la recta sobra');
-  assert.deepEqual(unpackLine(packLine(line)), [[42.58, 1.65], [42.57, 1.66], [42.57, 1.7]]);
+  assert.deepEqual(unpackLine(packLine(line)), [[42.58, 1.65], [42.57, 1.66], [42.57, 1.7]], 'el punto que ya estaba en la recta sobra');
   for (const bad of [null, [], [1, 2], [1, 2, 3], [1, 2, 3, 'x'], [1, 2, 3, 1e9], [1.5, 2, 3, 4]]) assert.equal(unpackLine(bad), null);
 });
 
