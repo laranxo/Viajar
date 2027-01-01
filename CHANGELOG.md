@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.361.0 · 2027-01-01
-- «＋ Nueva ruta», en Ruta y en Escenarios: empieza con tus paradas (la app te pregunta de dónde sales y a dónde vas) o elige una ruta ya hecha. La que tenías no se toca. (PR 295)
-- En una ruta nueva, el nombre y los días por país salen solos, hasta que los cambies. (PR 295)
-- Con la ruta vacía, Ruta enseña solo lo que hace falta para empezar. (PR 295)
+- «＋ Nueva ruta», en Ruta y en Escenarios: empieza con tus paradas (la app te pregunta de dónde sales y a dónde vas) o elige una ruta ya hecha. La que tenías no se toca. (PR 297)
+- En una ruta nueva, el nombre y los días por país salen solos, hasta que los cambies. (PR 297)
+- Con la ruta vacía, Ruta enseña solo lo que hace falta para empezar. (PR 297)
 
 ## 2.360.0 · 2026-12-26
 - «Descargar precios» dice que está descargando y cuántos MB lleva, y al acabar avisa de qué países han llegado y cuáles no. (PR 294)
