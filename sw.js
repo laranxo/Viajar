@@ -16,7 +16,7 @@ const langFiles = l => [`locales/${l}.json`, `data/db/core.${l}.json`];
 const H = {
   "./": "54fe5cbbbd5f",
   "index.html": "54fe5cbbbd5f",
-  "app.css": "2b1c6e86fdb1",
+  "app.css": "163243cd6bf1",
   "manifest.webmanifest": "c419652fb094",
   "icon.svg": "7878f1b4a618",
   "icon-192.png": "871780badf75",
@@ -38,12 +38,12 @@ const H = {
   "js/readyui.js": "cab9824bd5cf",
   "js/stopsui.js": "6ed6499d084d",
   "js/newrouteui.js": "8a21b73562f9",
-  "js/routeformui.js": "e7585cf1b655",
+  "js/routeformui.js": "80105df35a48",
   "js/findlocal.js": "5b76c58d4798",
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "218ef2e12cf1",
+  "locales/es.json": "6b9b4286a88b",
   "js/money.js": "482c20d4f9a4",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -226,10 +226,10 @@ const H = {
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "b54fa36f71d4",
-  "locales/en.json": "834bed4a6cc5",
-  "locales/fr.json": "e35614bd0177",
-  "locales/de.json": "44362787025f",
-  "locales/it.json": "136093bcff5f"
+  "locales/en.json": "18e84e6ad08c",
+  "locales/fr.json": "c774e7fdd346",
+  "locales/de.json": "d3b49d40a31c",
+  "locales/it.json": "684a26ef78a4"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];

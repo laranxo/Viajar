@@ -7,6 +7,7 @@ import {t} from './i18n.js';
 import {S, DB, scn, place, startOf, newScenario} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
+import {hq} from './helpitems.js';
 import {options, moreMenu, dangerItem} from './components.js';
 import {on, render, commit} from './events.js';
 import {canAdd, LIMITS} from './apoyo.js';
@@ -59,7 +60,7 @@ export function routeForm() {
   if (!D) return null;
   editOther(D);
   const {sc, kind} = D, ids = stopsOf(sc), R = compute(sc);
-  return html`<h1>${t('newr.t')}</h1>
+  return html`<h1>${t('newr.t')} ${hq('ruta.nombre')}</h1>
   <div class="card newr" id="nrForm">
     <p class="small muted">${canAdd('escenarios', S.scenarios.length) ? t('newr.keep', {name: scn().name}) : t('newr.full', {n: LIMITS.escenarios, name: scn().name})}</p>
     ${kind === 'base' ? html`<label for="newrBase">${t('newr.base')}</label><select id="newrBase" data-ch="newrBase">${options(DB.routes.map(r => [r.id, r.name]), sc.base)}</select>` : ''}
