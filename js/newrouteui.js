@@ -24,10 +24,11 @@ export const newRouteBtn = () => open ? '' : html`<button class="pri" data-act="
 /** Tarjeta con los tres caminos, arriba en Ruta; '' si no se ha pulsado el botón. */
 export function newRouteCard() {
   if (!open) return '';
+  const room = canAdd('escenarios', S.scenarios.length); // sin sitio, la nueva sustituye a la actual: no hay copia que valga
   return html`<div class="card welcome newr" id="newr"><h3>${t('newr.t')}</h3>
-    <p class="small muted">${canAdd('escenarios', S.scenarios.length) ? t('newr.keep', {name: scn().name}) : t('newr.full', {n: LIMITS.escenarios, name: scn().name})}</p>
+    <p class="small muted">${room ? t('newr.keep', {name: scn().name}) : t('newr.full', {n: LIMITS.escenarios, name: scn().name})}</p>
     ${choice('newRouteEmpty', t('newr.empty'), t('newr.empty.d'))}
-    ${choice('scnDup', t('scn.dup'), t('newr.copy.d', {name: scn().name}))}
+    ${room ? choice('scnDup', t('scn.dup'), t('newr.copy.d', {name: scn().name})) : ''}
     ${choice('newRouteList', t('newr.base'), t('newr.base.d'), html`aria-expanded="${String(list)}"`)}
     ${list ? html`<div class="row"><select id="newrBase" data-ch="newrBase" aria-label="${t('newr.base')}">${options(DB.routes.map(r => [r.id, r.name]), pick)}</select>
       <button class="pri" data-act="newRouteBase">${t('newr.use')}</button></div>` : ''}
@@ -63,7 +64,7 @@ on('click', 'newRoute', () => {
 });
 on('click', 'newRouteClose', () => { closeNewRoute(); render(); });
 on('change', 'newrBase', el => { pick = el.value; });
-on('click', 'newRouteList', () => { list = !list; render(); if (list) $('#newrBase')?.focus(); });
+on('click', 'newRouteList', () => { list = !list; render(); $(list ? '#newrBase' : '[data-act=newRouteList]')?.focus(); }); // i18n: no (selector)
 on('click', 'newRouteEmpty', async () => {
   if (!mayReplace()) return;
   startRoute(); closeNewRoute();

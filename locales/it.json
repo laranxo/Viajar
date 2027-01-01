@@ -372,7 +372,7 @@
   "u.delAskThis": "Eliminarlo? Non si può annullare.",
   "scn.weights": "Quali variabili pesano di più (scenario attivo)",
   "scn.weights.note": "Quanto aumenta il totale se ogni variabile aumenta del 10 %.",
-  "scn.copy": "{name} (copia)",
+  "scn.copy": "Copia di {name}",
   "scn.keepOne": "Deve restare almeno uno scenario.",
   "ruta.stages": "Tappe per giorni",
   "ruta.kmDay": "Massimo di km al giorno",

@@ -372,7 +372,7 @@
   "u.delAskThis": "Delete it? This can’t be undone.",
   "scn.weights": "Which variables weigh most (active scenario)",
   "scn.weights.note": "How much the total rises if each variable rises by 10 %.",
-  "scn.copy": "{name} (copy)",
+  "scn.copy": "Copy of {name}",
   "scn.keepOne": "At least one scenario must remain.",
   "ruta.stages": "Daily stages",
   "ruta.kmDay": "Maximum km per day",

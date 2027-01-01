@@ -372,7 +372,7 @@
   "u.delAskThis": "¿Borrarlo? No se puede deshacer.",
   "scn.weights": "Qué variables pesan más (escenario activo)",
   "scn.weights.note": "Cuánto sube el total si cada variable sube un 10 %.",
-  "scn.copy": "{name} (copia)",
+  "scn.copy": "Copia de {name}",
   "scn.keepOne": "Tiene que quedar al menos un escenario.",
   "ruta.stages": "Etapas por días",
   "ruta.kmDay": "Máximo de km al día",

@@ -23,9 +23,15 @@ export default async () => {
     assert.deepEqual(now.all.slice(0, -1), before.all, 'las demás, igual');
     assert.ok(await page.isVisible('.stoplist .stop'), '«Paradas» sigue desplegado');
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
+    // la lista de rutas ya hechas se abre y se cierra sin perder el sitio (teclado y lector)
+    await page.click('main [data-act=newRoute]'); await page.click('[data-act=newRouteList]');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'newrBase');
+    await page.click('[data-act=newRouteList]');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'newRouteList');
+    await page.click('[data-act=newRouteClose]');
     // copiar la actual: la tarjeta se cierra y se sigue en la copia
     await page.click('main [data-act=newRoute]'); await page.click('#newr [data-act=scnDup]'); await page.waitForSelector('#newr', {state: 'detached'});
-    assert.deepEqual([(await S()).name, (await S()).ids], ['Algeciras → Marrakech (copia)', ['ALG', 'RAK']]);
+    assert.deepEqual([(await S()).name, (await S()).ids], ['Copia de Algeciras → Marrakech', ['ALG', 'RAK']]);
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = M.S.scenarios.at(-1).id; await M.save(); });
     await baseRoute('R_TN'); await page.waitForTimeout(300);
     assert.equal((await S()).base, 'R_TN');

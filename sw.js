@@ -36,12 +36,12 @@ const H = {
   "js/fuelplan.js": "63a7f3cb366b",
   "js/offsitesui.js": "5e7503b84580",
   "js/stopsui.js": "0f44185a019f",
-  "js/newrouteui.js": "962753930785",
+  "js/newrouteui.js": "c595e83fcbcf",
   "js/findlocal.js": "5b76c58d4798",
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "1f17c5aff67a",
+  "locales/es.json": "67c73a64e91f",
   "js/money.js": "482c20d4f9a4",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -224,10 +224,10 @@ const H = {
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "037f8a7149c1",
-  "locales/en.json": "e5d826dc6f50",
-  "locales/fr.json": "9e58cdc63c52",
-  "locales/de.json": "079aa1dff16c",
-  "locales/it.json": "321f01905def"
+  "locales/en.json": "773844803cc2",
+  "locales/fr.json": "3c2541d518f5",
+  "locales/de.json": "f34098bb746c",
+  "locales/it.json": "d0f133ed0069"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];

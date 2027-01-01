@@ -64,7 +64,7 @@ test('tu nombre y tus días mandan en cuanto los escribes', async () => {
   assert.equal(sc.days.MA, 9);
   assert.doesNotMatch(view(), /Salen solos de las etapas/);
   await click('scnDup');
-  assert.match(scn().name, /^Semana Santa \(copia\)$/);
+  assert.match(scn().name, /^Copia de Semana Santa$/);
 });
 
 test('una copia conserva su nombre al cambiar paradas; deshacer pone el nombre que toca', async () => {
@@ -137,6 +137,7 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
     const was = structuredClone(sc), stops = stopsOf(sc);
     await click('newRoute');
     assert.match(String(newRouteCard()), /sustituye a/);
+    assert.doesNotMatch(String(newRouteCard()), /data-act="scnDup"/, 'sin sitio no se ofrece copiar');
     let yes = false, asked = 0; globalThis.confirm = () => { asked++; return yes; };
     await click('newRouteEmpty');
     assert.deepEqual(stopsOf(sc), stops, 'sin confirmar, sigue');
@@ -165,7 +166,7 @@ test('copiar la actual desde la tarjeta: pasa a la copia, la original no cambia 
   await click('scnDup');
   assert.equal(S.scenarios.length, n + 1);
   assert.notEqual(scn(), old);
-  assert.equal(scn().name, `${old.name} (copia)`);
+  assert.equal(scn().name, `Copia de ${old.name}`);
   assert.deepEqual(stopsOf(scn()), stopsOf(old));
   assert.match(toasts.at(-1), /Estás en la copia/);
   assert.equal(String(newRouteCard()), '');

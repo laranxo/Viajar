@@ -372,7 +372,7 @@
   "u.delAskThis": "Löschen? Das lässt sich nicht rückgängig machen.",
   "scn.weights": "Welche Variablen am meisten zählen (aktives Szenario)",
   "scn.weights.note": "Um wie viel die Summe steigt, wenn jede Variable um 10 % steigt.",
-  "scn.copy": "{name} (Kopie)",
+  "scn.copy": "Kopie von {name}",
   "scn.keepOne": "Mindestens ein Szenario muss bleiben.",
   "ruta.stages": "Etappen nach Tagen",
   "ruta.kmDay": "Maximale km pro Tag",
