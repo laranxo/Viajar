@@ -3,7 +3,7 @@
 // visado e importación del vehículo por país, la hora límite del plan de regreso y el mantenimiento con fecha.
 // Cada aviso tiene su alarma. Las horas van «flotantes» (sin zona): suenan a esa hora donde esté el móvil.
 import {t} from './i18n.js';
-import {S} from './model.js';
+import {S, startOf} from './model.js';
 import {cname} from './countries.js';
 import {stayLimits} from './calc.js';
 import {tripDue} from './maint.js';
@@ -71,7 +71,7 @@ export function icsEvents(R, now = new Date(), ids = {}) {
   if (S.ret?.due) out.push({uid: `${p}-ret`, start: S.ret.due.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0'), title: t('ics.ret'), desc: t('ics.retDesc'), lead: 0});
   const V = S.vehicle;
   if (V.maint?.tasks?.length && V.maint.odo != null) {
-    for (const x of tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to)) {
+    for (const x of tripDue(V.maint, R.legs, startOf(), R.cal.at(-1)?.to)) {
       if (x.atKm == null && x.s.due) out.push({uid: `${p}-maint-${String(x.t.id || x.t.name).replace(/[^\w-]+/g, '_')}`, start: at(x.s.due), title: t('ics.maint', {task: x.t.name.split(':')[0]}), desc: '', lead: ICS_LEAD.maint});
     }
   }

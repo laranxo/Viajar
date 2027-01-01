@@ -29,17 +29,31 @@ import {goLink} from './goalui.js';
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
 let where = 'best', found = [];
 /** Dónde va la próxima parada en esta ruta: con menos de dos no se pregunta (primero la salida y luego la llegada). */
-const spot = (sc = scn()) => stopsOf(sc).length < 2 ? 'end' : where;
+const spot = (sc = target()) => stopsOf(sc).length < 2 ? 'end' : where;
+
+/* ---------- Qué ruta se edita ---------- */
+
+/**
+ * La ruta que se edita si no es la que está en uso: el borrador de «Nueva ruta» (js/routeformui.js). sc: la ruta; swap():
+ * qué parada sustituye el lugar elegido (null: se añade); done(): repinta. null = la que está en uso.
+ */
+let other = null;
+/** Pasa a editar otra ruta (o null: la que está en uso). */
+export const editOther = x => { other = x; };
+/** La ruta que se está editando. */
+export const target = () => other?.sc || scn();
+/** Después de un cambio: guarda y repinta; en un borrador, solo repinta. */
+export const done = () => other ? other.done() : commit();
 
 /* ---------- Vistas ---------- */
 
-/** «Añadir parada»: un campo para todo, 📍 tu ubicación y dónde va. */
-export function addStopForm(sc = scn()) {
-  const ids = stopsOf(sc), first = ids.length < 2; // empezando: primero de dónde sales y luego a dónde vas
+/** «Añadir parada»: un campo para todo, 📍 tu ubicación y dónde va. ask: qué se pregunta si ya se sabe dónde va (cambiar la salida o la llegada). */
+export function addStopForm(sc = scn(), ask = '') {
+  const ids = stopsOf(sc), first = ask || ids.length < 2; // empezando: primero de dónde sales y luego a dónde vas
   const spots = [['best', t('stops.where.best')], ['start', t('stops.where.start')], ['end', t('stops.where.end')],
     ...ids.slice(1).map((id, i) => [String(i + 1), t('stops.where.before', {n: i + 2, name: place(id)?.name || id})])];
   return html`<div class="card addstop">
-    ${first ? html`<label class="ask" for="sq">${ids.length ? t('stops.askTo') : t('stops.askFrom')}</label>` : ''}
+    ${first ? html`<label class="ask" for="sq">${ask || (ids.length ? t('stops.askTo') : t('stops.askFrom'))}</label>` : ''}
     <form class="srch" data-sub="stopSearch"><input id="sq" placeholder="${t('stops.ph')}" ${first ? '' : html`aria-label="${t('stops.add')}"`} autocomplete="off">
       <button class="pri">${t('stops.add')}</button><button type="button" data-act="stopHere" aria-label="${t('stops.here')}">📍 ${t('stops.hereBtn')}</button></form>
     ${first ? '' : html`<div class="row small"><label for="swhere">${t('stops.where')}</label><select id="swhere" data-ch="stopWhere">${options(spots, where)}</select></div>`}
@@ -143,14 +157,14 @@ export const addButton = (p, w = '', label = t('map.addStop')) => `<button class
 /** Los tres de un punto tocado en el mapa: salir de aquí, parada aquí (donde menos alargue) y llegar aquí. */
 export const addButtons = p => [['start', t('stops.from')], ['best', t('stops.via')], ['end', t('stops.to')]].map(([w, l]) => addButton(p, w, l)).join(' ');
 
-/** Mete un lugar en la ruta del escenario activo donde toque y lo dice. */
+/** Mete un lugar en la ruta que se edita donde toque (o en lugar de la parada que se cambia) y lo dice. */
 export function addToRoute(p, at = spot()) {
-  const sc = scn(), first = stopsOf(sc).length < 2;
-  editStops(sc, (ids, legs) => insertStop(ids, p.id, ids.length < 2 && !['start', 'end'].includes(at) ? 'end' : at, legs));
+  const sc = target(), first = stopsOf(sc).length < 2, swap = other?.swap() ?? null;
+  editStops(sc, (ids, legs) => swap != null ? replaceStop(ids, swap, p.id) : insertStop(ids, p.id, ids.length < 2 && !['start', 'end'].includes(at) ? 'end' : at, legs));
   if (first || !['best', 'start', 'end'].includes(where)) where = 'best'; // «antes de la parada n» vale para una vez: las paradas se han movido
   if (!sc.autoDays && !isEurope(p.country)) sc.days[p.country] ??= 7; // como las rutas de ejemplo: una semana por país fuera de Europa, para empezar
-  toast(t('stops.added', {name: p.name, n: stopsOf(sc).indexOf(p.id) + 1}));
-  return commit();
+  if (!other) toast(t('stops.added', {name: p.name, n: stopsOf(sc).indexOf(p.id) + 1})); // en «Nueva ruta» ya se ve en su sitio
+  return done();
 }
 
 /** País de un punto sin conexión: por las fronteras del mapa del mundo (cargado) o, cerca de la costa, el del lugar conocido más cercano. */
@@ -173,8 +187,9 @@ export async function pointPlace(lat, lon, name = '', cc = '', tol = 0.01) {
 }
 /** Un punto a la ruta, donde toque. */
 export async function addPoint(lat, lon, name = '', cc = '', at = spot()) {
-  const p = await pointPlace(lat, lon, name, cc);
-  return p && addToRoute(p, at);
+  const to = other, had = new Set(S.customPlaces.map(x => x.id)), p = await pointPlace(lat, lon, name, cc);
+  if (to && p && !had.has(p.id) && p.id.startsWith('U_')) (to.made ||= new Set()).add(p.id); // creado para el borrador: si no se usa, se quita
+  return p && to === other && addToRoute(p, at); // mientras se buscaba, se cerró (o se abrió) «Nueva ruta»: no va a otra ruta
 }
 /** Al soltar en el mapa, el sitio exacto: solo se reutiliza un lugar a menos de ~100 m (no la ciudad de al lado). */
 const EXACT = 0.001;
@@ -246,7 +261,7 @@ on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.datas
 /* ---------- Cambiar ---------- */
 
 const stopIndex = el => +el.closest('[data-s]').dataset.s;
-const change = fn => { editStops(scn(), fn); return commit(); };
+const change = fn => { editStops(target(), fn); return done(); };
 on('click', 'stopUp', el => { const i = stopIndex(el); return change(ids => moveStop(ids, i, i - 1)); });
 on('click', 'stopDown', el => { const i = stopIndex(el); return change(ids => moveStop(ids, i, i + 1)); });
 on('click', 'stopDel', el => { const i = stopIndex(el); return change(ids => removeStop(ids, i)); });
@@ -285,6 +300,9 @@ on('click', 'routeUndo', () => { undo(scn()); return commit(); });
 on('click', 'routeRedo', () => { redo(scn()); return commit(); });
 // «Ver en el mapa»: el enlace lleva al mapa centrado en el lugar; si ya estás en el mapa, se repinta centrado
 on('click', 'placeMap', el => { mapFocus.place = el.dataset.id; if (globalThis.location?.hash === '#mapa') render(); });
+
+// fecha de salida de la ruta en uso (Ruta y Calendario): la suya, no la de las demás
+on('change', 'tripStart', el => { scn().start = el.value; return commit(); });
 
 const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights', 'visit'];
 on('change', 'leg', el => {

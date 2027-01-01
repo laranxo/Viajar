@@ -161,10 +161,11 @@ export function nameRoute(sc) {
  * Pone otra ruta en el sitio de la de un escenario: una ruta base o, sin r, una vacía. No queda nada de la de antes (notas,
  * motor, «evitar»…), que se guarda entera para Deshacer.
  */
-export function applyRoute(sc, r = null) {
-  const old = {...snap(sc), all: structuredClone(sc)}, next = {...newScenario(r), id: sc.id};
-  remember(old);
-  become(sc, r ? next : autoRoute(next));
+export const applyRoute = (sc, r = null) => replaceRoute(sc, r ? newScenario(r) : autoRoute(newScenario(null)));
+/** Lo mismo con una ruta ya montada (la de «Nueva ruta»). */
+export function replaceRoute(sc, next) {
+  remember({...snap(sc), all: structuredClone(sc)});
+  become(sc, {...next, id: sc.id});
 }
 /** El escenario sc (el mismo objeto) pasa a tener justo los datos de x. */
 function become(sc, x) { for (const k of Object.keys(sc)) delete sc[k]; Object.assign(sc, structuredClone(x)); }
@@ -193,5 +194,7 @@ export const canUndo = sc => undoStack.some(x => x.id === sc.id);
 export const canRedo = sc => redoStack.some(x => x.id === sc.id);
 /** true si Deshacer o Rehacer devuelven una ruta con tramos a este escenario. */
 export const hadLegs = sc => [...undoStack, ...redoStack].some(x => x.id === sc.id && x.legs.length > 0);
+/** Olvida los cambios de una ruta que ya no está (el borrador de «Nueva ruta»). */
+export const forgetEdits = sc => { for (const st of [undoStack, redoStack]) st.splice(0, st.length, ...st.filter(x => x.id !== sc.id)); };
 /** Para las pruebas. */
 export const clearHistory = () => { undoStack.length = 0; redoStack.length = 0; };
