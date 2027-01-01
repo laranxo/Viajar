@@ -415,7 +415,9 @@ export default async () => {
             for (const id of ids) if (!document.querySelector(`main :is(h2, h3) .hq[data-hq="${id}"]`)) lost.push(`${type}, ${legs.length} tramos: ${id}`);
           }
           await see('ruta');
-          if (!document.querySelector('main .hq:is([data-hq="ruta.restricciones"], [data-hq="ruta.camino"])')) lost.push(`${type}: restricciones`);
+          // sin tramos, una sola línea dice qué falta y qué saldrá (Ruta vacía enseña solo lo de empezar, v2.361.0)
+          if (legs.length ? !document.querySelector('main .hq:is([data-hq="ruta.restricciones"], [data-hq="ruta.camino"])')
+            : !/Con la salida y la llegada puestas.*restricciones/.test(document.querySelector('main').textContent)) lost.push(`${type}: restricciones`);
         }
         await see('mapa');
         const h = document.querySelector('[data-hq="mapa.sitios"]').closest('h2');

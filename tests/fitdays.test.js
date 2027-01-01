@@ -4,7 +4,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
 import {S, DB, newScenario, ensureScenario} from '../js/model.js';
-import {handler} from '../js/events.js';
+import {handler, commit} from '../js/events.js';
+import {applyRoute} from '../js/route.js';
 import {compute} from '../js/calc.js';
 import {stages, stageDays, fitNights} from '../js/stages.js';
 import {stageKm, fitAll, adoptBase} from '../js/fitdays.js';
@@ -16,7 +17,8 @@ const scn = () => S.scenarios.find(x => x.id === S.active);
 /** Días de las etapas del escenario activo, como los cuenta Ruta. */
 const stageTotal = sc => stages(compute(sc).legs, stageKm(), S.settings.start).length;
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
-const load = id => handler('change', 'preset')({value: id});
+/** Una ruta base en el escenario en uso, como sin sitio para otra. */
+const load = id => { applyRoute(scn(), DB.routes.find(r => r.id === id)); return commit(); };
 
 test('cada ruta base, cargada en Ruta, cuadra: sin aviso y con tantos días por país como etapas', async () => {
   fresh();

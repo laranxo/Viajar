@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Arranque, dos ventanas, archivos con código, recordatorio de copia, coma decimal, rutas base y fichas de seguridad.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {FAIL, HF0, URL0, assert, browser, go, ok, page, readFile} from './comun.mjs';
+import {baseRoute, FAIL, HF0, URL0, assert, browser, go, ok, page, readFile} from './comun.mjs';
 
 // Una ventana nueva tarda en arrancar (más en Actions): espera a que el estado esté cargado, no un tiempo fijo.
 const ready = async p => { for (let k = 0; k < 150; k++) { if (await p.evaluate(async () => !!(await import('./js/model.js')).S?.expenses)) return; await p.waitForTimeout(100); } };
@@ -159,10 +159,12 @@ export default async () => {
   });
   await ok('cargar cada ruta base en Ruta: las etapas con sus noches cuadran con los días por país, sin aviso', async () => {
     await go('ruta');
-    const ids = await page.locator('#preset option').evaluateAll(o => o.map(x => x.value).filter(Boolean));
+    await page.click('main [data-act=newRoute]');
+    const ids = await page.locator('#newrBase option').evaluateAll(o => o.map(x => x.value));
+    await page.click('[data-act=newRouteClose]');
     assert.ok(ids.length >= 15);
     for (const id of ids) {
-      await page.selectOption('#preset', id); await page.waitForTimeout(250);
+      await baseRoute(id); await page.waitForTimeout(250);
       assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0, `${id}: sale «Usar los días de las etapas»`);
     }
     // si cambias tú los días, sí avisa, y el botón lo arregla

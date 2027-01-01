@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {assert, errors, go, keepOpen, ok, until, page, pick} from './comun.mjs';
+import {baseRoute, assert, errors, go, keepOpen, ok, until, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -534,7 +534,7 @@ export default async () => {
 
   await ok('fichas de las rutas base: al cargar una en Ruta sale su ficha (texto, vías, mejor mes, qué ver y fuentes), también en el Cuaderno', async () => {
     await go('ruta');
-    await page.selectOption('#preset', 'R_TN'); await page.waitForTimeout(500);
+    await baseRoute('R_TN'); await page.waitForTimeout(500);
     const sheet = page.locator('main .sheet');
     assert.match(await sheet.textContent(), /Sobre la ruta: Túnez desde Génova/);
     assert.match(await sheet.textContent(), /Pista de tierra \d+ %/);
@@ -543,7 +543,7 @@ export default async () => {
     assert.equal(await sheet.locator('a[href="https://en.wikivoyage.org/wiki/Tunisia"]').count(), 1, 'fuente');
     await go('cuaderno');
     assert.match(await page.textContent('main .sheet'), /Sobre la ruta: Túnez desde Génova/);
-    await go('ruta'); await page.selectOption('#preset', 'R_MA'); await page.waitForTimeout(400); // deja la ruta de siempre
+    await go('ruta'); await baseRoute('R_MA'); await page.waitForTimeout(400); // deja la ruta de siempre
     assert.deepEqual(errors, []);
   });
 

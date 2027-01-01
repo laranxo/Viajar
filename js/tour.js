@@ -27,7 +27,7 @@ export const TUTORIALS = {
     ['vehiculo', '[data-act=vehAdd]'],
     ['vehiculo', 'input[data-k=cons]'],
     ['vehiculo', 'input[data-ch=tanks]'],
-    ['ruta', '#preset'],
+    ['ruta', '[data-act=newRoute]'],
     ['combustible', '.kpis'],
     ['presupuesto', '.kpis'],
     ['panel', '.kpis']
@@ -117,7 +117,7 @@ export const TUTORIALS = {
     ['calendario', '#start'],
     ['calendario', head('calendario.epoca')],
     ['calendario', '[data-act=icsGet]'],
-    ['escenarios', 'main details.smenu:has([data-act=scnDup])'], // i18n: no (selector: «＋ Escenario ▾»)
+    ['escenarios', '[data-act=scnDup]'],
     ['cuaderno', head('cuaderno.notas')]
   ]),
   mantenimiento: tour('mantenimiento', [
