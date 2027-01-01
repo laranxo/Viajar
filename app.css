@@ -1068,3 +1068,8 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .drive .drive-mark .mark-edit>.btns:last-child>:is(button,.btn){font-size:1rem}
 /* en Planificar, la lista de capas con los colores del tema (en oscuro, texto claro sobre fondo oscuro) */
 .leaflet-control-layers-expanded{background:var(--card);color:var(--ink);border-color:var(--line)}
+
+/* «Ahora», en En ruta: una línea por respuesta (al tocarla se abre su bloque) y los tres botones del camino */
+.now-r{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:0 12px;width:100%;padding:9px 2px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;color:inherit;font-weight:400}
+.now-r.tight>b{color:var(--warn)}.now-r.bad>b{color:var(--bad)}.now-r>span{color:var(--mut)}.now-r>b{text-align:end}.now-r>small{grid-column:1/-1;text-align:end;color:var(--mut)}.now-r>small:empty{display:none}
+.now>.btns{margin-top:10px}.now-go{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.now-go>button{min-width:0;padding-inline:4px}

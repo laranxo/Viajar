@@ -65,6 +65,7 @@ export const TUTORIALS = {
   ]),
   enruta: tour('enruta', [
     ['enruta', '#secs'],
+    ['enruta', '.now'],
     ['enruta', '#tr_i'],
     ['enruta', '#tr_l'],
     ['enruta', '.kpis']
