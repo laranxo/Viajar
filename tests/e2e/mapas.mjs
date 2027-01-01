@@ -333,7 +333,7 @@ export default async () => {
     const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
     assert.deepEqual(zs.slice(0, 3), ['Albania', 'Alemania', 'Andorra']); assert.ok(zs.includes('Marruecos en tu ruta'));
     assert.match(await page.textContent('#zones li.mz:has([data-z=AD])'), /OpenStreetMap/, 'Andorra dice su fuente (ODbL)');
-    assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
+    assert.deepEqual(await page.$$eval('main h3', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
     // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
