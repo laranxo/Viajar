@@ -18,7 +18,7 @@ import {compute} from '../calc.js';
 import {kpi, amount, options, NUM_INPUT, paged, mapsItem} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, esc, fmt, fdate, list, today, toast, shortName, toNum, shareText, sure} from '../util.js';
-import {eur, paid, cash} from '../money.js';
+import {eur, paid, cash, homeCur} from '../money.js';
 import {peopleOf, parsePeople, balances, weightOf, splitSummary} from '../split.js';
 
 
@@ -67,7 +67,7 @@ export function view() {
 /** Un apunte en una línea (fecha, partida e importe); al tocarla se abre con lo demás y sus botones. */
 const expRow = (e, st) => html`<details class="exp${e.kind === 'ingreso' ? ' inc' : ''}" ${catEdit === e.id ? 'open' : ''}><summary><span class="small muted">${fdate(e.date, 'dm')}</span>
     <span class="exp-c">${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</span>${e.photo ? '📷' : ''}<b class="nobr">${cash(e.amount, e.cur, 2)}</b></summary>
-  <p class="small">${[fdate(e.date), e.cur !== 'EUR' && paid(e), `${cname(e.country)} ${e.city || ''}`.trim(), PAY[e.pay],
+  <p class="small">${[fdate(e.date), e.cur !== homeCur() && paid(e), `${cname(e.country)} ${e.city || ''}`.trim(), PAY[e.pay],
     e.by && (e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})),
     e.liters && `${fmt(e.liters, 1)} l`, e.odo && `${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}`,
     e.cur !== 'EUR' && `${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}`].filter(Boolean).join(' · ')}</p>

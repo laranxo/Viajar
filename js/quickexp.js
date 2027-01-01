@@ -6,7 +6,7 @@ import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {S} from './model.js';
 import {TERRAINS} from './defaults.js';
-import {currencies} from './countries.js';
+import {currencies, cname} from './countries.js';
 import {PAY, SLEEP, FUEL_CAT, entriesOf} from './journal.js';
 import {expenseCats, incomeCats, kindOfCat, catName} from './cats.js';
 import {catsLink} from './catsui.js';
@@ -36,8 +36,8 @@ function catsByUse(st) {
 const catChip = c => c.k === FUEL_CAT
   ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
   : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`;
-/** Con qué fecha (en Gastos) y quién paga se va a apuntar, que se cambian en «Más»: a la vista, para no apuntarlo mal. */
-const defText = (date, dated, by) => [dated ? t('hoy.def.date', {date: fdate(date)}) : '', by ? t('hoy.def.by', {by}) : ''].filter(Boolean).join(' · ');
+/** Lo que se va a guardar y se cambia en «Más»: fecha (en Gastos), país, quién paga y la foto que espera. A la vista, para no apuntarlo mal. */
+const defText = (date, country, by) => [date ? t('hoy.def.date', {date: fdate(date)}) : '', cname(country), by ? t('hoy.def.by', {by}) : '', myPhoto() ? '📷 ✓' : ''].filter(Boolean).join(' · ');
 
 /**
  * Formulario de apuntar. J: diario; date: fecha del apunte (en Hoy, la del día que miras); country y cur: los de
@@ -54,7 +54,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
       <button type="button" class="calc-in" data-act="calcFrom" aria-label="${t('hoy.calcBtn')}" title="${t('hoy.calcBtn')}">🧮</button>
     </div>
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span></div>
-    ${dated || people.length > 1 ? html`<p class="small muted" id="q_def">${defText(date, dated, people.length > 1 && lastPayer(entriesOf(J.id), people))}</p>` : ''}
+    <p class="small muted" id="q_def">${defText(dated && date, country, people.length > 1 && lastPayer(entriesOf(J.id), people))}</p>
     <label class="chk small"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label>
     <p class="small muted">${t('hoy.tapCat')}</p>
     <div id="q_fuel" class="fuelbox" hidden>
@@ -75,7 +75,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
     <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden></div>
     <div class="row">
-      ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" data-ch="quickDef" value="${date}" required></div>` : ''}
+      ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" value="${date}"></div>` : ''}
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
@@ -89,12 +89,14 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
   </form>`;
 }
 
-on('change', 'quickDef', () => { const d = $('#q_date'); $('#q_def').textContent = defText(d?.value, !!d, $('#q_by')?.value); });
+// la línea de lo que se va a guardar, al día con lo que se cambie en «Más»
+const syncDef = () => { const d = $('#q_date'); $('#q_def').textContent = defText(d && (d.value || today()), $('#q_c').value, $('#q_by')?.value); };
+globalThis.document?.addEventListener?.('change', e => { if (e.target.closest?.('#qf')) syncDef(); });
 
 // sin repintar: se perdería lo ya escrito (importe, nota, la fecha de Gastos…); solo se marca el botón con ✓
 on('change', 'hoyPhoto', async el => {
   const f = el.files[0]; if (!f) return;
-  try { photo = await compress(f); photoAt = screenHash(); toast(t('hoy.photoOk')); const lb = $('label[for=q_photo]'); if (lb) lb.textContent = `📷 ${t('hoy.ticket')} ✓`; } catch { toast(t('doc.photo.fail')); }
+  try { photo = await compress(f); photoAt = screenHash(); toast(t('hoy.photoOk')); const lb = $('label[for=q_photo]'); if (lb) lb.textContent = `📷 ${t('hoy.ticket')} ✓`; syncDef(); } catch { toast(t('doc.photo.fail')); }
 });
 on('submit', 'quick', async (form, e) => {
   const cat = e.submitter?.value, box = $('#q_fuel');
@@ -120,7 +122,7 @@ on('submit', 'quick', async (form, e) => {
 /** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
 export function payerFields(pre, people, entries) {
   if (people.length < 2) return '';
-  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by" data-ch="quickDef">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
+  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
     <div><label for="${pre}_for">${t('split.for')}</label><select id="${pre}_for">${options([['', t('split.all')], ...people.map(p => [p, t('split.only', {name: p})])])}</select></div>`;
 }
 /** Pagador y destinatario leídos del formulario. */

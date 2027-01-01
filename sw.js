@@ -104,7 +104,7 @@ const H = {
   "js/restore.js": "6e9d349e49f8",
   "js/expenses.js": "4d045834cfde",
   "js/tripnow.js": "3ece427aada1",
-  "js/tour.js": "c063e36f1980",
+  "js/tour.js": "744c842075ef",
   "js/videos.js": "1fce138e315c",
   "js/onboard.js": "68c626cb1d6a",
   "js/ejemplo.js": "6ecd3cff5a20",

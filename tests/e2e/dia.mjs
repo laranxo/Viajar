@@ -81,6 +81,12 @@ export default async () => {
     assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
     assert.equal(await page.locator('#qf > .chips .chip').count(), 4, 'las 4 partidas que más usas, a la vista');
     assert.ok(await page.locator('#qf details.fx .chip:not(.inc)').count() > 3, 'las demás, en «Más»');
+    // lo que se va a guardar, a la vista aunque «Más» esté cerrado: país, y en Gastos la fecha; sin fecha, hoy
+    await page.selectOption('#h_c', 'PT'); assert.match(await page.textContent('#h_cn'), /Portugal/);
+    await go('gastos'); await page.fill('#q_date', '2026-01-05'); await page.selectOption('#q_c', 'PT');
+    await page.waitForFunction(() => /5 ene 2026 · Portugal/.test(document.querySelector('#q_def').textContent));
+    await page.fill('#q_date', ''); assert.ok(await page.evaluate(() => document.querySelector('#qf').checkValidity() || document.querySelector('#q_date').checkValidity()), 'sin fecha no se bloquea');
+    await go('hoy');
     assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
     await page.fill('#q_amt', '120'); await page.check('#q_loc');
     await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);

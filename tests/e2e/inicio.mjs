@@ -263,11 +263,11 @@ export default async () => {
       assert.deepEqual(await page.$$eval('main .hq.corner', b => b.filter(x => !x.parentElement.matches('.card, .kpis')).map(x => x.dataset.hq)), [], t);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${t}: página más ancha que la pantalla`);
     }
-    await go('hoy');
-    const det = page.locator('details.fx');
+    await keepOpen(false); await go('hoy');
+    const det = page.locator('#qf details.fx');
     await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
-    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ciudad, cambio, ingreso');
-    assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
+    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: otras partidas, nota, foto, país, pago, ingreso');
+    assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega'); await keepOpen(true);
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
     // ayuda larga: la caja baja por dentro y la ✕ sigue a la vista arriba a la derecha, también al final
