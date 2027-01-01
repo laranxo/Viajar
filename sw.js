@@ -42,7 +42,7 @@ const H = {
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "cce0f0a8934a",
+  "locales/es.json": "9167b3ee814a",
   "js/money.js": "482c20d4f9a4",
   "js/fxcalc.js": "8088d53584d5",
   "js/theme.js": "4be14c12f79d",
@@ -82,8 +82,8 @@ const H = {
   "js/importer.js": "1bc9a762113a",
   "js/views/papeles.js": "3353b607a558",
   "js/views/diario.js": "74dd77ecda06",
-  "js/views/hoy.js": "302eee162df0",
-  "js/quickexp.js": "9a0797d24043",
+  "js/views/hoy.js": "f283fbdd6822",
+  "js/quickexp.js": "af8b83fd1ccd",
   "js/install.js": "b8f687cba71f",
   "js/photos.js": "671034099c22",
   "js/profiles.js": "46e42df720bd",
@@ -147,7 +147,7 @@ const H = {
   "js/views/presupuesto.js": "99e13ed3ed80",
   "js/views/calendario.js": "37b9eae79916",
   "js/views/escenarios.js": "4e2fce5acdb3",
-  "js/views/gastos.js": "662ee6b7d724",
+  "js/views/gastos.js": "576f29b903c7",
   "js/views/paises.js": "31ef29d5ce37",
   "js/views/vehiculo.js": "08055b2b544f",
   "js/vehicles.js": "2638b587d911",
@@ -225,10 +225,10 @@ const H = {
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "fa4c3e123af6",
-  "locales/en.json": "d07bb9624a06",
-  "locales/fr.json": "870ca4c7d22b",
-  "locales/de.json": "d216f238d904",
-  "locales/it.json": "911606bbb623"
+  "locales/en.json": "b706264adcc2",
+  "locales/fr.json": "2dde1e417cac",
+  "locales/de.json": "b7c96b41cca9",
+  "locales/it.json": "dd14dec75f70"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];

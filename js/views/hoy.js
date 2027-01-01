@@ -4,11 +4,7 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
-<<<<<<< HEAD
 import {ccur, cname} from '../countries.js';
-=======
-import {ccur} from '../countries.js';
->>>>>>> origin/main
 import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, suggested, tripMark, daily, averages, planLifePerDay, dayReport} from '../journal.js';
 import {expenseCats, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
@@ -59,10 +55,6 @@ export function view() {
   <h2>${t('hoy.theDay')} ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
     <div><label for="h_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="h_odo" value="${day?.odo || ''}" placeholder="${prev?.odo ? t('hoy.odoPrev', {n: prev.odo}) : ''}"></div>
-<<<<<<< HEAD
-=======
-    <div><label for="h_c">${t('hoy.country')}</label><select id="h_c">${routeCountryOptions(day?.country || country)}</select></div>
->>>>>>> origin/main
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
     <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📤 ${t('hoy.report')}</button>${hq('hoy.parte')}</div></div>
     <details class="fx" ${moreOpen() ? 'open' : ''}><summary class="small">${t('hoy.dayMore')}${dayHas(day, day?.country || country)}</summary><div class="row">
