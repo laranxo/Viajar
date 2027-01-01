@@ -5,7 +5,7 @@ import {fitLine} from './fitui.js';
 import {packItems, packInput} from './trippackui.js';
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
-import {hq, ans} from './helpitems.js';
+import {hq, ans, group} from './helpitems.js';
 import {S, scn} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
@@ -25,24 +25,29 @@ import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js'
 import {act} from './stats.js';
 import {okBig} from './metered.js';
 import {offSitesBlock} from './offsitesui.js';
+import {readyBox, readySlot} from './readyui.js';
 import {routeZoneTest} from './routezones.js';
 import {askOuting, outingAsk, outingTag} from './outingsui.js';
 
-/** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
-export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
+/** «Elegir otros países»: los mapas y sitios que se guardan uno a uno (el detallado con su relieve, el ligero y los sitios). */
+const otherBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
   <div class="card">
     <div class="small">${tmd('map.own.note', {layer: baseName(OWN_BASE), relief: layerName(RELIEF_LAYER)})}</div>
-    ${actionBar('', html`<button class="pri" data-act="mapsRoute" hidden></button>`)}
+    ${actionBar('', html`<button data-act="mapsRoute" hidden></button>`)}
     <div id="ownmaps"><p class="muted">${t('map.own.loading')}</p></div>
   </div>
   <h2>${t('map.zones')} ${hq('mapa.zonas')}</h2>
   <div class="card">
     <p class="small">${t('map.zones.note', {layer: layerName('zones')})}</p>
-    ${actionBar('', html`<button class="pri" data-act="zonesRoute">${t('map.zones.route')}</button>`)}
+    ${actionBar('', html`<button data-act="zonesRoute">${t('map.zones.route')}</button>`)}
     <ul class="stops dl" id="zones"><li class="muted">${t('map.zones.loading')}</li></ul>
     <div class="small muted note">${tmd('map.zones.osmand')}</div>
   </div>
-  ${offSitesBlock()}
+  ${offSitesBlock()}`;
+
+/** «Preparar sin conexión» (lo que falta de la ruta y, dentro, otros países) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
+export const mapsBlocks = () => html`${group('mapa.listo', readySlot(), html`${readyBox()}
+  ${group('mapa.otros', '', otherBlocks())}`)}
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}${ans(S.layers.length || '')}</h2>
   <div class="card">
     <div class="row"><label class="btn" for="gpxIn">📂 ${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>

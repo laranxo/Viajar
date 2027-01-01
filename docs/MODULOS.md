@@ -179,7 +179,8 @@ aquí** en su grupo.
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
 | `js/routezones.js` | Qué zonas de los mapas detallados pisa la ruta (`routeZoneTest`). |
 | `js/metered.js` | Pregunta antes de una descarga grande con datos móviles o ahorro de datos (`okBig`). |
-| `js/ready.js` | «¿Listo para desconectar?» en En ruta (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
+| `js/readyui.js` | El bloque «Preparar sin conexión» de Mapa y En ruta: rellena la lista y baja lo que falta, diciendo por dónde va. |
+| `js/ready.js` | «Preparar sin conexión» (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
 | `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
 | `js/driveui.js` | Pantalla del modo conducción (con o sin mapa, `driveMap()`; aviso de que el GPS se para con la pantalla apagada) con los datos elegidos en su orden (llegada con luz, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. Los cálculos, en `js/driveplan.js`. |
 | `js/speedlimits.js` | Límites de velocidad genéricos por país y clase de vehículo con su fuente oficial (Comisión Europea, GOV.UK); sin dato donde no hay fuente (`SPEED`, `speedClass()`, `speedLimits()`). |
