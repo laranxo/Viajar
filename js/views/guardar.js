@@ -57,7 +57,8 @@ function foundCard() {
     <div class="btns"><button class="sm" data-act="openCancel">${t('u.close')}</button></div></div>`; // i18n: claves gs.no.*
   return html`<div class="card" id="openFound" role="status"><p><b>${t(`gs.k.${kind}`)}</b><br><span class="small muted">${f.name}</span></p>
     <p>${changes(found)}</p>
-    <div class="btns">${opens.filter((_, i) => !i || track).map(([, , , label], i) => html`<button class="${i ? '' : 'pri'}" data-act="openGo" data-i="${i}" ${busy ? 'disabled' : ''}>${t(label)}</button>`)}
+    <div class="btns">${opens.filter((_, i) => !i || track).map(([, , , label], i) =>
+      html`<button class="${i ? '' : 'pri'}" data-act="openGo" data-i="${i}" ${busy ? 'disabled' : ''}>${t(label)}</button>`)}
       <button data-act="openCancel" ${busy ? 'disabled' : ''}>${t('u.cancel')}</button></div></div>`; // i18n: claves gs.k.*
 }
 

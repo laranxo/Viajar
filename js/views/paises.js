@@ -63,7 +63,8 @@ function dataCard(x) {
   return html`<div class="card">
     <details class="dat"><summary><b>${x.label}</b>${badge(d.status)}<span class="big">${showValue(d, x)}</span></summary><p class="small">${t('pc.ov')}</p><div class="row" data-id="${x.id}">
       ${field('value', t('pc.ov.value'), inputNum(ov?.value), 'text')}${field('note', t('pc.ov.note'), ov?.note, 'long')}
-      <button class="sm" data-act="ovSave">${t('ws.save')}</button>${ov ? html`<button class="sm" data-act="ovReset">${t('pc.ov.reset')}</button>` : ''}${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData({...d, label: x.label}))}
+      <button class="sm" data-act="ovSave">${t('ws.save')}</button>${ov ? html`<button class="sm" data-act="ovReset">${t('pc.ov.reset')}</button>` : ''}
+      ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData({...d, label: x.label}))}
     </div></details>
     ${doubtful}
     ${d.notes ? html`<p class="small nl">${d.notes}</p>` : ''}
@@ -178,7 +179,8 @@ export function view() {
     ${field('operators', t('pc.f.operators'), '', 'long')}${field('price_camper_from_eur', t('pc.f.priceEur'), '')}${field('hours', t('pc.f.hours'), '')}${field('notes', t('pc.notesSrc'), '', 'area')}
     <button class="sm pri" data-act="ferryAdd">${t('u.add')}</button></div></details>`)}
   ${group('paises.conducir', driveAns(c), cats('combustible', 'carreteras', 'seguros', 'mantenimiento'))}
-  ${group('paises.dinero', moneyAns(c), html`${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date)})}</p>` : ''}${cats('economia', 'vida')}`)}
+  ${group('paises.dinero', moneyAns(c), html`${live
+    ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date)})}</p>` : ''}${cats('economia', 'vida')}`)}
   ${group('paises.propios', ownCount(c) ? fmt(ownCount(c)) : t('pc.a.add'), html`<h2>${t('pc.places')} ${hq('paises.lugares')}</h2>
   <details class="card"><summary>${t('pc.pl.edit', {c: cname(c)})}</summary>
     ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', t('u.name'), p.name, 'long')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
