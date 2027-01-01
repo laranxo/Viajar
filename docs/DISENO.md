@@ -73,6 +73,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Botón principal | `button.pri` | Una acción principal por bloque. |
 | Botón pequeño | `button.sm` | Acciones dentro de tablas y listas. |
 | Menú «⋯ Más» | `moreMenu(botones, {text})`, `dangerItem(acción, texto)` | Lo que no hace falta a la vista, con frases completas; borrar o deshacer trabajo, el último y en rojo. Se cierra al elegir o tocar fuera (`closeMenus`). |
+| Ventana de crear y corregir | `openForm({title, help, body, save})` (`js/formui.js`) | La misma para crear y para editar una cosa: `field` dentro, «Guardar» y «Cancelar» al pie. Hasta «Guardar» no se crea ni cambia nada; si falta algo, `save` avisa y devuelve `false`. Excepciones: los dos toques de «Apuntar gasto» y añadir una línea a una lista (partidas, equipaje). |
 | Fila de botones | `.btns` | Botones que se reparten el ancho; el último se agrupa con el «?». |
 | Fila de campos | `.row` (`.row.tight`) | Campos y botones en línea que bajan si no caben. |
 | Barra de acciones | `actionBar(info, botones)` | Texto breve a la izquierda y botones a la derecha. |
@@ -107,7 +108,8 @@ Reglas pedidas por Manu el 2026-12-21 (como OsmAnd, demasiados botones confunden
 4. Un icono por verbo: ＋ añadir · ✎ editar · ✕ borrar · 💾 guardar en archivo · 📂 abrir archivo · 📤 compartir o enviar · 🖨️ imprimir · 📍 donde estoy · ↻ actualizar o descargar datos.
    Los iconos de una cosa (📍 ubicación, 📷 foto, ⛽ repostaje, 📋 portapapeles, ☆ ★ favorito) pueden ir con cualquier verbo.
    `tests/botones.test.js` comprueba las reglas 3 y 4 en los botones del código y en lo que la ayuda cita entre «».
-5. En las listas se toca la fila para abrirla; Editar y Borrar van dentro.
+5. En las listas se toca la fila para abrirla; Editar y Borrar van dentro (`rowBtns`).
+   Un gasto se pinta siempre con `expRow` (`js/expenseui.js`).
 6. Lo que borra o deshace trabajo va el último del menú y en rojo (`dangerItem`), y borrar sigue preguntando.
 
 ## Reglas del móvil
