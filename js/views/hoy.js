@@ -13,7 +13,7 @@ import {odoDays, dayOdo} from '../tripnow.js';
 import {quickForm} from '../quickexp.js';
 import {expRow} from '../expenseui.js';
 import {calcCard} from '../fxcalc.js';
-import {compressDay, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
+import {compressDay, putPhoto, seePhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
 import {keepOriginal, storedOriginals, spaceText, isFull, origMode} from '../originals.js';
 import {moveBtn} from '../originalsui.js';
 import {dropPhotos} from '../profiles.js';
@@ -171,7 +171,7 @@ on('change', 'dayPhoto', async el => {
   return commit();
 });
 on('click', 'dayPhotoPro', () => allowAdd('fotos', DAY_MAX));
-on('click', 'dayPhotoSee', async el => { const p = await getPhoto(el.dataset.id); if (p) showPhoto(p, fdate(date)); else toast(t('doc.photo.none')); });
+on('click', 'dayPhotoSee', el => seePhoto(el.dataset.id, fdate(date)));
 on('click', 'dayPhotoDel', async el => {
   const d = dayPhotoOf(el.dataset.id);
   if (!d || !confirm(t('hoy.photo.confirmDel'))) return;

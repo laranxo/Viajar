@@ -23,13 +23,11 @@ export const myBrand = () => brandOf(S.vehicle, DB.brands);
 /** ¿La ficha vale para la marca? Las de la base llevan brand (hoy, las de Iveco); las tuyas y las de OSM, no. */
 const forBrand = (w, b) => !w.brand || w.brand === b?.id;
 
-/** Países del escenario activo en orden de paso, y después el resto de los que tienen fichas para la marca. */
-export function workshopCountries(b = myBrand()) {
-  const route = [];
-  for (const l of scn()?.legs || []) for (const id of [l.a, l.b]) { const c = place(id)?.country; if (c && !route.includes(c)) route.push(c); }
-  const withData = [...new Set([...DB.workshops || [], ...S.customWorkshops].filter(w => forBrand(w, b)).map(w => w.country))];
-  const others = Object.keys(DB.countries).concat(withData).filter((c, i, a) => a.indexOf(c) === i && !route.includes(c));
-  return {route, others};
+/** Países para elegir: los de la ruta en uso, en orden de paso, y los demás (también los que solo tienen fichas para la marca). */
+function workshopCountries(b) {
+  const route = (scn()?.legs || []).flatMap(l => [l.a, l.b]).map(id => place(id)?.country).filter(Boolean);
+  const withData = [...DB.workshops || [], ...S.customWorkshops].filter(w => forBrand(w, b)).map(w => w.country);
+  return [...new Set([...route, ...Object.keys(DB.countries), ...withData])];
 }
 
 /**
@@ -64,7 +62,7 @@ const src = w => w.source === 'usuario' ? t('ws.mine') : html`${link(w.url, w.so
 
 /** País que se está viendo: el elegido o el primero de la ruta. */
 function current(b = myBrand()) {
-  const {route, others} = workshopCountries(b), all = route.concat(others);
+  const all = workshopCountries(b);
   return {all, c: all.includes(sel) ? sel : all[0]};
 }
 

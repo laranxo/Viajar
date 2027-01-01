@@ -9,7 +9,7 @@ import {isFull} from './consumo.js';
 import {TERRAINS} from './defaults.js';
 import {catsOf, kindOfEntry, catName} from './cats.js';
 import {editExpense} from './expenses.js';
-import {getPhoto, putPhoto, compress, showPhoto} from './photos.js';
+import {putPhoto, compress, seePhoto} from './photos.js';
 import {dropPhotos} from './profiles.js';
 import {field, fullOptions, mapsItem, rowBtns, countryOptions, photoMenu} from './components.js';
 import {peopleOf} from './split.js';
@@ -89,7 +89,7 @@ on('click', 'expPhotoDel', async el => {
   e.photo = false; await dropPhotos([e.id]);
   return commitTyped();
 });
-on('click', 'photoSee', async el => {
-  const p = await getPhoto(el.dataset.id), e = S.expenses.find(x => x.id === el.dataset.id);
-  if (p) showPhoto(p, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`); else toast(t('doc.photo.none'));
+on('click', 'photoSee', el => {
+  const e = S.expenses.find(x => x.id === el.dataset.id);
+  return seePhoto(el.dataset.id, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`);
 });

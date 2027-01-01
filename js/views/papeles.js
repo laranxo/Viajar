@@ -9,7 +9,7 @@ import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate, shareFile, telOf, sure} from '../util.js';
 import {ICE_FIELDS, normIce, iceFilled, iceImage} from '../ice.js';
-import {compress, putPhoto, getPhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
+import {compress, putPhoto, getPhoto, seePhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
@@ -166,7 +166,7 @@ on('change', 'docPhoto', async el => {
   const f = el.files[0]; if (!f) return;
   try { await putPhoto(photoKey(el.dataset.id), await compress(f)); doc(el.dataset.id).photo = true; toast(t('doc.photo.saved')); return commit(); } catch { toast(t('doc.photo.fail')); }
 });
-on('click', 'docPhotoSee', async el => { const d = doc(el.dataset.id), p = await getPhoto(photoKey(d.id)); if (p) showPhotos([p], d.name); else toast(t('doc.photo.none')); });
+on('click', 'docPhotoSee', el => { const d = doc(el.dataset.id); return seePhoto(photoKey(d.id), d.name); });
 on('click', 'docPhotoDel', async el => { if (!sure()) return; const d = doc(el.dataset.id); d.photo = false; await dropPhotos([photoKey(d.id)]); return commit(); });
 on('change', 'docFiles', async el => {
   const d = doc(el.dataset.id), files = [...el.files].slice(0, DOC_FILES - (d.files?.length || 0));

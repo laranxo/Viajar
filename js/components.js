@@ -76,18 +76,18 @@ export const rowBtns = (act, id, del, extra = '', delText = t('u.delete')) => ht
 /**
  * Poner una foto, igual en toda la app (Manu 2027-01-01): hacerla con la cámara o elegirla de la galería y, si ya hay,
  * verla, cambiarla (con las mismas dos) o borrarla. act: manejador «change» de las dos; id: el del campo de la galería;
- * key: data-id; many: varias a la vez de la galería; see y del: acciones de ver y borrar.
+ * key: data-id; many: varias a la vez de la galería; has: ya hay una; see y del: acciones de ver y borrar.
  */
-export const photoBtns = ({act, id, key = '', many = false, see = '', del = ''}) => {
+export const photoBtns = ({act, id, key = '', many = false, has = true, see = '', del = ''}) => {
   const input = (i, extra) => html`<input type="file" id="${i}" accept="image/*" ${raw(extra)} data-ch="${act}" data-id="${key}" hidden>`;
-  return [see ? html`<button type="button" class="sm" data-act="${see}" data-id="${key}">${t('photo.see')}</button>` : '',
+  return [has && see ? html`<button type="button" class="sm" data-act="${see}" data-id="${key}">${t('photo.see')}</button>` : '',
     html`<label class="btn sm" for="${id}_cam" role="button" tabindex="0">📷 ${t('photo.take')}</label>${input(`${id}_cam`, 'capture="environment"')}`, // i18n: no (atributo)
     html`<label class="btn sm" for="${id}" role="button" tabindex="0">🖼 ${t('photo.pick')}</label>${input(id, many ? 'multiple' : '')}`, // i18n: no (atributo)
-    del ? dangerItem(del, t('photo.del'), `type="button" data-id="${esc(key)}"`) : ''];
+    has && del ? dangerItem(del, t('photo.del'), `type="button" data-id="${esc(key)}"`) : ''];
 };
 /** Lo mismo en un solo botón que abre el menú. text: «Ticket», «Añadir fotos»…; has: ya hay una. */
 export const photoMenu = ({text = t('doc.photo'), has = false, cls = '', ...o}) =>
-  moreMenu(photoBtns(has ? o : {...o, see: '', del: ''}), {text: `📷 ${text}${has ? ' ✓' : ''}`, cls: `ph-menu ${cls}`.trim()}); // i18n: no (clase)
+  moreMenu(photoBtns({...o, has}), {text: `📷 ${text}${has ? ' ✓' : ''}`, cls: `ph-menu ${cls}`.trim()}); // i18n: no (clase)
 
 /** Botón u opción de un menú que deshace trabajo o borra: «✕ …» en rojo y, en un menú, la última (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
@@ -193,9 +193,9 @@ export function countryOptions(sel, extra = []) {
   const route = [...new Set(routeCountries(scn()))].filter(c => c && (DB.countries[c] || extra.includes(c)));
   const all = [...new Set([...Object.keys(DB.countries), ...extra, ...sel ? [sel] : []])].filter(c => !route.includes(c));
   const zone = c => !DB.countries[c] ? 'other' : REGION_ORDER.includes(DB.countries[c].region) ? DB.countries[c].region : 'usuario';
-  const group = (label, cs) => cs.length ? html`<optgroup label="${label}">${options(cs.map(c => [c, cname(c)]), sel)}</optgroup>` : '';
-  return html`${group(t('pc.reg.route'), route)}${[...REGION_ORDER, 'other'].map(r =>
-    group(t(`pc.reg.${r}`), all.filter(c => zone(c) === r).sort((a, b) => cname(a).localeCompare(cname(b), locale()))))}`; // i18n: claves pc.reg.*
+  const byZone = {}, group = (label, xs = []) => xs.length ? html`<optgroup label="${label}">${options(xs, sel)}</optgroup>` : '';
+  for (const x of all.map(c => [c, cname(c)]).sort((a, b) => a[1].localeCompare(b[1], locale()))) (byZone[zone(x[0])] ??= []).push(x);
+  return html`${group(t('pc.reg.route'), route.map(c => [c, cname(c)]))}${[...REGION_ORDER, 'other'].map(r => group(t(`pc.reg.${r}`), byZone[r]))}`; // i18n: claves pc.reg.*
 }
 
 /** Atributos de un campo de números: texto con teclado decimal (un type=number pierde «12,5» en muchos móviles), leído con toNum (C-02, C-03). */

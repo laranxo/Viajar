@@ -43,7 +43,7 @@ export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings, pg = paged('days', daysWithKm(D).reverse());
   const charts = st.charts ??= defaultCharts();
   return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${jName(J)}</span></h1>
-  ${mineCard('diarios', {cur: {name: jName(J), size: size(J)}, act: 'jUse', groups: [['', S.journals.filter(j => j !== J).map(j => ({id: j.id, name: jName(j), size: size(j)}))]]})}
+  ${mineCard('diarios', {cur: J, groups: [['', S.journals.filter(j => j !== J)]], row: j => [jName(j), size(j)], act: 'jUse'})}
   ${tripAsk()}
   <div class="card row">
     <div class="wide-field"><span class="lbl">${t('mine.cur')}</span><b class="inuse">${jName(J)}</b> <span class="small muted">${size(J)}</span></div>

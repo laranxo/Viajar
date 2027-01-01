@@ -8,9 +8,9 @@ import {moreMenu, withMenu, dangerItem} from './components.js';
 import {S, save} from './model.js';
 import {on, commit} from './events.js';
 import {showPanel} from './panel.js';
-import {esc, fmt, fdate, days, locate, toast, shareText, sure} from './util.js';
+import {esc, fmt, fdate, days, toast, shareText, sure} from './util.js';
 import {pointMenu, pointBtns} from './pointui.js';
-import {fix, fresh, driving} from './drive.js';
+import {fix, fresh, whereAmI, driving} from './drive.js';
 import {speak, canSpeak} from './voice.js';
 import {imperial, localizeHtml} from './units.js';
 import {GROUP_KINDS, GROUP_DAYS, NOTE_MAX, AT_SITE_KM, LINK_KEY, newAlert, liveAlerts, isLive, purge, mergeAlerts,
@@ -79,7 +79,7 @@ export function openAlertForm(p) {
 
 /** Crea un aviso donde estás (el GPS de Navegar si es reciente; si no, se pide uno). */
 async function alertHere() {
-  const f = fresh() ? fix : await locate();
+  const f = await whereAmI();
   if (!f) return;
   openAlertForm({lat: +(+f.lat).toFixed(5), lon: +(+f.lon).toFixed(5), name: ''});
 }

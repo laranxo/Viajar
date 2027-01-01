@@ -7,6 +7,7 @@
 
 import {VTYPES} from './vehicles.js';
 import {isFresh} from './driveplan.js';
+import {locate} from './util.js';
 
 /** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
 export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'back', 'fuel', 'border', 'climb', 'curves', 'gauge', 'wind', 'speed', 'limits',
@@ -93,6 +94,8 @@ export function moveItem(list, id, d) {
 export let fix = null;
 /** Si hay una lectura del GPS reciente (de los últimos FIX_MIN minutos). */
 export const fresh = () => isFresh(fix);
+/** Dónde estás: la última lectura de Navegar si es reciente; si no, se pide una (avisa si no hay). */
+export const whereAmI = async () => fresh() ? fix : locate();
 let watch = null, tick = null, onFix = () => {};
 /** Cada cuánto se repinta lo del GPS aunque no lleguen lecturas (para que una velocidad vieja pase a «—»). */
 export const GPS_TICK_MS = 15000;

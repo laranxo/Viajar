@@ -14,20 +14,17 @@ import {openRouteForm, routeFormOpen, routeFormDirty, untouched, scrollTop} from
 import {act} from './stats.js';
 import {$, fmt, days} from './util.js';
 import {sayRoute} from './tripui.js';
-import {choice, mineCard, mineShown, closeMine, focusMine} from './mineui.js';
+import {choice, mineCard, mineShown, openMine, closeMine, focusMine} from './mineui.js';
 
-/** ¿Está abierta la tarjeta «Nueva ruta» en Ruta? */
-let open = false;
 /** Cierra las tarjetas de arriba (al salir de Ruta): solo una a la vez. */
-export const closeNewRoute = () => { open = false; closeMine(); };
+export const closeNewRoute = closeMine;
 
 /** Botón «＋ Nueva ruta»; '' con la tarjeta ya abierta. */
-export const newRouteBtn = () => open && !mineShown('rutas') ? '' : html`<button class="pri" data-act="newRoute">＋ ${t('newr.t')}</button>`;
+export const newRouteBtn = () => mineShown('nueva') ? '' : html`<button class="pri" data-act="newRoute">＋ ${t('newr.t')}</button>`;
 
 /** Tarjeta con los tres caminos, arriba en Ruta; '' si no se ha pulsado el botón. */
 export function newRouteCard() {
-  if (mineShown('rutas')) open = false; // «Mis rutas» ocupa su sitio
-  if (!open) return '';
+  if (!mineShown('nueva')) return '';
   const room = canAdd('escenarios', S.scenarios.length); // sin sitio, la nueva sustituye a la actual: no hay copia que valga
   return html`<div class="card welcome newr" id="newr"><h3>${t('newr.t')}</h3>
     <p class="small muted">${room ? t('newr.keep', {name: scn().name}) : t('newr.full', {n: LIMITS.escenarios, name: scn().name})}</p>
@@ -41,9 +38,8 @@ export function newRouteCard() {
 export function myRoutesCard() {
   if (!mineShown('rutas')) return '';
   const cur = scn(), rest = S.scenarios.filter(x => x !== cur), asIs = x => untouched(DB.routes.find(r => r.id === x.base), [x]);
-  const row = x => ({id: x.id, name: x.name, size: size(x)});
-  return mineCard('rutas', {cur: row(cur), act: 'scnUse', more: html`<a class="btn" href="#escenarios">${t('scn.title')}</a>`,
-    groups: [[t('mine.own'), rest.filter(x => !asIs(x)).reverse().map(row)], [t('mine.app'), rest.filter(asIs).map(row)]]});
+  return mineCard('rutas', {cur, row: x => [x.name, size(x)], act: 'scnUse', more: html`<a class="btn" href="#escenarios">${t('scn.title')}</a>`,
+    groups: [[t('mine.own'), rest.filter(x => !asIs(x)).reverse()], [t('mine.app'), rest.filter(asIs)]]});
 }
 /** Km y días de una ruta guardada. */
 const size = sc => {
@@ -68,7 +64,7 @@ function toRoute(foco) {
   location.hash = '#ruta';
 }
 on('click', 'newRoute', () => {
-  closeNewRoute(); open = !routeFormOpen(); // con un borrador a medias, se sigue con él
+  if (routeFormOpen()) closeNewRoute(); else openMine('nueva'); // con un borrador a medias, se sigue con él
   toRoute('#newr button'); // i18n: no (selector) — y, si el botón estaba más abajo, la tarjeta queda a la vista
 });
 on('click', 'newRouteClose', () => { closeNewRoute(); render(); });

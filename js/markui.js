@@ -5,11 +5,11 @@ import {t} from './i18n.js';
 import {S, saveSoon} from './model.js';
 import {on, commit, render} from './events.js';
 import {photoBtns} from './components.js';
-import {fmt, fdate, locate, toast, uid, today, sure} from './util.js';
-import {fix, fresh, driving} from './drive.js';
+import {fmt, fdate, toast, uid, today, sure} from './util.js';
+import {whereAmI, driving} from './drive.js';
 import {MAX_TRACK_PTS, TRACK_COLORS} from './gpx.js';
 import {recording, recStep, recGap, linesKm, MARK_ICONS, MARK_PREFIX} from './rec.js';
-import {compress, putPhoto, getPhoto, showPhoto} from './photos.js';
+import {compress, putPhoto, seePhoto} from './photos.js';
 import {dropPhotos} from './profiles.js';
 import {layerId} from './migrate.js';
 import {act} from './stats.js';
@@ -17,8 +17,6 @@ import {askOuting} from './outingsui.js';
 import {prepare} from './follow.js';
 import {RB_REC, DANGER_MAX, recRows, rbFrom, dangerMark} from './rbedit.js';
 
-/** Lectura del GPS que vale para marcar (reciente, drive.js). */
-const recent = () => fresh() ? fix : null;
 /** Capa de los puntos marcados sin grabar (se crea con el primero). */
 const marksLayer = () => S.layers.find(l => l.marks) || null;
 /** Capa nueva de Mapas y pistas (con su id y el siguiente color de pista); extra: puntos, líneas, marks… */
@@ -65,22 +63,22 @@ export function markItem() {
     ${L ? html`<div class="mark-edit" aria-label="${t('mark.edit')}"><small>${t('mark.last', {name: L.p.name})}</small>
       <button class="sheet-x" data-act="markDone" aria-label="${t('u.close')}" title="${t('u.close')}">✕</button>
       <div class="btns">${MARK_ICONS.map(i => iconBtn(L, i))}</div>${ly === L.ly ? rbMarks(L) : ''}
-      <div class="btns">${photoBtns({act: 'markPhoto', id: 'mk_photo', key: L.p.id, ...L.p.photo && {see: 'markPhotoSee', del: 'markPhotoDel'}})}
+      <div class="btns">${markPhotoBtns(L.p, 'mk_photo')}
         ${canVoice() ? html`<button class="sm${voice ? ' rec-on' : ''}" data-act="markVoice">${voiceLabel(L.p)}</button>` : ''}
         <button class="sm" data-act="markDone">✓ ${t('mark.done')}</button></div></div>` : ''}</div>`;
 }
 
 /** El punto marcado con ese id, en la pista que sea ({ly, p}), para cambiar su foto también después, en su ficha del mapa. */
 const ptOf = id => { for (const ly of S.layers) { const p = ly.pts?.find(x => x.id && x.id === id); if (p) return {ly, p}; } return null; };
-/** Foto de un punto ya marcado, para el «⋯» de su ficha en el mapa. */
-export const markPhotoBtns = p => p.id ? photoBtns({act: 'markPhoto', id: `mp_${p.id}`, key: p.id, ...p.photo && {see: 'markPhotoSee', del: 'markPhotoDel'}}) : [];
+/** Foto de un punto marcado: al marcarlo en Navegar y, después, en el «⋯» de su ficha en el mapa. id: el del campo. */
+export const markPhotoBtns = (p, id = `mp_${p.id}`) => p.id ? photoBtns({act: 'markPhoto', id, key: p.id, has: !!p.photo, see: 'markPhotoSee', del: 'markPhotoDel'}) : [];
 /** Cambia la foto de un punto (sin id, la quita), también en la viñeta del roadbook que se hizo con ella al grabar. */
 function setPhoto({ly, p}, id) {
   const was = p.photo;
   for (const o of [p, ...(ly.rb?.rows || []).filter(r => was && r.photo === was)]) if (id) o.photo = id; else delete o.photo;
 }
 const ownPhoto = p => p.photo?.startsWith(MARK_PREFIX);
-on('click', 'markPhotoSee', async el => { const p = ptOf(el.dataset.id)?.p, b = p?.photo && await getPhoto(p.photo); if (b) showPhoto(b, p.name); else toast(t('doc.photo.none')); });
+on('click', 'markPhotoSee', el => { const p = ptOf(el.dataset.id)?.p; return seePhoto(p?.photo, p?.name); });
 on('click', 'markPhotoDel', async el => {
   const L = ptOf(el.dataset.id), p = L?.p; if (!p?.photo || !sure()) return;
   const id = p.photo, own = ownPhoto(p); setPhoto(L); changed();
@@ -96,7 +94,7 @@ const voiceLabel = p => voice ? `⏹ ${t('mark.voice.stop')}` : `🎤 ${p.audio 
 
 /** Marca un punto donde estás: en la grabación si hay una; si no, en «Puntos marcados». */
 on('click', 'markHere', async () => {
-  const f = recent() || await locate();
+  const f = await whereAmI();
   if (!f) return;
   let ly = recording(S.layers) || marksLayer();
   if (!ly) { ly = newLayer(t('mark.layer'), {marks: true}); S.layers.push(ly); }

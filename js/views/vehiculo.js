@@ -13,7 +13,7 @@ import {VEHICLE, FACTOR} from '../valid.js';
 import {fmt, sum, uid, toast, toNum, inputNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
-import {convoyOthers} from '../convoy.js';
+import {convoyOthers, vname} from '../convoy.js';
 import {VTYPES, FUELS, typePreset, estKeys, isEst, ownData, setType, vtype, isAwd, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
@@ -91,7 +91,6 @@ const factorsBlock = (V, engine) => engine ? html`<h2>${t('veh.factors')} ${hq('
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
   <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : missing('vehiculo.factores', t('veh.bike'));
 
-const vname = v => v.name || t('u.unnamed');
 /** Resumen de un vehículo en una línea: tipo, consumo y largo. */
 const size = v => [vtype(v).label, hasEngine(v) && v.cons && `${fmt(v.cons, 1)} l/100 km`, !isFoot(v) && v.length && `${fmt(v.length, 2)} m`].filter(Boolean).join(' · ');
 
@@ -102,7 +101,7 @@ export const leave = closeMine;
 export function view() {
   const V = S.vehicle, engine = hasEngine(V);
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
-  ${mineCard('vehiculos', {cur: {name: vname(V), size: size(V)}, act: 'vehUse', groups: [['', S.vehicles.filter(v => v !== V).map(v => ({id: v.id, name: vname(v), size: size(v)}))]]})}
+  ${mineCard('vehiculos', {cur: V, groups: [['', S.vehicles.filter(v => v !== V)]], row: v => [vname(v), size(v)], act: 'vehUse'})}
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
   <div class="card row">
     <div class="wide-field"><span class="lbl">${t('mine.cur')}</span><b class="inuse">${vname(V)}</b> <span class="small muted">${size(V)}</span></div>

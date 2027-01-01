@@ -64,10 +64,8 @@ function keepTyped() {
   const was = [...globalThis.document?.querySelectorAll?.(sel) || []].filter(x => x.type !== 'file' && dirty(x)).map(x => [x.id, x.value, x.checked]);
   return () => { for (const [id, value, checked] of was) { const x = document.getElementById(id); if (x && !dirty(x)) Object.assign(x, x.type === 'checkbox' ? {checked} : {value}); } };
 }
-/** Guarda y repinta sin perder lo que hubiera a medio escribir en la pantalla. */
-export async function commitTyped() { const back = keepTyped(), ok = await commit(); back(); return ok; }
-/** Guarda o repinta como pida la ventana w, sin perder lo que hubiera a medias debajo. */
-async function finish(w) { const back = keepTyped(), ok = await (w.done || commit)(); back(); return ok; }
+/** Guarda y repinta (o lo que haga done) sin perder lo que hubiera a medio escribir en la pantalla. */
+export async function commitTyped(done = commit) { const back = keepTyped(), ok = await done(); back(); return ok; }
 
 /** Guarda lo escrito y cierra; el segundo toque no lo apunta dos veces (el cambio del día puede tardar unos segundos). */
 export async function saveForm(form) {
@@ -80,7 +78,7 @@ export async function saveForm(form) {
   try { r = await w.save(form ? readFields(form) : {}, form); } finally { w.busy = false; lock(false); }
   if (r === false) return;
   toast(typeof r === 'string' ? r : t('ws.saved'));
-  const ok = await finish(w);
+  const ok = await commitTyped(w.done);
   if (W === w) closeForm(); // después de repintar: el foco vuelve al botón nuevo
   return ok;
 }
@@ -88,7 +86,7 @@ on('submit', 'winSave', saveForm);
 on('click', 'winCancel', () => { if (!W?.busy) closeForm(); });
 on('click', 'winReset', async () => {
   const w = W; if (!w || w.busy || !sureReset()) return;
-  w.reset(); await finish(w);
+  w.reset(); await commitTyped(w.done);
   if (W === w) closeForm();
 });
 

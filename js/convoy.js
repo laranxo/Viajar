@@ -9,8 +9,8 @@ import {hasEngine, isAwd, livesIn, AWD_TERRAINS} from './vehicles.js';
 /** Los otros vehículos del convoy (S.settings.convoy: sus id), sin el activo y sin los que ya no existen. */
 export const convoyOthers = (st = S) => st.vehicles.filter(v => v.id !== st.vehicleId && st.settings.convoy?.includes(v.id));
 
-/** Nombre de un vehículo para los avisos. */
-const vname = v => v.name || t('u.unnamed');
+/** Nombre de un vehículo, también en los avisos. */
+export const vname = v => v.name || t('u.unnamed');
 
 /** Altura de vadeo del convoy: la menor; 0 (sin dato) si a alguno con motor le falta. */
 const ford = vs => { const l = vs.filter(hasEngine).map(v => +v.ford || 0); return l.length && !l.includes(0) ? Math.min(...l) : 0; };
