@@ -1,7 +1,7 @@
 // Consultas sobre los países de la base en uso (DB): nombre en el idioma de la app, moneda y cambio, Europa, UE y
 // Schengen, país de salida y nacionalidades con datos de visado. Sin DOM.
 import {DB, S, place, val} from './model.js';
-import {getLang} from './i18n.js';
+import {getLang, t} from './i18n.js';
 import {regionName, validRate} from './util.js';
 
 /** Nombre del país: en español, el de la base de datos; en otro idioma, el del navegador (Intl) si lo sabe. */
@@ -9,6 +9,8 @@ export const cname = c => {
   const own = getLang() !== 'es' && regionName(c);
   return own && own !== c ? own : DB?.countries[c]?.name || regionName(c);
 };
+/** Países en corto, para el título de un bloque plegado: sus nombres hasta dos y, si son más, cuántos. */
+export const countriesAns = cs => cs.length > 2 ? t('fold.a.countries', {n: cs.length}) : cs.map(cname).join(', ');
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
 /** Moneda de un país (EUR si no la sabe). */

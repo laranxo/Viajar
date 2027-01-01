@@ -3,7 +3,7 @@
 // de camino de cada tramo (js/paths.js).
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {missing, hq} from './helpitems.js';
+import {missing, hq, ans} from './helpitems.js';
 import {S, scn} from './model.js';
 import {legKey} from './geo.js';
 import {routeKey} from './sites.js';
@@ -51,7 +51,7 @@ const pathLine = P => Object.keys(PATH_ICON).filter(k => P[k] >= 0.5).map(k => `
 /** Bloque de Ruta en bici o a pie: tipo de camino de cada tramo y del total (km de asfalto, tierra y sendero). */
 function pathsView(R, legs) {
   const L = savedPaths(R.legs), have = L ? legs.filter(r => L.legs[legKey(r.l)]) : [], tot = addPaths(have.map(r => L.legs[legKey(r.l)]));
-  return html`<h2>${t('paths.title')} ${hq('ruta.camino')}</h2>
+  return html`<h2>${t('paths.title')} ${hq('ruta.camino')}${ans(have.length ? `${fmt(tot.asfalto + tot.tierra + tot.sendero)} km` : t('fold.a.unchecked'))}</h2>
   ${checkHead(L, have.length, legs.length, 'paths', [SURFACE_SRC, SAC_SRC])}
   ${have.length ? html`<p><b>${t('paths.total')}</b> ${pathLine(tot)}</p>
   <ul class="dense small">${have.map(r => html`<li>${r.A.name} → ${r.B.name}: ${pathLine(L.legs[legKey(r.l)])}</li>`)}</ul>
@@ -73,7 +73,7 @@ export function limitsView(R) {
   if (!hasEngine(S.vehicle)) return pathsView(R, legs);
   const L = savedLimits(R.legs), V = envelope(S.vehicle), list = L ? limitsOf(R.legs) : [];
   const done = L ? legs.filter(r => L.legs[legKey(r.l)]).length : 0;
-  return html`<h2>${t('lim.title')} ${hq('ruta.restricciones')}</h2>
+  return html`<h2>${t('lim.title')} ${hq('ruta.restricciones')}${ans(!L || done < legs.length ? t('fold.a.unchecked') : list.length ? fmt(list.length) : '✅')}</h2>
   <p class="small muted">${t('lim.yours', {h: fmtDec(+V.height || 0), w: fmtDec(+V.width || 0), l: fmtDec(+V.length || 0), tn: fmtDec(((+V.mma || +V.weight) || 0) / 1000)})}</p>
   ${checkHead(L, done, legs.length)}
   ${L && done === legs.length && !list.length ? html`<div class="warn info small">🟢 ${t('lim.none')}</div>` : ''}

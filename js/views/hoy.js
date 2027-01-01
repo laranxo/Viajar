@@ -2,7 +2,7 @@
 import {backupReminder} from '../backup.js';
 import {html} from '../html.js';
 import {t} from '../i18n.js';
-import {missing, hq} from '../helpitems.js';
+import {missing, hq, ans} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
 import {ccur, startCountry} from '../countries.js';
 import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
@@ -94,7 +94,7 @@ function pace(J, E, D, d0, st) {
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
   const R = compute(journalScn(J)), C = realConsumption(E, D);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
-  return html`<h2>${t('hoy.avg')} <span class="small muted">· ${days(A.days)}</span> ${hq('hoy.medias')}</h2>
+  return html`<h2>${t('hoy.avg')} <span class="small muted">· ${days(A.days)}</span> ${hq('hoy.medias')}${ans(t('fold.a.day', {v: eur(A.lifePerDay)}))}</h2>
   <div class="kpis">
     ${kpi(eur(A.lifePerDay), t('hoy.avg.life'))}${W.days ? kpi(eur(W.lifePerDay), t('hoy.avg.last', {n: W.days})) : ''}
     ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}

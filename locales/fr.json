@@ -236,6 +236,42 @@
   "fold.close": "Replier : {t}",
   "fold.all.open": "▾ Tout déplier",
   "fold.all.close": "▸ Tout replier",
+  "fold.a.range": "{from} à {to}",
+  "fold.a.none": "aucune",
+  "fold.a.min": "minimum {v}",
+  "fold.a.miss": {
+    "one": "{n} manquant",
+    "other": "{n} manquants"
+  },
+  "fold.a.of": "{a} sur {b}",
+  "fold.a.debts": {
+    "one": "{n} paiement en attente",
+    "other": "{n} paiements en attente"
+  },
+  "fold.a.day": "{v} par jour",
+  "fold.a.unchecked": "non vérifié",
+  "fold.a.late": {
+    "one": "{n} en retard",
+    "other": "{n} en retard"
+  },
+  "fold.a.empty": "à remplir",
+  "fold.a.countries": {
+    "one": "{n} pays",
+    "other": "{n} pays"
+  },
+  "fold.a.options": {
+    "one": "{n} option",
+    "other": "{n} options"
+  },
+  "fold.a.vehicles": {
+    "one": "{n} véhicule",
+    "other": "{n} véhicules"
+  },
+  "fold.a.tasks": {
+    "one": "{n} tâche",
+    "other": "{n} tâches"
+  },
+  "fold.a.in": "dans {km} km",
   "jump.up": "Remonter tout en haut",
   "jump.up.short": "Tout en haut",
   "jump.down": "Descendre tout en bas",
@@ -3025,7 +3061,7 @@
   "max.open": "Agrandir en plein écran",
   "max.close": "Revenir (Échap)",
   "hq.app.hq.t": "Boutons « ? » de chaque bloc",
-  "hq.app.hq.what": "Chaque bloc de chaque écran a son « ? » expliquant ce que c’est et comment l’utiliser. Tous ensemble forment cette Aide.",
+  "hq.app.hq.what": "Chaque bloc de chaque écran a son « ? » expliquant ce que c’est et comment l’utiliser.\n- Tous ensemble forment cette Aide.\n- Quand le bloc est replié, sa donnée principale apparaît à droite du titre (le coût, le nombre, ce qui manque).",
   "hq.app.hq.use": "- Touchez le « ? » pour lire l’explication ; « Voir dans l’aide complète » vous amène ici, au même endroit.\n- Fermez la fenêtre avec la ✕ en haut à droite (elle reste visible quand vous descendez), avec « Fermer » à la fin, en touchant à l’extérieur ou avec Échap.\n- Les blocs de consultation (climat, graphiques, calculatrice, garages…) ne se masquent que depuis Réglages › Menu, sans rien supprimer ; en bas de l’écran, « Tout afficher » les fait revenir.\n- Les alertes et les blocs de saisie ne peuvent pas être masqués.",
   "hq.app.aviso.t": "Avis « Une nouvelle version est disponible »",
   "hq.app.aviso.what": "L’appli ne se met pas à jour toute seule : quand elle télécharge une nouvelle version, elle demande.",

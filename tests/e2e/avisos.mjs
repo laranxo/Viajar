@@ -383,7 +383,7 @@ export default async () => {
     assert.match(await page.textContent('main'), /se estima como moto/);
     assert.equal(await page.locator('input[data-ch=nights]').count(), 0, 'las noches no son del vehículo');
     assert.match(await page.textContent('label[for=vehToll]'), /clase 1/);
-    assert.deepEqual(await page.$$eval('main h2', hs => hs.slice(0, 4).map(h => h.textContent.replace(/[▸▾?]/g, '').trim())), ['Identificación', 'Medidas y peso', 'Consumo y depósitos', 'Agua y víveres']);
+    assert.deepEqual(await page.$$eval('main h2', hs => hs.slice(0, 4).map(h => { const c = h.cloneNode(true); c.querySelector('.fold-a')?.remove(); return c.textContent.replace(/[▸▾?]/g, '').trim(); })), ['Identificación', 'Medidas y peso', 'Consumo y depósitos', 'Agua y víveres']);
     assert.ok(await page.isVisible('input[data-k=cons]'), 'los datos salen abiertos de serie');
     await keepOpen(false); // las pruebas despliegan solas lo plegado: aquí no
     await page.click('main .fold-h:has([data-hq="vehiculo.consumo"]) > .fold-b'); await page.waitForTimeout(200);

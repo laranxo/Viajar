@@ -54,8 +54,12 @@ export function hq(id, corner = false) {
  *  falta para verlo. No desaparece sin más (Manu 2026-12-25: «faltan algunas secciones») y no se pliega (js/fold.js). */
 export const missing = (id, text, {title = item(id).t, fold = ''} = {}) =>
   html`<h2${fold ? html` data-fold="${fold}"` : ''}>${title} ${hq(id)}</h2><p class="small muted miss">${text}</p>`;
-/** Título (h2) de un bloque: el nombre de su ayuda y su «?». Con el «?» en el título, el bloque se pliega (js/fold.js). */
-export const titled = id => { const q = hq(id); return html`<h2>${item(id).t} ${q}</h2>`; };
+/** Respuesta de un bloque plegado: su dato principal, a la derecha del título, después del «?» (Manu 2027-01-01: saber lo
+ *  que cuesta el viaje sin abrir nada). Con el bloque abierto no se ve (app.css). Nada si no hay dato. */
+export const ans = text => text == null || text === '' ? '' : html` <span class="fold-a">${text}</span>`;
+/** Título (h2) de un bloque: el nombre de su ayuda, su «?» y, si se da, su respuesta (ans). Con el «?» en el título, el
+ *  bloque se pliega (js/fold.js). */
+export const titled = (id, text) => { const q = hq(id); return html`<h2>${item(id).t} ${q}${ans(text)}</h2>`; };
 
 /**
  * Pega cada «?» a la última palabra que le precede (envueltos en un .nobr), para que nunca salte solo a la línea

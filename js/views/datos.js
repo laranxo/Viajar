@@ -1,7 +1,7 @@
 // Fuentes y fiabilidad de los datos: estado de la base, actualización, pendientes, desactualizados e histórico.
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {hq, ans, titled} from '../helpitems.js';
 import {S, DB, datum} from '../model.js';
 import {cname} from '../countries.js';
 import {updateAll} from '../online.js';
@@ -53,8 +53,8 @@ export function view() {
   </div></div>
   <h2>${t('dat.types')} ${hq('datos.tipos')}</h2>
   <p class="small">${t('dat.types.list')}</p>
-  <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${byCountry('datos.pendientes', pending, dataName)}
-  <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>
+  <h2>${t('dat.pending')} ${hq('datos.pendientes')}${ans(fmt(pending.length))}</h2>${byCountry('datos.pendientes', pending, dataName)}
+  <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}${ans(fmt(old.length))}</h2>
   ${byCountry('datos.viejos', old, x => `${dataName(x)} (${fdate(x.consulted)})`)}
   <h2>${t('dat.history')} ${hq('datos.historico')}</h2>
   ${history.length ? html`<div class="scroll"><table><thead><tr><th>${t('hoy.date')}</th><th>${t('src.datum')}</th><th class="n">${t('dat.before')}</th><th class="n">${t('dat.now')}</th></tr></thead><tbody>${history.map(h => html`<tr><td>${fdate(h.date)}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('dat.noHistory')}</p>`}

@@ -119,6 +119,21 @@ export default async () => {
           if (b.open) seenOpen.add(b.id);
         }
       }
+      // plegado, cada título da su respuesta a la derecha; abierto, no (Manu 2027-01-01), y el nombre del botón no la repite
+      await go('presupuesto');
+      const head = 'main .fold-h:has([data-hq="presupuesto.cifras"])', sum = `${head} .fold-a`;
+      assert.ok(await page.isVisible(sum), 'plegado, el total a la vista');
+      const total = await page.textContent(sum);
+      assert.match(total, /\d/);
+      assert.ok(!(await page.getAttribute(`${head} .fold-b`, 'aria-label')).includes(total));
+      await page.click(`${head} .fold-b`);
+      assert.ok(!await page.isVisible(sum), 'abierto, sin repetir el total');
+      assert.ok((await page.textContent('main .kpis .kpi b')).includes(total), 'el mismo total que dentro');
+      // en todas las pantallas, la respuesta no se sale de la pantalla
+      for (const tab of tabs) {
+        await go(tab);
+        assert.deepEqual(await page.$$eval('main .fold-h:not(.fold-open) > .fold-a', as => as.filter(a => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1; }).map(a => a.textContent)), [], tab);
+      }
       // el Roadbook de Mapa es una sola sección: al pulsar su botón sale abierta (Manu 2026-12-22: «la pantalla no aparenta nada»)
       await go('mapa'); await page.click('[data-act=mapRoadbook]'); await page.waitForTimeout(300);
       assert.equal(await page.getAttribute('main .fold-h:has([data-hq="mapa.roadbook"]) .fold-b', 'aria-expanded'), 'true', 'Roadbook abierto');

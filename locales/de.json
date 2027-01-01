@@ -236,6 +236,42 @@
   "fold.close": "Zuklappen: {t}",
   "fold.all.open": "▾ Alle aufklappen",
   "fold.all.close": "▸ Alle zuklappen",
+  "fold.a.range": "{from} bis {to}",
+  "fold.a.none": "keine",
+  "fold.a.min": "mindestens {v}",
+  "fold.a.miss": {
+    "one": "{n} fehlt",
+    "other": "{n} fehlen"
+  },
+  "fold.a.of": "{a} von {b}",
+  "fold.a.debts": {
+    "one": "{n} Zahlung offen",
+    "other": "{n} Zahlungen offen"
+  },
+  "fold.a.day": "{v} pro Tag",
+  "fold.a.unchecked": "nicht geprüft",
+  "fold.a.late": {
+    "one": "{n} überfällig",
+    "other": "{n} überfällig"
+  },
+  "fold.a.empty": "nicht ausgefüllt",
+  "fold.a.countries": {
+    "one": "{n} Land",
+    "other": "{n} Länder"
+  },
+  "fold.a.options": {
+    "one": "{n} Option",
+    "other": "{n} Optionen"
+  },
+  "fold.a.vehicles": {
+    "one": "{n} Fahrzeug",
+    "other": "{n} Fahrzeuge"
+  },
+  "fold.a.tasks": {
+    "one": "{n} Aufgabe",
+    "other": "{n} Aufgaben"
+  },
+  "fold.a.in": "in {km} km",
   "jump.up": "Ganz nach oben",
   "jump.up.short": "Ganz nach oben",
   "jump.down": "Ganz nach unten",
@@ -3025,7 +3061,7 @@
   "max.open": "Im Vollbild anzeigen",
   "max.close": "Zurück (Esc)",
   "hq.app.hq.t": "„?“-Buttons jedes Blocks",
-  "hq.app.hq.what": "Jeder Block jedes Bildschirms hat sein „?“ mit Erklärung, was er ist und wie man ihn nutzt. Zusammen ergeben sie diese Hilfe.",
+  "hq.app.hq.what": "Jeder Block jedes Bildschirms hat sein „?“ mit Erklärung, was er ist und wie man ihn nutzt.\n- Zusammen ergeben sie diese Hilfe.\n- Ist ein Block eingeklappt, steht rechts neben dem Titel sein wichtigster Wert (Kosten, Anzahl, ob etwas fehlt).",
   "hq.app.hq.use": "- Tippe auf „?“, um die Erklärung zu lesen; „In der vollständigen Hilfe ansehen“ bringt dich hierher, an dieselbe Stelle.\n- Das Fenster schließt du mit dem ✕ oben rechts (es bleibt beim Scrollen sichtbar), mit „Schließen“ am Ende, durch Tippen daneben oder mit Esc.\n- Info-Blöcke (Klima, Diagramme, Rechner, Werkstätten…) werden nur unter Einstellungen › Menü ausgeblendet, ohne etwas zu löschen; unten auf dem Bildschirm holt „Alle einblenden“ sie zurück.\n- Hinweise und Blöcke, in denen Daten eingetragen werden, lassen sich nicht ausblenden.",
   "hq.app.aviso.t": "Hinweis „Es gibt eine neue Version“",
   "hq.app.aviso.what": "Die App aktualisiert sich nicht von selbst: Wenn sie eine neue Version heruntergeladen hat, fragt sie.",
