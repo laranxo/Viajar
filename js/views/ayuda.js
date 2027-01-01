@@ -52,7 +52,7 @@ const start = () => html`<details class="card" id="ay-empezar"${S.settings.guide
   <div class="card" id="ay-tutoriales"><h3>${t('guide.tours')} ${hq('ayuda.tutoriales')}</h3><div class="row">${exampleBtn(PRI)}${Object.keys(TUTORIALS).map(tut)}</div></div>`;
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
-const order = () => [...SECTIONS.flatMap(s => screensOf(s).filter(screenOn).map(x => [x, secLabel(s)])), ...HEADER.tabs.map(x => [x, t('ay.header')])];
+const order = () => [...SECTIONS.flatMap(s => screensOf(s).filter(screenOn).map(x => [x, secLabel(s)])), ...screensOf(HEADER).map(x => [x, t('ay.header')])];
 
 const items = screen => (ITEMS[screen] || []).map(x => html`<div class="ay-item" id="ay-${screen}-${x.key}">
   <h3>${x.t}<span class="small muted">${blockMark(`${screen}.${x.key}`)}</span></h3>${itemBody(x)}</div>`);

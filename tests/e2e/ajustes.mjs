@@ -254,6 +254,52 @@ export default async () => {
     assert.equal(await count(), before);
   });
 
+  await ok('Guardar y compartir: se abre desde Ajustes, y «Abrir un archivo» dice qué es y qué cambia antes de hacerlo', async () => {
+    await go('ajustes'); await page.click('main a[href="#guardar"]'); await page.waitForSelector('#openIn', {state: 'attached'});
+    assert.deepEqual(await page.$$eval('main h2 .hq', qs => qs.map(q => q.dataset.hq)), ['copia', 'movil', 'enviar', 'abrir'].map(x => `guardar.${x}`));
+    const count = () => page.evaluate(async () => { const {S} = await import('./js/model.js'); return {scen: S.scenarios.length, exp: S.expenses.length, layers: S.layers.length, io: S.ioSites?.items.length || 0, trace: S.journals.filter(j => j.trace).length}; });
+    const open = async (name, text, mimeType = 'application/octet-stream') => { await go('guardar'); await page.evaluate(() => document.querySelector('#openFound [data-act=openCancel]')?.click());
+      await page.waitForSelector('#openFound', {state: 'detached'}); await chooseFile('openIn', {name, mimeType, buffer: Buffer.from(text)}); await page.waitForSelector('#openFound'); return page.textContent('#openFound'); };
+    const start = await count();
+    // un nombre con HTML no se ejecuta y un archivo desconocido no cambia nada
+    assert.match(await open('<img src=x onerror=alert(1)>.txt', 'hola'), /<img src=x onerror=alert\(1\)>\.txt[^]*no conoce este archivo/);
+    assert.equal(await page.locator('#openFound img').count(), 0);
+    // un GPX con horas: pista del Mapa o recorrido del Diario; cancelar lo deja todo igual
+    const gpx = '<?xml version="1.0"?><gpx version="1.1"><trk><name>x</name><trkseg>' + [0, 1, 2].map(i => `<trkpt lat="${42 + i / 100}" lon="-0.5"><time>2027-01-01T1${i}:00:00Z</time></trkpt>`).join('') + '</trkseg></trk></gpx>';
+    assert.match(await open('mi.gpx', gpx), /Es una pista o una ruta[^]*1 líneas[^]*Es mi recorrido/);
+    await page.click('#openFound [data-act=openCancel]'); assert.equal(await page.locator('#openFound').count(), 0); assert.deepEqual(await count(), start);
+    await open('mi.gpx', gpx); await page.click('#openFound [data-act=openGo][data-i="1"]'); await page.waitForFunction(() => location.hash === '#diario');
+    assert.equal((await count()).trace, 1);
+    await open('mi.gpx', gpx); await page.click('#openFound [data-act=openGo][data-i="0"]'); await page.waitForFunction(() => location.hash === '#mapa');
+    assert.equal((await count()).layers, start.layers + 1);
+    // KML: solo al Mapa
+    assert.doesNotMatch(await open('a.kml', '<kml><Placemark><name>P</name><Point><coordinates>1,40</coordinates></Point></Placemark></kml>'), /Es mi recorrido/);
+    // sitios y gastos, los dos CSV: los gastos no se apuntan hasta «Importar»
+    await open('es.csv', 'Name,Category,Latitude,Longitude\nFuente nueva,Water,35.123,-5.234\n'); await page.click('#openFound [data-act=openGo]'); await page.waitForFunction(() => location.hash === '#mapa');
+    assert.equal((await count()).io, start.io + 1);
+    assert.match(await open('viejo.csv', 'Fecha;Importe;Moneda\n2027-01-02;12,5;EUR\n'), /Son gastos[^]*1 filas/); await page.click('#openFound [data-act=openGo]'); await page.waitForFunction(() => location.hash === '#gastos');
+    await page.waitForSelector('#impBox [data-act=impGo]'); assert.equal((await count()).exp, start.exp, 'aún no se ha apuntado');
+    await page.click('#impBox [data-act=impCancel]');
+    // una copia: dice lo que trae y vuelve a preguntar; si dices que no, sigue todo igual
+    const copia = await page.evaluate(async () => (await import('./js/backup.js')).backupJson()), now = await count();
+    assert.match(await open('sin-nombre.dat', copia), /Es una copia de seguridad[^]*Sustituye todo/);
+    page.once('dialog', d => d.dismiss()); await page.click('#openFound [data-act=openGo]'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => location.hash), '#guardar'); assert.deepEqual(await count(), now);
+    // mientras se abre no se puede cancelar ni repetir, y si no cabe en el móvil la ficha se va (otra vez lo duplicaría)
+    await open('mi.gpx', gpx);
+    const mid = await page.evaluate(async () => { const real = File.prototype.text, put = IDBObjectStore.prototype.put, wait = ms => new Promise(r => setTimeout(r, ms)); let end;
+      File.prototype.text = function () { return new Promise(r => { end = () => r(real.call(this)); }); };
+      document.querySelector('#openFound [data-act=openGo]').click(); await wait(50);
+      const off = [...document.querySelectorAll('#openFound button, #openIn')].every(b => b.disabled);
+      File.prototype.text = real; IDBObjectStore.prototype.put = () => { throw new DOMException('lleno', 'QuotaExceededError'); };
+      end(); await wait(800); IDBObjectStore.prototype.put = put;
+      return {off, card: !!document.querySelector('#openFound'), hash: location.hash, picker: document.querySelector('#openIn')?.disabled}; });
+    assert.deepEqual(mid, {off: true, card: false, hash: '#guardar', picker: false}); await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); });
+    // deja los datos como estaban para las demás pruebas
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); M.S.ioSites = null; M.S.journals.forEach(j => { delete j.trace; }); await M.save(); });
+    await go('panel');
+  });
+
   await ok('errores visibles: un fallo se avisa y queda apuntado en Ajustes', async () => {
     await go('ajustes');
     assert.match(await page.textContent('#stInfo'), /Datos protegidos|podría borrar/);

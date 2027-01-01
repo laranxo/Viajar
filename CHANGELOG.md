@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.372.0 · 2027-01-01
+- Nueva pantalla «Guardar y compartir», arriba de Ajustes: guardar una copia, pasar a otro móvil, enviar el viaje a alguien y abrir un archivo. «Abrir un archivo» reconoce cuál es (copia, diario, viaje, GPX, gastos…) y te dice qué va a cambiar antes de hacerlo. (PR 309)
+- La ficha de cada país se lee en cuatro preguntas: seguridad, entrar, conducir y dinero. Cada una responde sin abrirla (días de visado y de aduana, precio del combustible, cambio) y lo tuyo está en «Mis datos propios». Toca un dato para corregirlo o avisar de un error; la fuente sigue siempre a la vista. (PR 309)
+
 ## 2.371.0 · 2027-01-01
 - «＋ Nueva ruta» lleva siempre a la misma pantalla, elijas lo que elijas: nombre, salida y llegada, paradas de en medio, fecha y días. Solo cambia lo que viene relleno, y hasta «Crear ruta» no se guarda nada. (PR 308)
 - Cada ruta tiene su propia fecha de salida: cambiarla en una ya no cambia las demás. Las que tienes conservan la de ahora. (PR 308)

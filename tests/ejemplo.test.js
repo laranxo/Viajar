@@ -140,6 +140,7 @@ test('abrir el ejemplo crea un perfil aparte; volver deja tus datos como estaban
   await handler('click', 'exOpen')();
   assert.ok(P.inExample());
   assert.equal(P.profiles().list.length, 2);
+  assert.equal(String((await import('../js/views/guardar.js')).view()).match(/La copia es solo del perfil/g)?.length, 2, 'Guardar y compartir avisa de que la copia lleva solo un perfil');
   assert.ok(M.S.expenses.length > 10 && !M.S.expenses.some(e => e.id === 'mio'));
   assert.match(String(exampleBar()), /exLeave/);
   assert.equal(String(exampleBtn()), '', 'dentro del ejemplo no se ofrece abrirlo');
