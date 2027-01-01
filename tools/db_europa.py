@@ -4,11 +4,10 @@
 # «balcanes» y «turquia» = fuera de la UE (visado, importación del vehículo, seguro y moneda propios).
 
 SRC = {
- "wob": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)", "https://routecalc.eu/diesel-prices/", "A"),
+ "wob": ("Comisión Europea – Weekly Oil Bulletin, semana del 28-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/28-12-2026/", "A"),
  "adac_si": ("ADAC – FAQ digital vignettes in Slovenia", "https://www.adac.de/fahrzeugwelt/faq/faq-mautportal-en/faq-slovenia", "D"),
  "vinetki_bg": ("vinetki.bg – Frequently asked questions (viñeta electrónica de Bulgaria)", "https://vinetki.bg/en/faq", "C"),
  "sp_critair": ("Service-Public.fr – Crit'Air (certificado de calidad del aire), modificado 04-12-2026", "https://www.service-public.gouv.fr/particuliers/vosdroits/F33371?lang=en", "A"),
- "wob_ep": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/07-12-2026/", "A"),
  "tolls_fuel": ("Tolls.eu – Fuel prices in Europe (07-12-2026)", "https://tolls.eu/fuel-prices", "F"),
  "eu_euro": ("Unión Europea – Países que utilizan el euro", "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es", "A"),
  "eu_ad_eur": ("EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)", "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)", "A"),
@@ -147,12 +146,12 @@ def add(g):
       "Vansloth cita al Gobierno británico. Lleva euros en efectivo por si hay que comprar el seguro en la aduana.")
 
     # ---------- Gasóleo ----------
-    for c, v in [("ES", 1.695), ("PT", 1.980), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
+    for c, v in [("ES", 1.596), ("PT", 1.920), ("FR", 1.909), ("IT", 2.119), ("SI", 1.695), ("HR", 1.795), ("BG", 1.668), ("GR", 1.795)]:
         d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
-          "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""))
-    for c, v in [("ES", 1.463), ("PT", 1.843), ("FR", 1.960), ("IT", 1.895), ("SI", 1.409), ("HR", 1.574), ("BG", 1.427), ("GR", 1.881)]:
-        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", v, "/l", "EUR", "wob_ep", "confirmado", "alta",
-          "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""), on="2026-12-13")
+          "Precio medio nacional con impuestos, semana del 28-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""), on="2027-01-01")
+    for c, v in [("ES", 1.429), ("PT", 1.843), ("FR", 1.944), ("IT", 1.860), ("SI", 1.546), ("HR", 1.607), ("BG", 1.404), ("GR", 1.894)]:
+        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
+          "Precio medio nacional con impuestos, semana del 28-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""), on="2027-01-01")
     for c, v, cur in [("RS", 201, "RSD"), ("BA", 2.85, "BAM"), ("ME", 1.58, "EUR"), ("MK", 84, "MKD"), ("AL", 160, "ALL"), ("XK", 1.34, "EUR"), ("TR", 72.2, "TRY")]:
         d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", v, "/l", cur, "tolls_fuel", "estimado", "media",
           "Media nacional a 07-12-2026; su cifra de gasóleo cuadra con la de la fuente de arriba." + (" Con la lira cayendo, el precio en liras sube a menudo." if c == "TR" else ""), on="2026-12-13")
