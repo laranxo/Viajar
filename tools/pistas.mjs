@@ -87,7 +87,7 @@ export async function build(areas, runs, lifts) {
   const itemsOf = (g, head) => linesOf(g).filter(([l]) => l?.length > 1).map(([l, closed]) => ({pts: l, item: [...head, packLine(l), ...closed ? [1] : []]}));
   for await (const {properties: p, geometry} of runs) {
     const kind = kindOf(p.uses);
-    if (!kind) continue;
+    if (!kind || (p.status && p.status !== 'operating')) continue;
     const items = itemsOf(geometry, [kind, p.name || p.ref || '', colorOf(p.difficultyConvention, p.difficulty)]);
     if (!place(p, items) && kind !== 'alpine') loose.push(...items);
   }

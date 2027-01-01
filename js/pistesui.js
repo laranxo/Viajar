@@ -47,8 +47,8 @@ export async function fillPistes() {
     const size = t('ski.kb', {kb: kb(s.bytes)});
     return zoneRow({name: s.name, route: near.some(n => n.id === s.id), info: [s.c ? cname(s.c) : '', old ? t('ski.saved', {kb: kb(old.bytes), date: fdate(old.date)}) : size, x.kinds.map(k => ICON[k]).join(' ')].filter(Boolean).join(' · '),
       btns: html`${!old || newer ? html`<button class="sm pri" data-act="skiGet" data-k="${s.id}" ${off}>${busy === s.id ? t('ski.getting') : old ? t('ski.update') : t('map.zone.save')}</button>` : ''}${
-        old ? html`<button class="sm" data-act="skiSee" data-lat="${x.lat}" data-lon="${x.lon}">👁 ${t('ski.see')}</button><button class="sm danger" data-act="skiDel" data-k="${s.id}" ${off}>${t('map.own.remove')}</button>` : ''}`}); };
-  box.innerHTML = String(html`${I ? '' : html`<p class="muted">${t('ski.none')}</p>`}
+        old ? html`<button class="sm" data-act="skiSee" data-kinds="${x.kinds.join()}" data-lat="${x.lat}" data-lon="${x.lon}">👁 ${t('ski.see')}</button><button class="sm danger" data-act="skiDel" data-k="${s.id}" ${off}>${t('map.own.remove')}</button>` : ''}`}); };
+  box.innerHTML = String(html`${I ? '' : html`<p class="muted">${navigator.onLine ? t('ski.fail') : t('ski.none')}</p>`}
     ${rows.length ? html`<ul class="stops dl">${rows.map(row)}</ul>` : I ? html`<p class="muted">${found ? t('ski.noFound') : t('ski.noNear')}</p>` : ''}`);
 }
 
@@ -67,10 +67,16 @@ export function drawPistes(L, group, stations) {
   }
 }
 
-/** Enciende la capa si estaba apagada: acabas de guardar una estación y quieres verla. */
-function showLayer() {
-  const now = S.settings.mapLayers || DEFAULT_LAYERS;
-  if (!now.includes(SKI_LAYER) && (S.settings.mapLayersAll || []).includes(SKI_LAYER)) S.settings.mapLayers = LAYERS.filter(n => n === SKI_LAYER || now.includes(n));
+/**
+ * Que se vea una estación con esos tipos: enciende la capa, si estaba apagada, y lo suyo, si no hay nada elegido de lo que
+ * tiene (una estación solo de travesía). Devuelve true si ha cambiado algo; falta guardar.
+ */
+export function showStation(kinds) {
+  const now = S.settings.mapLayers || DEFAULT_LAYERS, off = !now.includes(SKI_LAYER) && (S.settings.mapLayersAll || []).includes(SKI_LAYER), picked = skiKinds();
+  if (off) S.settings.mapLayers = LAYERS.filter(n => n === SKI_LAYER || now.includes(n));
+  const none = !kinds.some(k => picked.includes(k));
+  if (none) S.settings.skiKinds = KINDS.filter(k => kinds.includes(k) || picked.includes(k));
+  return off || none;
 }
 on('input', 'skiFind', el => { query = el.value; return fillPistes(); });
 on('click', 'skiKind', el => {
@@ -85,14 +91,11 @@ on('click', 'skiGet', async el => {
   await fillPistes();
   try {
     await saveStation(s);
-    // si no se ve nada de lo que tiene (una estación solo de travesía), se enciende lo suyo
-    if (!s.kinds.some(k => skiKinds().includes(k))) S.settings.skiKinds = KINDS.filter(k => s.kinds.includes(k) || skiKinds().includes(k));
-    showLayer();
-    await save();
+    if (showStation(s.kinds)) await save();
     toast(t('ski.done', {name: s.name, layer: layerName(SKI_LAYER)}));
   } catch (e) { toast(navigator.onLine ? t('map.own.fail', {msg: e.message}) : t('map.zone.fail')); }
   busy = '';
-  render();
+  if (location.hash === '#mapa') render(); // en otra pantalla borraría lo que estés escribiendo
 });
 on('click', 'skiDel', async el => {
   const id = el.dataset.k, s = (await savedStations())[id];

@@ -9,12 +9,12 @@ import {data, fail} from './fakeidb.mjs';
 import {els, fresh, toasts, scenario} from './helpers.mjs';
 import {build, kindOf, colorOf, stationId, simplify, packLine, features} from '../tools/pistas.mjs';
 import {PISTES_FORMAT, PISTES_INDEX, DEFAULT_KINDS, unpackLine, cleanStation, cleanIndex, nearStations, findStations, savedStations, saveStation, dropStation, loadStations} from '../js/pistes.js';
-import {pistesBlock, fillPistes, drawPistes, skiKinds} from '../js/pistesui.js';
+import {pistesBlock, fillPistes, drawPistes, skiKinds, showStation} from '../js/pistesui.js';
 import {handler} from '../js/events.js';
 import {S} from '../js/model.js';
 
 Object.defineProperty(globalThis, 'navigator', {value: {onLine: true}, configurable: true, writable: true});
-globalThis.location ??= {href: 'http://localhost/'};
+globalThis.location ??= {href: 'http://localhost/', hash: '#mapa'};
 const area = (id, name, osm, more = {}) => ({properties: {id, name, status: 'operating', sources: [{type: 'openstreetmap', id: osm}], places: [{iso3166_1Alpha2: 'AD'}], ...more}});
 const inArea = (...ids) => ids.map(id => ({properties: {id}}));
 const run = (uses, coords, more = {}, type = 'LineString') => ({properties: {uses, name: null, ref: null, difficulty: null, difficultyConvention: 'europe', skiAreas: [], ...more}, geometry: {type, coordinates: coords}});
@@ -44,6 +44,7 @@ test('reparte pistas y remontes por estación; la travesía suelta, a la que tie
     run(['skitour'], [[1.66, 42.585], [1.7, 42.6]], {name: 'Al pico'}),
     run(['skitour'], [[3, 43], [3.1, 43.1]], {name: 'De nadie'}),
     run(['downhill'], [[1.655, 42.58], [1.66, 42.58]], {name: 'Fuera de estación'}),
+    run(['downhill'], A, {status: 'abandoned', skiAreas: inArea('a')}),
     run(['sled'], A, {skiAreas: inArea('a')}),
     run(['downhill'], A, {skiAreas: inArea('c')}),
     run(['nordic'], [[9, 46], [9.1, 46]], {skiAreas: inArea('b')})
@@ -140,6 +141,10 @@ test('la lista del Mapa: las cercanas, el buscador, guardar, actualizar y elegir
     await handler('click', 'skiKind')({dataset: {k: 'alpine'}});
     assert.deepEqual(skiKinds(), ['lift', 'nordic', 'tour']);
   });
+  assert.equal(showStation(['lift']), false, 'ya se ve');
+  S.settings.mapLayers = [];
+  assert.equal(showStation(['lift']), true);
+  assert.deepEqual(S.settings.mapLayers, ['ski']);
   S.settings.skiKinds = undefined;
   assert.deepEqual(skiKinds(), DEFAULT_KINDS);
 });

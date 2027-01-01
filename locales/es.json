@@ -623,6 +623,7 @@
   "ski.find": "Buscar una estación por su nombre",
   "ski.loading": "Cargando estaciones…",
   "ski.none": "Sin conexión no se puede ver lo que hay para descargar: aquí salen solo las estaciones guardadas.",
+  "ski.fail": "La lista de estaciones no responde ahora: prueba más tarde. Aquí salen solo las guardadas.",
   "ski.noFound": "Ninguna estación con ese nombre.",
   "ski.noNear": "No hay estaciones a menos de 30 km de tus paradas: búscala por su nombre.",
   "ski.kb": "{kb} KB",

@@ -51,7 +51,7 @@ import {tripContext, refreshAhead} from './enruta.js';
 import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, SKI_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
 import {fillOffSites} from '../offsitesui.js';
-import {fillPistes, drawPistes} from '../pistesui.js';
+import {fillPistes, drawPistes, showStation} from '../pistesui.js';
 import {loadStations} from '../pistes.js';
 import {fillReady} from '../readyui.js';
 
@@ -337,7 +337,10 @@ export async function after() {
   drawPistes(L, layers[SKI_LAYER], ski);
   if (shade) layers[RELIEF_LAYER].addLayer(shade);
   const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
-  Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
+  // las pistas de esquí, debajo de todo lo demás: la última que se pone tapa a las otras y se lleva los toques
+  const order = [SKI_LAYER, ...LAYERS.filter(n => n !== SKI_LAYER)];
+  order.forEach(n => { if (visible.includes(n)) layers[n].addTo(map); });
+  map.on('overlayadd', e => { if (e.layer === layers[SKI_LAYER]) order.slice(1).filter(n => map.hasLayer(layers[n])).forEach(n => layers[n].eachLayer(l => l.bringToFront?.())); }); // i18n: no (evento)
   // el control de capas enseña los nombres en el idioma actual; lo guardado son los identificadores
   const named = (o, name) => Object.fromEntries(Object.entries(o).map(([id, l]) => [name(id), l]));
   const lc = L.control.layers(named(bases, baseName), named(layers, layerName)).addTo(map);
@@ -484,9 +487,12 @@ on('click', 'rbPrint', el => {
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });
 on('click', 'mapTab', el => { const k = el.dataset.k; sheetOpen = !(sheetOpen && tab === k); tab = k; keep = true; render(); }); // la pestaña abierta, otra vez: se pliega
 // «Ver» una estación guardada (js/pistesui.js): el mapa en ella, sin la hoja encima
-on('click', 'skiSee', el => {
+on('click', 'skiSee', async el => {
+  const c = [+el.dataset.lat, +el.dataset.lon], go = () => map?.setView(c, SKI_ZOOM, {animate: false});
   if (!map) return;
-  map.setView([+el.dataset.lat, +el.dataset.lon], SKI_ZOOM, {animate: false});
+  // con la capa apagada o sin nada elegido de lo que tiene, el mapa saldría vacío
+  if (showStation(el.dataset.kinds.split(','))) { lastView = {c, z: SKI_ZOOM}; go(); await commit(); }
+  go();
   if (isFull()) { sheetOpen = false; keep = true; render(); } else $('#lmap').scrollIntoView({block: 'center'});
 });
 on('click', 'navFollow', () => { follow = true; centered = false; if (fresh()) drawMe?.(fix); });

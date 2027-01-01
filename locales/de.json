@@ -623,6 +623,7 @@
   "ski.find": "Skigebiet nach Namen suchen",
   "ski.loading": "Skigebiete werden geladen…",
   "ski.none": "Offline ist nicht zu sehen, was es zum Herunterladen gibt: Hier stehen nur die gespeicherten Skigebiete.",
+  "ski.fail": "Die Liste der Skigebiete antwortet gerade nicht: Versuch es später noch einmal. Hier stehen nur die gespeicherten.",
   "ski.noFound": "Kein Skigebiet mit diesem Namen.",
   "ski.noNear": "Keine Skigebiete im Umkreis von 30 km um deine Stopps: Suche es nach Namen.",
   "ski.kb": "{kb} KB",

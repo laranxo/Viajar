@@ -623,6 +623,7 @@
   "ski.find": "Find a resort by name",
   "ski.loading": "Loading resorts…",
   "ski.none": "Offline you can’t see what there is to download: only saved resorts are listed here.",
+  "ski.fail": "The list of resorts isn’t responding right now: try again later. Only saved ones are listed here.",
   "ski.noFound": "No resort with that name.",
   "ski.noNear": "No resorts within 30 km of your stops: search for it by name.",
   "ski.kb": "{kb} KB",

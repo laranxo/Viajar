@@ -623,6 +623,7 @@
   "ski.find": "Chercher une station par son nom",
   "ski.loading": "Chargement des stations…",
   "ski.none": "Hors ligne, on ne peut pas voir ce qu’il y a à télécharger : seules les stations enregistrées apparaissent ici.",
+  "ski.fail": "La liste des stations ne répond pas pour l’instant : réessayez plus tard. Seules les stations enregistrées apparaissent ici.",
   "ski.noFound": "Aucune station de ce nom.",
   "ski.noNear": "Aucune station à moins de 30 km de vos étapes : cherchez-la par son nom.",
   "ski.kb": "{kb} Ko",
