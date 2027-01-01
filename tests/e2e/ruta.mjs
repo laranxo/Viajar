@@ -1,9 +1,35 @@
 // Pruebas de pantalla: Ruta y Mapa (una sola ruta, editar en el mapa), partidas, sugerencias, flechas y mapa con dos dedos.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {ENGINE, URL0, assert, browser, errors, go, ok, page, pick} from './comun.mjs';
+import {ENGINE, URL0, assert, baseRoute, browser, errors, go, keepOpen, ok, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
+  await ok('«＋ Nueva ruta»: desde Escenarios, con mis paradas (de dónde sales, a dónde vas), y desde una ya hecha; la de antes no se toca', async () => {
+    const S = () => page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); return {n: M.S.scenarios.length, name: M.scn().name, base: M.scn().base, ids: R.stopsOf(M.scn()), all: M.S.scenarios.map(x => x.id + R.stopsOf(x))}; });
+    await keepOpen(false); // plegado como lo ve el usuario
+    const was = await page.evaluate(async () => (await import('./js/model.js')).S.active);
+    await go('escenarios');
+    const before = await S();
+    await page.click('main [data-act=newRoute]'); await page.waitForSelector('#newr');
+    await page.click('[data-act=newRouteMine]');
+    await page.waitForFunction(() => document.activeElement?.id === 'sq');
+    assert.match(await page.textContent('label[for=sq]'), /¿De dónde sales\?/);
+    const add = async q => { await page.fill('#sq', q); await page.click('form[data-sub=stopSearch] button.pri'); await page.click('[data-act=stopPick][data-i="0"]'); await page.waitForTimeout(300); };
+    await add('Algeciras');
+    assert.match(await page.textContent('label[for=sq]'), /¿A dónde vas\?/);
+    await add('Marrakech');
+    const now = await S();
+    assert.deepEqual([now.n, now.name, now.ids], [before.n + 1, 'Algeciras → Marrakech', ['ALG', 'RAK']]);
+    assert.deepEqual(now.all.slice(0, -1), before.all, 'las demás, igual');
+    assert.ok(await page.isVisible('.stoplist .stop'), '«Paradas» sigue desplegado');
+    assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
+    await baseRoute('R_TN'); await page.waitForTimeout(300);
+    assert.equal((await S()).base, 'R_TN');
+    await page.evaluate(async id => { const M = await import('./js/model.js'); M.S.scenarios.pop(); M.S.active = id; await M.save(); }, was);
+    await keepOpen(true);
+    assert.deepEqual(errors, []);
+  });
+
   await ok('Ruta y Mapa, una sola ruta: buscar, enlace pegado, dónde va, arrastrar ⠿, deshacer y corregir en el mapa', async () => {
     await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'},
       body: r.request().url().includes('/reverse') ? JSON.stringify({name: 'Meridiano', address: {country_code: 'dz'}})

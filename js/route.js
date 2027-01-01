@@ -1,6 +1,7 @@
 // La ruta de un escenario como lista de paradas. Se guarda como tramos seguidos (legs[i].b === legs[i + 1].a), que es lo
 // que usan los cálculos; aquí se editan las paradas y se rehacen los tramos conservando los datos de los que no cambian
 // (km, peaje, ferri, tipo de vía, noches y visita en la llegada, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
+import {t} from './i18n.js';
 import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
 import {haversine, KM_LAT, kmLon} from './util.js';
@@ -147,13 +148,29 @@ export function editStops(sc, fn) {
   undoStack.push(before); if (undoStack.length > MAX_UNDO) undoStack.shift();
   redoStack.length = 0;
   setStops(sc, ids);
+  nameRoute(sc);
   return true;
+}
+/** Marca una ruta vacía para que su nombre (autoName) y sus días por país (autoDays, js/fitdays.js) salgan solos. */
+export const autoRoute = sc => Object.assign(sc, {autoName: true, autoDays: true});
+/** Nombre de una ruta tuya a la que aún no se lo has puesto: «Salida → Llegada» (en una vuelta, hasta lo más lejos). */
+function nameRoute(sc) {
+  const ids = stopsOf(sc), A = place(ids[0]), far = id => { const p = place(id); return A && p ? haversine(A, p) : 0; };
+  const end = ids.at(-1) !== ids[0] ? ids.at(-1) : ids.reduce((a, b) => far(b) > far(a) ? b : a, ids[0]), B = place(end);
+  if (sc.autoName && A && B && A !== B) sc.name = `${A.name} → ${B.name}`;
+}
+/** Vacía la ruta de un escenario para empezar otra en su sitio, guardando antes las paradas para Deshacer. */
+export function emptyRoute(sc) {
+  rememberLegs(sc);
+  delete sc.base;
+  autoRoute(Object.assign(sc, {legs: [], origin: null, days: {}, name: t('scn.untitled')}));
 }
 /** Pone una ruta base en un escenario (paradas, días y nombre), guardando antes las paradas para Deshacer. */
 export function applyRoute(sc, r) {
   rememberLegs(sc);
   const {legs, days, base, fit} = newScenario(r);
   Object.assign(sc, {legs, origin: null, days, name: r.name, base, fit});
+  delete sc.autoName; delete sc.autoDays;
 }
 /** Guarda lo anterior antes de un cambio en un tramo (tipo, km, noches…) para poder deshacerlo. */
 export function rememberLegs(sc) { delete sc.fit; undoStack.push(snap(sc)); if (undoStack.length > MAX_UNDO) undoStack.shift(); redoStack.length = 0; }
@@ -163,6 +180,7 @@ const swap = (from, to, sc) => {
   to.push(snap(sc));
   const [s] = from.splice(i, 1);
   Object.assign(sc, {legs: s.legs, origin: s.origin});
+  nameRoute(sc);
   delete sc.fit;
   return true;
 };
@@ -174,5 +192,7 @@ export const redo = sc => swap(redoStack, undoStack, sc);
 export const canUndo = sc => undoStack.some(x => x.id === sc.id);
 /** true si este escenario tiene algo que rehacer. */
 export const canRedo = sc => redoStack.some(x => x.id === sc.id);
+/** true si Deshacer o Rehacer devuelven una ruta con tramos a este escenario. */
+export const hadLegs = sc => [...undoStack, ...redoStack].some(x => x.id === sc.id && x.legs.length > 0);
 /** Para las pruebas. */
 export const clearHistory = () => { undoStack.length = 0; redoStack.length = 0; };

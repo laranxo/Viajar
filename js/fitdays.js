@@ -5,7 +5,7 @@
 import {S, DB, place, newScenario} from './model.js';
 import {compute} from './calc.js';
 import {legKm, findFerry} from './geo.js';
-import {fitNights, DRIVE_H} from './stages.js';
+import {stages, stageDays, fitNights, DRIVE_H} from './stages.js';
 
 /** Máximo de km al día de las etapas: el tuyo o DRIVE_H horas a la velocidad de crucero del vehículo. */
 export const stageKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round((+S.vehicle.speed || 70) * DRIVE_H / 10) * 10;
@@ -17,8 +17,17 @@ export const stageKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Mat
 const sig = (sc, r) => [stageKm(), S.settings.hyp?.pro?.km ?? 1, JSON.stringify(r.days),
   ...sc.legs.map(l => `${legKm(l).km}/${place(l.b)?.country}/${findFerry(l.a, l.b)?.hours ?? ''}`)].join('|');
 
-/** Cuadra un escenario de ruta base sin tocar; devuelve si ha cambiado algo. */
+/** Días por país de una ruta tuya en la que no los has escrito: los de sus etapas, con las noches que pongas en cada parada. */
+function ownDays(sc) {
+  const days = stageDays(stages(compute(sc).legs, stageKm(), S.settings.start));
+  if (JSON.stringify(days) === JSON.stringify(sc.days)) return false;
+  sc.days = days;
+  return true;
+}
+
+/** Cuadra un escenario de ruta base sin tocar, o los días por país de una ruta tuya (autoDays); devuelve si ha cambiado algo. */
 export function fitDays(sc) {
+  if (sc.autoDays) return ownDays(sc);
   const r = sc.fit != null && DB.routes.find(x => x.id === sc.base);
   if (!r) return false;
   const key = sig(sc, r);
@@ -30,11 +39,11 @@ export function fitDays(sc) {
   return true;
 }
 
-/** Cuadra todos los escenarios de ruta base sin tocar; devuelve cuántos ha cambiado. */
+/** Cuadra todos los escenarios que se cuadran solos; devuelve cuántos ha cambiado. */
 export const fitAll = () => S.scenarios.reduce((n, sc) => n + fitDays(sc), 0);
 
 /** El escenario ya es tuyo: sus noches y días no se vuelven a repartir solos. */
-export const unfit = sc => { delete sc.fit; };
+export const unfit = sc => { delete sc.fit; delete sc.autoDays; };
 
 /**
  * Escenarios de antes (sin sc.base) que siguen tal cual se cargaron de una ruta base: los mismos tramos, sin km, peajes,

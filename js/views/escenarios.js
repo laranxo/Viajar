@@ -2,14 +2,14 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq, titled} from '../helpitems.js';
-import {S, DB, scn, newScenario} from '../model.js';
+import {S, scn} from '../model.js';
 import {compute, sensitivity} from '../calc.js';
 import {bars, moreMenu, dangerItem} from '../components.js';
 import {on, commit} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {esc, fmt, uid, toast, shortName, sure} from '../util.js';
 import {eur} from '../money.js';
-import {act} from '../stats.js';
+import {newRouteBtn} from '../newrouteui.js';
 
 /** Filas de la comparación: [clave de su nombre (scn.row.<clave>), valor, formato]. */
 const ROWS = [
@@ -26,8 +26,8 @@ export function view() {
   const list = S.scenarios.map(s => ({s, R: compute(s)}));
   const base = list.find(x => x.s.id === S.active) || list[0];
   return html`<h1>${t('nav.tab.escenarios')}</h1>
+  <div class="btns">${newRouteBtn()}<button data-act="scnDup">${t('scn.dup')}</button>${hq('escenarios.botones')}</div>
   <div>${titled('escenarios.tabla')}
-  <div class="btns">${moreMenu([html`<button class="sm" data-act="scnDup">${t('scn.dup')}</button>`, html`<button class="sm" data-act="scnNew">${t('scn.new')}</button>`], {text: `＋ ${t('scn.add')} ▾`})}${hq('escenarios.botones')}</div>
   <p class="small muted">${t('scn.legend')}</p>
   <div class="scroll"><table class="cmp"><thead><tr><th></th>${list.map(x => html`<th class="n" title="${x.s.name}">${shortName(x.s.name)}${x === base ? ' ★' : ''}
     ${moreMenu([x === base ? '' : html`<button class="sm" data-act="scnUse" data-id="${x.s.id}">★ ${t('scn.use')}</button>`,
@@ -39,8 +39,7 @@ export function view() {
   ${bars(sensitivity(base.s).map(x => ({label: x.lab, v: x.d, text: '+' + eur(x.d)})))}`;
 }
 
-on('click', 'scnDup', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = structuredClone(scn()); c.id = uid(); c.name = t('scn.copy', {name: c.name}); S.scenarios.push(c); S.active = c.id; return commit(); });
-on('click', 'scnNew', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = newScenario(DB.routes[0]); S.scenarios.push(c); S.active = c.id; act('escenario-nuevo'); location.hash = '#ruta'; return commit(); });
+on('click', 'scnDup', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = structuredClone(scn()); c.id = uid(); c.name = t('scn.copy', {name: c.name}); delete c.autoName; S.scenarios.push(c); S.active = c.id; return commit(); });
 on('click', 'scnUse', el => { S.active = el.dataset.id; return commit(); });
 on('click', 'scnDel', el => {
   if (S.scenarios.length < 2) return toast(t('scn.keepOne'));

@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {fresh, db} from './helpers.mjs';
 import {S, scn, newScenario, place} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {handler} from '../js/events.js';
+import {applyRoute} from '../js/route.js';
 import {LANGS, setLang} from '../js/i18n.js';
 import {setRouteInfo, sheetOf, baseRoute, routeFacts} from '../js/routeinfo.js';
 import {routeSheet} from '../js/routeinfoui.js';
@@ -43,7 +43,7 @@ test('la ruta base de un escenario sale de sc.base (js/fitdays.js) o, en los de 
   assert.equal(baseRoute(sc).id, 'R_TN');
   assert.equal(baseRoute({name: sc.name}).id, 'R_TN', 'un escenario de antes, sin sc.base, por su nombre');
   assert.equal(baseRoute({name: 'Mi viaje'}), null);
-  await handler('change', 'preset')({value: 'R_GB'});
+  applyRoute(scn(), db.routes.find(r => r.id === 'R_GB'));
   assert.equal(sheetOf(scn()).r.id, 'R_GB', 'cargar otra ruta base cambia la ficha');
   try {
     await setLang('en');
